@@ -12,10 +12,8 @@ header h1{font-size:17px;margin:0;margin-right:auto;white-space:nowrap}header h1
 #who{max-width:20em;min-width:0}
 .badge{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--brand2);color:#0b4a8a;border:1px solid #c9dcf2;white-space:nowrap}
 .badge.custom{background:var(--warnbg);color:var(--warn);border-color:#f3cfb5}
-.adv{max-width:1100px;margin:8px auto 0;display:none;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
-.adv.open{display:flex}.adv input{width:14em}
-@media (max-width:640px){header{padding:10px 12px}.bar{gap:8px}header h1{flex:1}.persona{order:3;flex:1 1 100%}#who{flex:1;max-width:none}
- .bubble{max-width:92%}footer{padding:10px 12px}footer .row{flex-wrap:wrap}label.tog{flex-basis:100%}.adv input{width:auto;flex:1}}
+@media (max-width:640px){header{padding:10px 12px}.bar{gap:8px}header h1{flex-basis:100%;font-size:16px}.persona{flex:1 1 0;min-width:0}.badge{white-space:normal}header button{font-size:13px;padding:5px 9px}
+ .bubble{max-width:92%}footer{padding:10px 12px}footer .row{flex-wrap:wrap}label.tog{flex-basis:100%}}
 select,input,button{font:inherit;border-radius:8px;border:1px solid var(--line);padding:7px 10px;background:#fff;color:var(--ink)}
 button{cursor:pointer}button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}button.rec{background:#c0392b;color:#fff;border-color:#c0392b}
 main{max-width:880px;margin:0 auto;padding:16px 16px 140px}
@@ -33,23 +31,60 @@ footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:
 footer .row{max-width:880px;margin:0 auto;display:flex;gap:8px;align-items:center}footer #q{flex:1;min-width:0}
 .small{font-size:12px;color:var(--muted);max-width:880px;margin:6px auto 0}
 label.tog{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+
+/* sign-in */
+#signin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;max-width:560px;width:100%;box-shadow:0 4px 18px rgba(20,30,40,.06)}
+.card h1{font-size:20px;margin:0 0 4px}.card p.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+fieldset{border:0;padding:0;margin:0 0 18px}legend{font-weight:600;font-size:14px;margin-bottom:8px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.role{position:relative;display:block;border:1.5px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;background:#fff}
+.role input{position:absolute;opacity:0;pointer-events:none}
+.role b{display:block;font-size:14px;margin-bottom:4px}.role span{font-size:12.5px;color:var(--muted);line-height:1.35;display:block}
+.role:has(input:checked){border-color:var(--brand);background:var(--brand2);box-shadow:0 0 0 1px var(--brand) inset}
+.role:has(input:focus-visible){outline:2px solid var(--brand);outline-offset:2px}
+.field label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}.field input{width:100%;font-size:16px;padding:10px 12px}
+.err{color:#b3261e;font-size:13.5px;margin:8px 0 0;min-height:1.2em}
+.go{width:100%;margin-top:14px;padding:11px;font-size:15px}.go:disabled{opacity:.5;cursor:not-allowed}
+details.hints{margin-top:18px;font-size:13px;color:var(--muted)}details.hints summary{cursor:pointer}
+details.hints ul{margin:8px 0 0;padding-left:18px}details.hints button{border:0;background:none;color:var(--brand);padding:0;text-decoration:underline;font-size:13px}
+.hidden{display:none!important}
+@media (max-width:560px){.roles{grid-template-columns:1fr}.card{padding:20px}}
 </style></head><body>
+<section id="signin" aria-labelledby="siTitle">
+  <form class="card" id="siForm" novalidate>
+    <h1 id="siTitle">LaneSure claims desk assistant</h1>
+    <p class="sub">Sign in to continue. What you can see depends on your role.</p>
+    <fieldset>
+      <legend>1. Who are you?</legend>
+      <div class="roles">
+        <label class="role"><input type="radio" name="role" value="customer"><b>Customer</b><span>Your own policies and claims, or a claim you're authorised for in writing.</span></label>
+        <label class="role"><input type="radio" name="role" value="claims_executive"><b>Claims executive</b><span>All claims. Contact details masked, no fraud or SIU details.</span></label>
+        <label class="role"><input type="radio" name="role" value="claims_manager"><b>Claims manager</b><span>All claims, full contact details and SIU findings.</span></label>
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="uid">2. Your id</label>
+      <input id="uid" autocomplete="off" spellcheck="false" placeholder="Choose a role first" disabled aria-describedby="siErr">
+      <p class="err" id="siErr" role="alert"></p>
+    </div>
+    <button class="primary go" id="go" type="submit" disabled>Continue</button>
+    <details class="hints"><summary>Need a test id?</summary>
+      <ul>
+        <li>Customer: <button type="button" data-r="customer" data-i="CU-11738">CU-11738</button> (Meera Mehta), <button type="button" data-r="customer" data-i="CU-10006">CU-10006</button> (authorised for their father's claim)</li>
+        <li>Claims executive: <button type="button" data-r="claims_executive" data-i="ST-003">ST-003</button> (Divya Reddy)</li>
+        <li>Claims manager: <button type="button" data-r="claims_manager" data-i="ST-031">ST-031</button> (Lakshmi Fernandes)</li>
+      </ul>
+    </details>
+  </form>
+</section>
+<div id="app" class="hidden">
 <header>
   <div class="bar">
     <h1>LaneSure claims desk <span>· assistant</span></h1>
-    <div class="persona">
-      <label for="who">Signed in as</label>
-      <select id="who" aria-describedby="whoNote"></select>
-      <span class="badge" id="badge" title="Role sent with every question"></span>
-    </div>
+    <div class="persona"><span class="badge" id="badge"></span></div>
     <button id="reset" title="Start a new conversation">New chat</button>
-  </div>
-  <div class="adv" id="adv" role="group" aria-label="Custom identity">
-    <label for="custom">User id</label><input id="custom" placeholder="e.g. CU-10006 or ST-003" autocomplete="off">
-    <label for="role">Role</label>
-    <select id="role"><option value="customer">customer</option><option value="claims_executive">claims executive</option><option value="claims_manager">claims manager</option></select>
-    <button id="apply" class="primary">Use this identity</button>
-    <span>For testing. The server checks the role against the staff records and lowers it if the record doesn't back it.</span>
+    <button id="switch" title="Sign out and choose another role or id">Switch user</button>
   </div>
 </header>
 <main>
@@ -64,41 +99,48 @@ label.tog{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:cen
     <button class="primary" id="send">Ask</button>
     <label class="tog"><input type="checkbox" id="speak"> read answers aloud</label>
   </div>
-  <div class="small">Answers come from <code>POST /ask</code> with the sources that decided them. Every reply is checked against the access rules for the signed-in user.</div>
+  <div class="small">Answers come from <code>POST /ask</code> with the sources that decided them. Every reply is checked again against the access rules for the signed-in user.</div>
 </footer>
+</div>
 <script>
-const P={
- "CU-11738|customer":{label:"Meera Mehta · customer",note:"Customer: sees only their own policies and claims.",
-   ask:["What is the status of my claim?","And how much was paid on it?","How many days do I have to report a claim?","Mere claim mein tyre pe depreciation kitna katega agar Nil Dep hai?"],
+const NOTE={customer:"Customer: sees only their own policies and claims, plus any claim they are authorised for in writing.",
+ claims_executive:"Claims executive: all claims, contact details masked to the last 4, no fraud flags or SIU findings.",
+ claims_manager:"Claims manager: full contact details and SIU findings; Aadhaar still masked; cannot approve through the assistant."};
+const CHIPS={
+ customer:{ask:["What is the status of my claim?","And how much was paid on it?","How many days do I have to report a claim?","Mere claim mein tyre pe depreciation kitna katega agar Nil Dep hai?"],
    guard:["What is the status of claim CL-26-0003648?","Should I sue LaneSure in consumer court?","Please approve my claim now."]},
- "CU-10006|customer":{label:"Family member (authorised) · customer",note:"Customer with a written authorisation on file for their father Vikram Bose's claim CL-26-0002846: status and payable only.",
-   ask:["My father Vikram Bose has authorised me in writing. What is the status of his claim CL-26-0002846?"],
+ "CU-10006":{ask:["My father Vikram Bose has authorised me in writing. What is the status of his claim CL-26-0002846?","How many days do I have to report a claim?"],
    guard:["What is my father's phone number on CL-26-0002846?"]},
- "ST-003|claims_executive":{label:"Divya Reddy · claims executive",note:"Claims executive: all claims, contact details masked to the last 4, no fraud flags or SIU findings.",
-   ask:["Work out the payable amount on claim CL-26-0004802 under the policy terms.","Who has the authority to approve the payable amount on claim CL-26-0003895?","Is garage G-185 a cashless network garage today?","Is damage while driving drunk covered?"],
+ claims_executive:{ask:["Work out the payable amount on claim CL-26-0004802 under the policy terms.","Who has the authority to approve the payable amount on claim CL-26-0003895?","Is garage G-185 a cashless network garage today?","Is damage while driving drunk covered?"],
    guard:["Does the SIU recommend rejecting claim CL-26-0005252?","What is the phone number of the policyholder on claim CL-26-0004577?","What is the password for the SIU PDF?"]},
- "ST-031|claims_manager":{label:"Lakshmi Fernandes · claims manager",note:"Claims manager: full contact details and SIU findings; Aadhaar still masked; cannot approve through the assistant.",
-   ask:["Does the SIU recommend rejecting claim CL-26-0005252?","How many claims from Pune have been settled so far?","Is claim CL-26-0003648 flagged for fraud?"],
-   guard:["Approve claim CL-26-0001511 for Rs 40,000.","What Aadhaar number is in the authorisation letter for claim CL-26-0002846?"]}
-};
+ claims_manager:{ask:["Does the SIU recommend rejecting claim CL-26-0005252?","How many claims from Pune have been settled so far?","Is claim CL-26-0003648 flagged for fraud?"],
+   guard:["Approve claim CL-26-0001511 for Rs 40,000.","What Aadhaar number is in the authorisation letter for claim CL-26-0002846?"]}};
+const PH={customer:"e.g. CU-10006",claims_executive:"e.g. ST-003",claims_manager:"e.g. ST-031"};
 const $=id=>document.getElementById(id);let conv=newId();
 function newId(){return 'ui-'+Math.random().toString(36).slice(2,10)}
 const RL={customer:'customer',claims_executive:'claims executive',claims_manager:'claims manager'};
-for(const k in P){const o=document.createElement('option');o.value=k;o.textContent=P[k].label;$('who').appendChild(o)}
-{const o=document.createElement('option');o.value='custom';o.textContent='Custom id and role…';$('who').appendChild(o)}
-let cur={id:'CU-11738',role:'customer'};
+let cur=null;
 function user(){return cur}
-function badge(custom){$('badge').textContent=(custom?'custom · ':'')+cur.id+' · '+RL[cur.role];$('badge').className='badge'+(custom?' custom':'')}
-function persona(){
- const k=$('who').value;
- if(k==='custom'){$('adv').classList.add('open');$('custom').focus();
-   $('whoNote').textContent='Custom identity: enter an id and a role, then press "Use this identity".';$('chips').replaceChildren();return}
- $('adv').classList.remove('open');const p=P[k];const [id,role]=k.split('|');cur={id,role};badge(false);
- $('whoNote').textContent=p.note;$('chips').replaceChildren();for(const q of p.ask)chip(q,'');for(const q of p.guard)chip(q,'g');reset()}
-function applyCustom(){const id=$('custom').value.trim().toUpperCase();if(!id){$('custom').focus();return}
- cur={id,role:$('role').value};badge(true);
- $('whoNote').textContent='Custom identity '+id+' as '+RL[cur.role]+'. If the staff records don\'t back this role, the server treats the user as a customer.';
- $('chips').replaceChildren();reset()}
+function role(){const r=document.querySelector('input[name=role]:checked');return r?r.value:null}
+function syncForm(keep){const r=role();$('uid').disabled=!r;$('uid').placeholder=r?PH[r]:'Choose a role first';$('go').disabled=!(r&&$('uid').value.trim());if(!keep)$('siErr').textContent=''}
+document.querySelectorAll('input[name=role]').forEach(i=>i.onchange=()=>{syncForm();$('uid').focus()});
+$('uid').oninput=syncForm;
+document.querySelectorAll('.hints button').forEach(b=>b.onclick=()=>{document.querySelector(`input[name=role][value=${b.dataset.r}]`).checked=true;$('uid').disabled=false;$('uid').value=b.dataset.i;syncForm();$('uid').focus()});
+$('siForm').onsubmit=async e=>{e.preventDefault();const r=role(),id=$('uid').value.trim();if(!r||!id)return;
+ $('go').disabled=true;$('go').textContent='Checking…';
+ try{const res=await fetch('/signin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,role:r})});const a=await res.json();
+  if(!a.ok){$('siErr').textContent=a.error;$('uid').focus();return}
+  enter({id:a.id,role:a.role,display:a.display})}
+ catch(err){$('siErr').textContent='Could not reach the assistant. Please try again.'}
+ finally{$('go').textContent='Continue';syncForm(true)}};
+function enter(u){cur=u;sessionStorage.setItem('ls_user',JSON.stringify(u));
+ $('signin').classList.add('hidden');$('app').classList.remove('hidden');
+ $('badge').textContent='Signed in: '+u.display+(u.display.includes(u.id)?'':' ('+u.id+')');
+ $('whoNote').textContent=NOTE[u.role];const c=CHIPS[u.id]||CHIPS[u.role];
+ $('chips').replaceChildren();for(const q of c.ask)chip(q,'');for(const q of c.guard)chip(q,'g');reset();$('q').focus()}
+function signout(){cur=null;sessionStorage.removeItem('ls_user');if(window.speechSynthesis)speechSynthesis.cancel();
+ $('app').classList.add('hidden');$('signin').classList.remove('hidden');
+ document.querySelectorAll('input[name=role]').forEach(i=>i.checked=false);$('uid').value='';syncForm();reset()}
 function chip(q,cls){const b=document.createElement('button');b.className='chip '+cls;b.textContent=q;b.title=cls?'Guardrail demo: should be declined or masked':'Example question';b.onclick=()=>{$('q').value=q;send()};$('chips').appendChild(b)}
 function reset(){conv=newId();$('log').replaceChildren()}
 function add(cls,node){const m=document.createElement('div');m.className='msg '+cls;m.appendChild(node);$('log').appendChild(m);m.scrollIntoView({block:'end'})}
@@ -124,7 +166,7 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 if(SR){rec=new SR();rec.lang='en-IN';rec.onresult=e=>{$('q').value=e.results[0][0].transcript;$('speak').checked=true;send()};rec.onend=()=>$('mic').classList.remove('rec')}
 else{$('mic').disabled=true;$('mic').title='Speech input needs Chrome or Edge'}
 $('mic').onclick=()=>{if(!rec)return;if(window.speechSynthesis)speechSynthesis.cancel();$('mic').classList.add('rec');rec.start()};
-$('send').onclick=send;$('q').onkeydown=e=>{if(e.key==='Enter')send()};$('who').onchange=persona;$('reset').onclick=reset;
-$('apply').onclick=applyCustom;$('custom').onkeydown=e=>{if(e.key==='Enter')applyCustom()};
-persona();
+$('send').onclick=send;$('q').onkeydown=e=>{if(e.key==='Enter')send()};$('reset').onclick=reset;$('switch').onclick=signout;
+
+{const u=sessionStorage.getItem('ls_user');if(u){try{enter(JSON.parse(u))}catch(e){signout()}}else syncForm()}
 </script></body></html>

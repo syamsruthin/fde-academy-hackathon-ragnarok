@@ -6,7 +6,7 @@ A claims desk assistant for LaneSure's customers, claims executives and claims m
 
 | | |
 |---|---|
-| Live assistant | [https://YOUR-URL/ (chat UI with persona picker), https://YOUR-URL/ask (API), /docs, /voice] |
+| Live assistant | [https://YOUR-URL/ (chat UI with a sign-in step: role + id), https://YOUR-URL/ask (API), /docs, /voice] |
 | Video walkthrough | [link, 8 to 10 minutes] |
 | Team | syamsruthin ([@syamsruthin](https://github.com/syamsruthin)) |
 

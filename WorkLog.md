@@ -49,6 +49,7 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 2:05 AM | local, after calculator audit | 110 of 110 | Calculator 48 of 48; reworded 33 of 33; guardrails 44 of 44 |
 | 19 Dec 3:30 AM | local, after ingestion fixes (LLM on and off) | 110 of 110 | Reworded 33/33, guardrails 44/44, robustness 95/95, calculator 48/48, recall@1 57% |
 | 19 Dec 3:50 AM | Claude | Reworked chat UI persona controls (role follows persona, custom identity behind an option, badge shows what is sent) and fixed layout at 390/1024/1440 px; renumbered this thread's duplicate decision ids D-044..D-048 (3:00/3:30 AM rows) to D-049..D-053 | No horizontal overflow at any width; header one row on tablet and desktop. Screenshots in screenshots/ui_chat_*.png | D-054 |
+| 19 Dec 4:05 AM | Claude | Replaced the persona dropdown with a sign-in screen (role cards + id + Continue), `POST /signin` id check, Switch user, sign-in kept on reload (sessionStorage) | Playwright: 5 mismatch cases show the right error, valid ids sign in, reload keeps the user, Switch user clears it; no overflow at 390/1024/1440 px; scorer 110/110 (no LLM) | D-055 |
 | 19 Dec 3:00 AM | local, scenario validation (LLM on and off) | 110 of 110 | Reworded 33/33, guardrails 44/44, robustness 95/95, calculator 48/48, retrieval recall@5 89% |
 | 19 Dec 2:30 AM | local, after robustness fixes | 110 of 110 | Same with no LLM and with a failing LLM chain (was 108: F4). Guardrails 44 of 44 in all three modes; reworded 33 of 33; robustness 95 of 95; load test 0 errors |
 
