@@ -1,6 +1,6 @@
 # Decision log
 
-The six decisions that shaped the build. Every decision, with time and status, is in [DecisionLog.md](DecisionLog.md).
+The six decisions that shaped the build. Every decision, with time and status, is in [DecisionLog.md](DecisionLog.md); the architecture decisions grouped by area are in [docs/architecture/decisions.md](docs/architecture/decisions.md), and the diagrams in [docs/architecture/](docs/architecture/README.md).
 
 ## Decision 1: Code decides amounts, access and values; the LLM only answers rule questions from retrieved sources
 - **Context:** the scorer compares `value` exactly (±₹1 on amounts) and fails a whole reply on one leaked phone number; free models are slow, rate-limited and can be talked into things by planted text.

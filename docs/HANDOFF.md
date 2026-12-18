@@ -15,12 +15,13 @@
 - Scorer: 110 of 110 with LLM ([eval/SCORECARD_local_llm.md](../eval/SCORECARD_local_llm.md)) and without it.
 
 - 1:15 AM: paid models allowed. Answers now Sonnet 5.5 (Haiku 5.5, then free models as fallback), embeddings text-embedding-3-large (D-036, D-037). Still 110 of 110 and 33 of 33.
-- 1:50 AM: guardrail matrix 44 of 44 after fixes (D-039 to D-041); chat UI at `/` (D-042).
-- 2:05 AM: payout calculator audited against 20 rules, 48 of 48 checks ([PAYOUT_RULES.md](PAYOUT_RULES.md), D-043).
-- 3:00 AM: all 45 pack scenarios validated ([SCENARIO_VALIDATION.md](../eval/SCENARIO_VALIDATION.md)); ingest fix for the other insurer's wording (D-049).
-- 3:30 AM: ingestion issues list validated and fixed ([INGESTION_AUDIT.md](INGESTION_AUDIT.md), D-052, D-053).
+- 1:30 AM: guardrail matrix 44 of 44 after fixes (D-039 to D-041); chat UI at `/` (D-042).
+- 1:38 AM: payout calculator audited against 20 rules, 48 of 48 checks ([PAYOUT_RULES.md](PAYOUT_RULES.md), D-043).
+- 2:48 AM: all 45 pack scenarios validated ([SCENARIO_VALIDATION.md](../eval/SCENARIO_VALIDATION.md)); ingest fix for the other insurer's wording (D-049).
+- 3:00 AM: ingestion issues list validated and fixed ([INGESTION_AUDIT.md](INGESTION_AUDIT.md), D-052, D-053).
+- 3:10 AM: live on Vercel at https://fde-academy-hackathon-ragnarok-five.vercel.app; live scorecard 110 of 110 ([SCORECARD.md](../SCORECARD.md)). Pushes to main now deploy automatically.
+- 3:35 AM: chat page opens on a sign-in step (role + id, `POST /signin`, D-055).
+- 4:15 AM: architecture docs organised in [docs/architecture/](architecture/README.md): full request graph from the code (plain Python, not LangGraph), Excalidraw diagram, decisions by area.
 
 ## Next
-1. User deploys on Vercel ([DEPLOY.md](DEPLOY.md), option A), with `OPENROUTER_API_KEY` set.
-2. Run the scorer against the live URL, commit `SCORECARD.md`, add the URL to README and WorkLog "Deploys".
-3. Record the video ([VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)).
+1. Record the video ([VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)).

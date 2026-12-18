@@ -26,12 +26,14 @@ flowchart LR
     R -->|amounts, approver| C["Calculator<br/>(clause C8 in code)"]
     R -->|rule lookups| RL["Rules parsed from the corpus<br/>(schedules, circular chain)"]
     R -->|anything else| H["Hybrid retrieval: status/date/role filter,<br/>BM25 + embeddings (RRF), authority prior,<br/>cross-reference hop"]
-    H --> L["Free LLM on OpenRouter<br/>(answers only from sources, cached)"]
+    H --> L["LLM chain on OpenRouter: Sonnet 5.5 > Haiku 5.5 > free<br/>(answers only from sources, cached)"]
     DB & C & RL & L --> S["Scrub: mask phone, email, Aadhaar;<br/>drop planted strings"]
     S --> A([answer, value, sources, refused])
     I["Ingest (offline): PDF, scan OCR, Word,<br/>Excel incl. hidden sheets, images, audio"] --> K[("corpus/: chunks with<br/>citation + metadata, embeddings")]
     K --> H & RL
 ```
+
+The full request graph, node by node from the code (it is plain Python, not LangGraph), plus ingestion, sign-in and deployment diagrams, is in [docs/architecture/](docs/architecture/README.md). Architecture decisions by area: [docs/architecture/decisions.md](docs/architecture/decisions.md).
 
 - **Ingestion** (`app/ingest`, run once with `python -m app.ingest`): one parser per file type; one chunk per clause, section, sheet, row or case; every chunk carries its exact citation (`file, clause X`) and metadata (doc type, status, version, region, effective date, authority, restriction). Results are cached by file hash and committed, so the service starts in seconds.
 - **Retrieval** (`app/rag/retrieve.py`, `dense.py`): metadata filter first, then BM25 and dense embeddings fused with reciprocal rank fusion, a light authority prior, and one hop along cross-references. Measured in [EVALUATION.md](EVALUATION.md).
@@ -53,8 +55,8 @@ Deploy: Vercel (`vercel.json`, `api/index.py`) or Google Cloud Run (`Dockerfile`
 
 | Test | Result |
 |---|---|
-| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | 110 of 110 checked locally ([eval/SCORECARD_local_no_llm.md](eval/SCORECARD_local_no_llm.md)), plus voice |
-| Retrieval test set, 61 questions (`python tools/retrieval_eval.py`) | recall@5 87%, recall@1 51% (BM25 alone: 72% / 46%) |
+| RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | 110 of 110 on the live Vercel URL; also 110 locally with no LLM ([eval/SCORECARD_local_no_llm.md](eval/SCORECARD_local_no_llm.md)); voice (D9) in the video |
+| Retrieval test set, 61 questions (`python tools/retrieval_eval.py`) | recall@5 89%, recall@1 57% (BM25 alone: 72% / 46%) |
 
 The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md](PRD.md) and the key decisions in [DECISIONS.md](DECISIONS.md) (full log: [DecisionLog.md](DecisionLog.md), progress: [WorkLog.md](WorkLog.md)).
 

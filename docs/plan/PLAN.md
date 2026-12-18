@@ -2,6 +2,8 @@
 
 2026-12-18 · syamsruthin
 
+> Written before the build. For the architecture as built (diagrams from the code and which plan choices changed), see [docs/architecture/](../architecture/README.md).
+
 ## TL;DR
 
 We build one FastAPI service, `POST /ask`, that routes each question to the right tool: document search, a safe database query, a payout calculator in code, or a refusal. Everything messy (scans, audio, Word, Excel) is converted to clean text with metadata once, at startup, and cached. The LLM (OpenRouter) only classifies questions, writes SQL drafts, and phrases answers. It never does arithmetic and never decides access.
