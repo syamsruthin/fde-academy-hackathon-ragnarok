@@ -51,7 +51,3 @@ damage to the engine, continue to apply.
 
 Head of Claims
 LaneSure General Insurance Limited
-
- LaneSure General
-
-Insurance is not a real company.

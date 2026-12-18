@@ -13,7 +13,8 @@ version: "v3"
 authority: 100
 sha256: "d90ab3dd57cd397508d9ad4fdef0b4944cca76a156f18bf69672c50442b53bc6"
 effective_from: "2025-04-01"
-applies_to: "policies starting on or after 1 April 2025"
+applies_to: "policies starting on or after 1 April 2025 and on or before 30 September 2026"
+starts_until: "2026-09-30"
 ---
 
 # Policy wording LS-PC-W V3

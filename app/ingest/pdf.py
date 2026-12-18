@@ -46,6 +46,8 @@ def text_pdf_pages(path: Path, password: str | None = None) -> list[str]:
     pages = []
     with pdfplumber.open(path, password=password or "") as pdf:
         for p in pdf.pages:
+            # a watermark's letters (e.g. the diagonal DRAFT on the v6 draft, ~105 pt) would otherwise mix into lines
+            p = p.filter(lambda o: o.get("object_type") != "char" or (o.get("size") or 0) < 40)
             tables = sorted(p.find_tables(), key=lambda t: t.bbox[1])
             parts, top = [], 0
             for t in tables:
@@ -85,6 +87,22 @@ def annexure_rows_to_chunks(chunks: list[Chunk]) -> list[Chunk]:
     for c in chunks:
         lines = c.text.splitlines()
         rows = [l for l in lines if ENDORSEMENT_ROW.match(l)]
+        tab = [l for l in lines if l.startswith("|")]
+        if not rows and c.locator.startswith("Annexure") and len(tab) > 4 and len(c.text) > 1500:
+            # a long table (Annexure A, documents by type of claim): one chunk per row, header repeated, so a
+            # question about one claim type retrieves that row
+            head = tab[:2]
+            body = [l for l in tab[2:] if l.strip("|- ") and l.strip() != head[0].strip()]
+            intro = clean_ws("\n".join(l for l in lines if not l.startswith("|")))
+            if intro:
+                out.append(Chunk(text=intro, locator=c.locator, heading=c.heading, page=c.page))
+            groups: dict[str, list[str]] = {}
+            for r in body:
+                groups.setdefault(r.strip().strip("|").split("|")[0].strip(), []).append(r)
+            for first, rs in groups.items():
+                out.append(Chunk(text=clean_ws("\n".join(head + rs)), locator=f"{c.locator.split(':')[0]}, {first}"[:120],
+                                 heading=c.locator, page=c.page))
+            continue
         if not rows:
             out.append(c)
             continue

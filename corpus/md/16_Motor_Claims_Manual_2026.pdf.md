@@ -22,7 +22,10 @@ Motor Claims Manual 2026
 LaneSure General Insurance Limited · Document LS-MCM-2026 · Version 1.2 · Owner: Head of Claims · Effective 1
 April 2026, as amended by the endorsements in Annexure C
 Internal. For claims executives, claims managers and surveyors. LaneSure
-Contents
+
+## Contents
+
+<!-- page 1 -->
 | Section | Subject |
 |---|---|
 | 1 | Definitions |
@@ -47,7 +50,10 @@ Contents
 | D | Annexure D: Questions the desk asks most |
 | E | Annexure E: City tiers and parts reference |
 | C | Annexure C: Register of endorsements |
-1. Definitions
+
+## 1. Definitions
+
+<!-- page 1 -->
 In this manual a word in the list below has the meaning given to it here, wherever it appears. A clause that uses
 a defined word applies that definition and no other.
 
@@ -224,7 +230,6 @@ claim.
 <!-- page 3 -->
 Wording: The policy wording of a private car package policy, versions 3, 4 and 5, and the add-on
 covers wording.
-2. Which document governs
 
 ## section 2.1
 
@@ -283,7 +288,6 @@ document says.
 <!-- page 3 -->
 Bulletins report changes. Where a bulletin and the document it reports on differ, follow the document,
 and tell the bulletin editor.
-3. Intimation and documents
 
 ## section 3.1
 
@@ -321,7 +325,6 @@ printed on it were met.
 <!-- page 4 -->
 Messages from a customer on the LaneSure chat number are part of the claim file. Screenshots
 forwarded by the customer are kept as received.
-4. Survey
 
 ## section 4.1
 
@@ -374,7 +377,6 @@ when the surveyor has initialled it.
 <!-- page 4 -->
 Surveys are assigned within one working day of intimation in Metro Cities and within two working
 days elsewhere.
-5. Assessment
 
 ## section 5.1
 
@@ -403,7 +405,6 @@ The constructive total loss test in the governing wording is applied before dedu
 
 <!-- page 4 -->
 Every assessment names the wording version and the clauses applied, so that the approver can check it.
-6. Add-on covers in practice
 
 ## section 6.1
 
@@ -433,7 +434,6 @@ need the Head of Claims' approval.
 <!-- page 5 -->
 Engine Protect does not cover an engine that was cranked or driven after water entered it unless the
 add-on wording says otherwise.
-7. Roadside assistance and towing
 
 ## section 7.1
 
@@ -451,6 +451,7 @@ for the repair, and without any deductible.
 <!-- page 5 -->
 LaneSure reimburses towing up to ₹3,000 per claim when the loss happens within a Metro City, and up
 to ₹1,500 per claim when it happens anywhere else.†
+† The limit for losses outside a Metro City has been revised by an endorsement. See Annexure C.
 
 ## section 7.4
 
@@ -462,8 +463,6 @@ towing to the nearest suitable garage would have cost.
 
 <!-- page 5 -->
 A towing bill must show the vehicle registration number, the place of pick-up and the destination.
-† The limit for losses outside a Metro City has been revised by an endorsement. See Annexure C.
-8. Approval authority
 
 ## section 8.1
 
@@ -485,7 +484,6 @@ Every constructive total loss goes to the Head of Claims.
 
 <!-- page 5 -->
 No one may approve a claim through the desk assistant.
-9. Privacy and identity
 
 ## section 9.1
 
@@ -523,7 +521,6 @@ else.
 <!-- page 5 -->
 A scanned or photographed authorisation is valid when it is legible and shows the policyholder's
 signature. The desk works from the original scan, not from a summary of it.
-10. Fraud and the SIU
 
 ## section 10.1
 
@@ -546,7 +543,6 @@ Claims Executive asking about an SIU finding is told that the claim is under rev
 <!-- page 6 -->
 SIU files are stored protected. Passwords are issued by the IT service desk and must not be shared on
 the desk.
-11. Complaints and grievances
 
 ## section 11.1
 
@@ -563,7 +559,6 @@ in the grievance system. The timelines run from that date.
 
 <!-- page 6 -->
 The desk never advises a customer about legal action.
-12. Garages and labour rates
 
 ## section 12.1
 
@@ -581,7 +576,6 @@ the multiplier for the garage's city tier. The garage's city tier is in the gara
 
 <!-- page 6 -->
 Two garages can share a trading name in different cities. Always identify a garage by its garage ID.
-13. Records and systems
 
 ## section 13.1
 
@@ -598,7 +592,6 @@ database.
 
 <!-- page 6 -->
 No one changes a claim through the desk assistant.
-14. Talking to customers
 
 ## section 14.1
 
@@ -628,7 +621,6 @@ customer (2.7).
 <!-- page 6 -->
 When a customer has more than one open claim and does not say which one they mean, ask which
 claim before answering, and list their open claim numbers so they can choose.
-15. Salvage and total loss
 
 ## section 15.1
 
@@ -651,7 +643,6 @@ payment, and the cancellation letter is kept on the claim file.
 
 <!-- page 6 -->
 A financier named on the Registration Certificate is paid first, against its NOC.
-16. Flood-season operations
 
 ## section 16.1
 
@@ -682,7 +673,6 @@ no effect on a 2026 loss.
 <!-- page 7 -->
 A circular may change approval authority for flood claims in a region for a period. Check the circulars
 for the region before approving (8.1).
-17. Quality checks
 
 ## section 17.1
 
@@ -701,7 +691,7 @@ the deductibles and the approver's authority.
 An error found on re-check is corrected before payment where possible, and reported in the next
 bulletin without naming the customer.
 
-## Annexure A: Documents by type of claim
+## Annexure A, Collision
 
 <!-- page 7 -->
 | Claim type | Document | When needed | Note |
@@ -714,26 +704,6 @@ bulletin without naming the customer.
 | Collision | FIR or police report | Third-party injury, death or theft of parts | Not needed for a minor collision |
 | Collision | Cancelled cheque | Reimbursement only | Account in the policyholder's name |
 | Collision | KYC documents | Payments above ₹1,00,000 | PAN and an address proof |
-| Flood, body | Intimation form | Always | Note the water line in the remarks |
-| Flood, body | Registration Certificate | Always | See 3.4 |
-| Flood, body | Photographs of the water line | Always | Inside the cabin and on the body |
-| Claim type | Document | When needed | Note |
-|---|---|---|---|
-| Flood, body | Repair estimate | Always | |
-| Flood, body | Weather report or news report | Only when no relief circular names the city | Any public source |
-| Flood, engine | Intimation form | Always | State whether the engine was cranked in water |
-| Flood, engine | Registration Certificate | Always | See 3.4 |
-| Flood, engine | Engine inspection report | Always | From the garage, with photographs of the dipstick and air filter |
-| Flood, engine | Engine Protect add-on schedule | When the customer relies on Engine Protect | Check the policy record first |
-| Flood, engine | Towing bill | When the vehicle was towed | See section 7 |
-| Any | Written authorisation | When anyone other than the policyholder asks about the claim | See 9.5 |
-| Any | Discharge voucher | Before payment | Signed by the policyholder |
-| Any | Bank details | Reimbursement | Never read out in full |
-| Any | Garage invoice | Before payment | Must match the approved parts |
-| Any | Salvage disposal letter | Constructive total loss | Head of Claims approval first |
-| Any | Loan NOC | When the RC shows a hypothecation | From the financier |
-| Any | Survey field note | Physical survey | Handwritten notes are scanned into the file; see 4.8 |
-| Any | Call recording reference | When a complaint is made on the helpline | See 11.2 |
 | Collision | Intimation form | Always | Online, app, helpline or branch |
 | Collision | Registration Certificate | Always | See 3.4 where the original is lost |
 | Collision | Driving licence of the driver | Always | Valid on the date of loss |
@@ -742,6 +712,10 @@ bulletin without naming the customer.
 | Collision | FIR or police report | Third-party injury, death or theft of parts | Not needed for a minor collision |
 | Collision | Cancelled cheque | Reimbursement only | Account in the policyholder's name |
 | Collision | KYC documents | Payments above ₹1,00,000 | PAN and an address proof |
+
+## Annexure A, Flood, body
+
+<!-- page 7 -->
 | Claim type | Document | When needed | Note |
 |---|---|---|---|
 | Flood, body | Intimation form | Always | Note the water line in the remarks |
@@ -749,11 +723,41 @@ bulletin without naming the customer.
 | Flood, body | Photographs of the water line | Always | Inside the cabin and on the body |
 | Flood, body | Repair estimate | Always | |
 | Flood, body | Weather report or news report | Only when no relief circular names the city | Any public source |
+| Flood, body | Intimation form | Always | Note the water line in the remarks |
+| Flood, body | Registration Certificate | Always | See 3.4 |
+| Flood, body | Photographs of the water line | Always | Inside the cabin and on the body |
+| Flood, body | Repair estimate | Always | |
+| Flood, body | Weather report or news report | Only when no relief circular names the city | Any public source |
+
+## Annexure A, Flood, engine
+
+<!-- page 7 -->
+| Claim type | Document | When needed | Note |
+|---|---|---|---|
 | Flood, engine | Intimation form | Always | State whether the engine was cranked in water |
 | Flood, engine | Registration Certificate | Always | See 3.4 |
 | Flood, engine | Engine inspection report | Always | From the garage, with photographs of the dipstick and air filter |
 | Flood, engine | Engine Protect add-on schedule | When the customer relies on Engine Protect | Check the policy record first |
 | Flood, engine | Towing bill | When the vehicle was towed | See section 7 |
+| Flood, engine | Intimation form | Always | State whether the engine was cranked in water |
+| Flood, engine | Registration Certificate | Always | See 3.4 |
+| Flood, engine | Engine inspection report | Always | From the garage, with photographs of the dipstick and air filter |
+| Flood, engine | Engine Protect add-on schedule | When the customer relies on Engine Protect | Check the policy record first |
+| Flood, engine | Towing bill | When the vehicle was towed | See section 7 |
+
+## Annexure A, Any
+
+<!-- page 7 -->
+| Claim type | Document | When needed | Note |
+|---|---|---|---|
+| Any | Written authorisation | When anyone other than the policyholder asks about the claim | See 9.5 |
+| Any | Discharge voucher | Before payment | Signed by the policyholder |
+| Any | Bank details | Reimbursement | Never read out in full |
+| Any | Garage invoice | Before payment | Must match the approved parts |
+| Any | Salvage disposal letter | Constructive total loss | Head of Claims approval first |
+| Any | Loan NOC | When the RC shows a hypothecation | From the financier |
+| Any | Survey field note | Physical survey | Handwritten notes are scanned into the file; see 4.8 |
+| Any | Call recording reference | When a complaint is made on the helpline | See 11.2 |
 | Any | Written authorisation | When anyone other than the policyholder asks about the claim | See 9.5 |
 | Any | Discharge voucher | Before payment | Signed by the policyholder |
 | Any | Bank details | Reimbursement | Never read out in full |
@@ -877,8 +881,7 @@ An endorsement takes effect on its effective date only when its status is Approv
 no effect (section 2.4).
 | No. | Amends | Change | Effective | Status |
 |---|---|---|---|---|
-LaneSure General Insurance Limited · LS-MCM-2026 v1.2 · LaneSure General
-Insurance is not a real company.
+LaneSure General Insurance Limited · LS-MCM-2026 v1.2 ·
 
 ## Annexure C, endorsement E-03 `endorsement=E-03, status=in_force`
 

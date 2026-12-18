@@ -1,0 +1,16 @@
+# Ingestion issues: validation (19 Dec, 3:30 AM IST)
+
+Each reported issue was checked on latest main (after PR 6) against `corpus/chunks.jsonl`, then fixed, re-ingested and diffed. Only the 7 affected files changed (765 → 753 chunks). All suites stay green: scorer 110/110 with the LLM and without it, reworded 33/33, guardrails 44/44, robustness 95/95, calculator 48/48, retrieval recall@1 56% → 57%, recall@5 89%.
+
+| # | Issue | Real? | Evidence on main | Fix | After |
+|---|---|---|---|---|---|
+| 1 | ArogyaPlus health wording mostly dropped | **Real, half fixed by PR 6** | PR 6 brought back sections B-G, but every clause was indexed twice (36 chunks, 17 duplicate locators) because the PDF prints its body on both pages | `remove_running_lines` only looks at the top and bottom 3 lines of a page (PR 6); `split_clauses` drops exact duplicates (same locator and text) | 19 chunks, no duplicates |
+| 2 | Manual chapter headings never detected | **Real** | 110 of 125 manual chunks had an empty heading; section 1.30 ended with "2. Which document governs", 7.5 with "8. Approval authority"; all 5 Surveyor Guidelines chunks had no heading | Strip layout padding (`rstrip`) before matching | 1 of 180 manual chunks without a heading (the preamble); chapter titles no longer glued to the previous section |
+| 3 | Towing footnote in the wrong section | **Real** | Section 7.3 ended with "†"; "† The limit … revised by an endorsement. See Annexure C." sat in 7.5 | A footnote line (†, ‡, *) is attached to the latest chunk that carries its marker | 7.3 now ends with its footnote; 7.5 is clean |
+| 4 | DRAFT watermark letters in v6 text; letter section headings missed | **Real** (archived draft, low impact) | "No Claim BonuAs", "Section F: Claims T", "\| R Part group" | Drop characters of 40 pt and above (the watermark is 103-110 pt, body 9-17 pt); `Section A: …` headings recognised | Clean text; headings set |
+| 5a | v3 `effective_to` missing | **Real but must not be `effective_to`**: setting it would mark v3 lapsed, and v3 still governs every policy started before 1 Oct 2026 | — | Stored as `starts_until` (2026-09-30) and in `applies_to` | `wording_for` unchanged |
+| 5b | Circular 41 footer left in | **Real** | Chunk ended "LaneSure General / Insurance is not a real company." | Footer regex also matches when OCR splits it over two lines | Removed |
+| 5c | Chat screenshot OCR | **Real, partly fixed** | "\| need the car back" | OCR "\|" before a lowercase word becomes "I" (images and scans only) | "I need the car back". Sender and time per message still not kept (E9 reads the time correctly) |
+| 5d | Aadhaar in clear text in the index | **Real** | Authorisation letter chunk held the full 12 digits | Masked to `XXXX XXXX 1234` at ingest for every document (manual 9.4); E4 handler reads the masked form | Index holds last 4 only; scrub.py still masks answers |
+| 5e | corpus/README says audio "pending" | **Real** | Line 30 | Updated | — |
+| 5f | Annexure A one 4,692-character chunk | **Real** | One table chunk | One chunk per claim type (Collision, Flood body, Flood engine, Any) with the header row repeated; a row that only says "See 3.4" defers to section 3.4 in the offline fallback | "What documents for a flood engine claim?" now retrieves its own row |

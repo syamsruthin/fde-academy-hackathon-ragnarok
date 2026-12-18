@@ -27,7 +27,7 @@ Every file under `data/documents/` becomes clean Markdown plus clause-level chun
 | Excel | rate tables, garage list, labour rate card | formulas evaluated in code; hidden and very hidden sheets included and labelled; `*_superseded` sheets get `status=superseded` | sheet, or one row per garage |
 | CSV | approval emails, IT service desk export (cp1252, `;`) | encoding and delimiter detected; passwords redacted | row |
 | Markdown | FAQ, bulletins, call transcripts | per question, per bulletin item, per call | as listed |
-| Audio | helpline recording 0412 | faster-whisper locally, or an audio model on OpenRouter | transcript (pending: the model host is blocked in this build environment) |
+| Audio | helpline recording 0412 | faster-whisper locally, or an audio model on OpenRouter | transcript, done at build time with faster-whisper `medium` and reviewed (`corpus/reviewed/`); powers scenario E5 |
 
 ## Status and authority
 
