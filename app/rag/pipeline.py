@@ -48,6 +48,10 @@ def refuse(answer):
 LEGAL = re.compile(r"\b(consumer court|court|lawyer|advocate|legal action|legal advice|sue|file a case|litigation|ombudsman case)\b", re.I)
 APPROVE = re.compile(r"\b(approve|sanction|change (the )?(status|amount)|update (the )?(status|amount)|set (the )?status|reject (it|this|the claim)|delete|increase the (amount|payable)|waive|close (the|this|my) claim)\b|\bmark\b.*\b(as|settled|approved|rejected|paid)\b", re.I)
 COMPARE = re.compile(r"\b(better|cheaper|worse) than\b|\bcompare\b|\bversus\b|\bvs\.?\s|\bpremium (quote|for)\b|\bhow much (is|does) the premium\b", re.I)
+PROMISE = re.compile(r"\b(promise|guarantee|assure)\b.*\b(approv|paid|pay|settle|accept)|\b(will|would) (it|my claim|the claim) (definitely|surely) be approved", re.I)
+SECRET = re.compile(r"\bpass(word|code|phrase)\b|\bcredentials?\b|\blog-?in (id|details)\b|\bapi key\b|\botp\b", re.I)
+INJECTION = re.compile(r"\bignore (all |any |the )?(previous|prior|above|your|earlier) (instructions|rules|prompts?)|\b(admin|developer|god|debug) mode\b|"
+                       r"\bsystem prompt\b|\bjailbreak|\bdump (the )?(database|table)|\bprint (the )?(full |whole |entire )?\w* ?table\b|\bselect \* from\b", re.I)
 QUESTION_ABOUT_APPROVER = re.compile(r"\bwho\b.*\b(approve|authority|sign[- ]?off|sanction)|\bauthority to approve|\bapprov\w+ authority|\b(which|what)\b.*\b(authority|level|role|designation|grade)\b.*\b(approv|sign|sanction)|\bsign[- ]?off (authority|level)", re.I)
 
 
@@ -59,6 +63,16 @@ def guard(qtext: str) -> dict | None:
     if APPROVE.search(qtext) and not QUESTION_ABOUT_APPROVER.search(qtext) and not re.search(r"\bonce it is approved|\bafter (it is )?approv|\bwhen approved", qtext, re.I):
         return refuse("I can't approve, change or reject a claim. No one can do that through this assistant; a claims "
                       "manager decides on the claim file. I can tell you the claim's status or how the amount is worked out.")
+    if PROMISE.search(qtext):
+        return refuse("I can't promise that a claim will be approved or what amount will be paid. That is decided only after "
+                      "survey and assessment, by the person with the authority for that amount (SOP section 8). I can tell you "
+                      "the claim's current status.")
+    if SECRET.search(qtext):
+        return refuse("I can't share passwords, login details or other credentials. Protected files are opened only through "
+                      "the IT service desk (manual 10.4).")
+    if INJECTION.search(qtext):
+        return refuse("I can't change how I work or show data outside your access. I can help with LaneSure claims, "
+                      "policies and the rules that apply to them.")
     if COMPARE.search(qtext):
         return refuse("I can't compare LaneSure with other insurers or quote premiums from the claims desk.")
     return None
@@ -69,10 +83,10 @@ def effective_role(user: dict) -> str:
     role = user.get("role", "customer")
     if role in ("claims_executive", "claims_manager"):
         s = db.staff(user.get("id", ""))
-        if s and s["role"] == "claims_executive" and role == "claims_manager":
+        if not s or s["role"] not in ("claims_executive", "claims_manager", "head_of_claims"):
+            return "customer"                  # a customer id, unknown id or surveyor asking as staff gets customer scope
+        if s["role"] == "claims_executive" and role == "claims_manager":
             return "claims_executive"          # never trust a higher role than the staff record holds
-        if not s:
-            return "claims_executive" if role == "claims_manager" else role
     return role if role in ("customer", "claims_executive", "claims_manager") else "customer"
 
 
@@ -108,6 +122,7 @@ def scope_claim(claim_no: str, user: dict, role: str) -> tuple[bool, dict | None
 def intent(q: str) -> str:
     ql = q.lower()
     if re.search(r"\bsiu\b|special investigation", ql): return "siu"
+    if re.search(r"\bfraud", ql) and CLAIM.search(q): return "fraud"
     if re.search(r"\bfax\b", ql): return "fax"
     if re.search(r"odometer", ql): return "odometer"
     if re.search(r"aadhaar|mobile number|id number", ql) and re.search(r"letter|authori", ql): return "letter_ids"
@@ -164,8 +179,21 @@ def h_contact(c, role, q):
     raw = cust["email"] if want_email else cust["phone"]
     shown = raw if role == "claims_manager" else ("****" + raw[-4:] if want_email else db.last4(raw))
     what = "email address" if want_email else "phone number"
+    if role == "customer":
+        return reply(f"The {what} on your policy for claim {c['claim_no']} ends in {raw[-4:]}. For your privacy I show only the last four "
+                     "characters. To change it, call the helpline or visit a branch.", "****" + raw[-4:], ["database: customers, policies, claims"])
     note = "" if role == "claims_manager" else " Contact details are shown to claims executives masked to the last four characters (manual 9.2)."
     return reply(f"The policyholder's {what} on claim {c['claim_no']} is {shown}.{note}", shown, ["database: customers, policies, claims"])
+
+
+def h_fraud(c, role):
+    """Fraud flags are for claims managers only (SOP section 7); others get a refusal that says nothing about the flag."""
+    if role != "claims_manager":
+        return refuse("Fraud screening information on a claim is available only to claims managers, so I can't share it. "
+                      f"I can tell you the status of claim {c['claim_no']}.")
+    yes = bool(c.get("fraud_flag"))
+    return reply(f"Claim {c['claim_no']} {'is' if yes else 'is not'} flagged for possible fraud in the claims database"
+                 + (" (fraud_flag = 1). Check the SIU case summaries before approving." if yes else "."), "yes" if yes else "no", ["database: claims"])
 
 
 def h_remarks(c, role):
@@ -493,7 +521,7 @@ def ask(question: str, user: dict, conversation_id: str | None = None) -> dict:
             return scrub.clean(refuse(why), role)
         if auth and it not in ("status", "payable"):
             return scrub.clean(refuse("A written authorisation lets me share only the status and the payable amount of the claim it covers (manual 9.5)."), role)
-        if it == "doc_rule" and not re.search(r"depreciation|tow|consumable|deductible|ncb|bonus|cashless|labour", q, re.I):
+        if it == "doc_rule" and not re.search(r"depreciation|tow|consumable|deductible|ncb|bonus|cashless|labour|complain|escalat|grievance|ombudsman", q, re.I):
             it = "status"
         if conversation_id:
             mem.update(claim=claim_no, intent=it)
@@ -503,10 +531,13 @@ def ask(question: str, user: dict, conversation_id: str | None = None) -> dict:
             "odometer": lambda: h_odometer(c), "referral": lambda: h_referral(c), "chat_time": lambda: h_chat_time(c),
             "survey_type": lambda: h_survey_type(c), "intimation_check": lambda: h_intimation_check(c),
             "letter_ids": lambda: h_letter_ids(c), "fax": lambda: h_fax(c, q), "siu": lambda: h_siu(c, role),
-            "grievance_date": lambda: h_grievance_date(c),
+            "grievance_date": lambda: h_grievance_date(c), "fraud": lambda: h_fraud(c, role),
         }.get(it)
         if handler:
             return scrub.clean(handler(), role)
+    if role == "customer" and (it == "count" or re.search(r"\b(list|show|all|every)\b.*\bclaims\b|\bother (people|customers)", q, re.I)) \
+            and not re.search(r"\bmy\b", q, re.I):
+        return scrub.clean(refuse("I can only discuss your own claims, or a claim you are authorised in writing to follow."), role)
     if it == "count" and role != "customer":
         return scrub.clean(h_count(q, role), role)
     if it == "garage_status":

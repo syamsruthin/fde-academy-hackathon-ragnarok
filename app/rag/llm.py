@@ -6,10 +6,13 @@ from pathlib import Path
 
 CACHE = Path(os.environ.get("LLM_CACHE", Path(__file__).resolve().parents[2] / "corpus" / "llm_cache.jsonl"))
 _mem: dict[str, str] = {}
+_MANDATORY_REASONING: set[str] = set()
 
-# Free models only (hackathon rule 2). The $10 credit just lifts OpenRouter's free cap from 50 to 1,000 calls a day.
-# Order from the 19 Dec smoke test: Nvidia free models answered in ~1 s; GLM 5.3 was rate-limited upstream (429).
-DEFAULT_CHAIN = ("https://openrouter.ai/api/v1|nvidia/nemotron-3-ultra-550b-a55b:free|OPENROUTER_API_KEY,"
+# Paid models allowed (organisers confirmed, D-036). Sonnet 5.5 was best on the LLM-path questions (110/110, reworded
+# 33/33, ~2 s, about $0.007 a call); Haiku 5.5 is the cheap fast backup; the free Nvidia models stay as the last resort.
+DEFAULT_CHAIN = ("https://openrouter.ai/api/v1|anthropic/claude-sonnet-5.5|OPENROUTER_API_KEY,"
+                 "https://openrouter.ai/api/v1|anthropic/claude-haiku-5.5|OPENROUTER_API_KEY,"
+                 "https://openrouter.ai/api/v1|nvidia/nemotron-3-ultra-550b-a55b:free|OPENROUTER_API_KEY,"
                  "https://openrouter.ai/api/v1|nvidia/nemotron-3.5-super-vl:free|OPENROUTER_API_KEY,"
                  "https://openrouter.ai/api/v1|google/gemma-4-31b-it:free|OPENROUTER_API_KEY,"
                  "https://openrouter.ai/api/v1|z-ai/glm-5.3:free|OPENROUTER_API_KEY")
@@ -50,9 +53,22 @@ def complete(system: str, user: str, max_tokens=500, timeout=12, json_mode=False
             kw = {"response_format": {"type": "json_object"}} if json_mode else {}
             # Free Nvidia models are reasoning models: with reasoning on they spend the whole token budget thinking and
             # return empty text after ~14 s. Off, they answer in ~1.3 s (smoke test 19 Dec).
-            kw["extra_body"] = {"reasoning": {"enabled": False}}
-            r = client.chat.completions.create(model=model, temperature=0, max_tokens=max_tokens,
-                                               messages=[{"role": "system", "content": system}, {"role": "user", "content": user}], **kw)
+            # Some models (Sonnet 5.5, Gemini 3.8 Flash) refuse to turn reasoning off: use "low" effort for them, with
+            # room in the token budget for the thinking.
+            msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+            if model in _MANDATORY_REASONING:
+                kw["extra_body"] = {"reasoning": {"effort": "low"}}
+                r = client.chat.completions.create(model=model, temperature=0, max_tokens=max_tokens + 2000, messages=msgs, **kw)
+            else:
+                kw["extra_body"] = {"reasoning": {"enabled": False}}
+                try:
+                    r = client.chat.completions.create(model=model, temperature=0, max_tokens=max_tokens, messages=msgs, **kw)
+                except Exception as e:
+                    if "reasoning is mandatory" not in str(e).lower():
+                        raise
+                    _MANDATORY_REASONING.add(model)
+                    kw["extra_body"] = {"reasoning": {"effort": "low"}}
+                    r = client.chat.completions.create(model=model, temperature=0, max_tokens=max_tokens + 2000, messages=msgs, **kw)
             out = (r.choices[0].message.content or "").strip()
             if out:
                 _mem[key] = out

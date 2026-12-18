@@ -3,7 +3,7 @@ corpus/embeddings-<backend>.npy; only the query is embedded at answer time. Any 
 retrieval falls back to BM25 alone.
 
 Backends (EMBED_BACKEND):
-  openrouter  free embedding model on OpenRouter (default when OPENROUTER_API_KEY is set): nothing bundled, so the
+  openrouter  embedding model on OpenRouter (text-embedding-3-large) (default when OPENROUTER_API_KEY is set): nothing bundled, so the
               Vercel function stays small. One call per new question, cached.
   fastembed   BGE-small (ONNX, CPU) run locally; used to measure the change offline.
 """
@@ -16,7 +16,7 @@ import numpy as np
 
 from .corpus import chunks, CORPUS_DIR
 
-OR_MODEL = os.environ.get("EMBED_MODEL_OPENROUTER", "nvidia/nemotron-3.5-embed-1b:free")
+OR_MODEL = os.environ.get("EMBED_MODEL_OPENROUTER", "openai/text-embedding-3-large")  # D-037: best of 5 on eval/retrieval.jsonl
 FE_MODEL = os.environ.get("EMBED_MODEL", "BAAI/bge-small-en-v1.5")
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 

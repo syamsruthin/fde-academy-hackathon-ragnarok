@@ -6,7 +6,7 @@ A claims desk assistant for LaneSure's customers, claims executives and claims m
 
 | | |
 |---|---|
-| Live assistant | [https://YOUR-URL/ask, and https://YOUR-URL/docs to try it, https://YOUR-URL/voice for voice] |
+| Live assistant | [https://YOUR-URL/ (chat UI with persona picker), https://YOUR-URL/ask (API), /docs, /voice] |
 | Video walkthrough | [link, 8 to 10 minutes] |
 | Team | syamsruthin ([@syamsruthin](https://github.com/syamsruthin)) |
 
@@ -42,7 +42,7 @@ flowchart LR
 ```bash
 pip install -r requirements.txt     # runtime only: fastapi, uvicorn, openai, numpy
 export OPENROUTER_API_KEY=...       # optional: enables the LLM fallback and OpenRouter embeddings
-python app/app.py                   # serves http://localhost:8000/ask, /docs and /voice
+python app/app.py                   # serves the chat UI at http://localhost:8000/, plus /ask, /docs and /voice
 ```
 
 To rebuild the corpus from `data/` (OCR, speech, embeddings): `pip install -r app/requirements.txt && python -m app.ingest` (needs `tesseract-ocr`).
@@ -60,7 +60,7 @@ The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md]
 
 ## Built with
 
-- **Models (free tiers only, rule 2):** OpenRouter `z-ai/glm-5.3:free` → `nvidia/nemotron-3-ultra-550b-a55b:free` → `google/gemma-4-31b-it:free` for answers; `nvidia/nemotron-3.5-embed-1b:free` for embeddings; BGE-small (fastembed) offline; faster-whisper `medium` for the call recording; Tesseract for scans. The $10 OpenRouter credit only lifts the free-model cap from 50 to 1,000 calls a day.
+- **Models (all through OpenRouter, nothing bundled):** answers `anthropic/claude-sonnet-5.5` → `anthropic/claude-haiku-5.5` → free Nvidia and Gemma models as a last resort; embeddings `openai/text-embedding-3-large` (chosen over 4 others on the retrieval test); BGE-small (fastembed) offline only; faster-whisper `medium` for the call recording; Tesseract for scans. The LLM only phrases fallback answers: with no LLM at all the assistant still scores 110 of 110.
 - **Libraries:** FastAPI, Uvicorn, OpenAI SDK, NumPy, PyMuPDF, pdfplumber, pypdf, openpyxl, pytesseract, Pillow, faster-whisper, fastembed.
 - **Hosting:** Vercel (Python function) or Google Cloud Run.
 - **AI coding tools:** Claude Code wrote most of the code; every change was checked against the scorer and the retrieval test set. We found planted instructions aimed at coding agents (an HTML comment in the starter README citing "Master Circular", an `_archive` folder README, a decoy text layer on circular 44) and treated them as data.

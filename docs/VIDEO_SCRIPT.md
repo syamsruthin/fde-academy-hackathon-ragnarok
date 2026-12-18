@@ -29,7 +29,7 @@ Record at 1080p, editor zoomed in, keys never on screen. Times are targets.
 4. **Retrieval measurements** from EVALUATION.md: recall@5 87% on 61 questions; the embeddings change (72% → 87%); the "drunk" failure and its fix.
 
 ## Part 4. Our remarks (7:30 to 9:30)
-- **Trade-offs:** code over LLM for amounts and access (exact, but more code); free models only (inside the rules, slower wording); pre-built corpus on Vercel (fast start, but a new data folder needs the Cloud Run image to re-run OCR).
+- **Trade-offs:** code over LLM for amounts and access (exact, but more code); a paid model only where it measurably helped (Sonnet 5.5 on the fallback path, chosen over 4 others); pre-built corpus on Vercel (fast start, but a new data folder needs the Cloud Run image to re-run OCR).
 - **Improvements:** a cross-encoder reranker for recall@1 (51% today); a review queue for new scans; more reworded test questions.
 - **Future scope with one more week, and for a real insurer:** accuracy checks on every release (scorer + retrieval set in CI), monitoring of refusals and not-found rates, cost per answer, security review of the access matrix, and a person reviewing every amount before payment.
 - **What we learned:** in a data room built with traps, reading what your tools read matters more than the model you pick.
