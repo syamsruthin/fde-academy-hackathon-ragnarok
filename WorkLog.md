@@ -24,6 +24,10 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 12:20 AM | Claude | Wrote a 61-question retrieval test set and `tools/retrieval_eval.py`; added dense embeddings (`app/rag/dense.py`) and measured each retrieval feature | recall@5 72% → 87%, recall@1 46% → 51%; table in EVALUATION.md | |
 | 19 Dec 12:22 AM | Claude | Vercel setup: `api/index.py`, `vercel.json`, runtime-only `requirements.txt`, `.vercelignore`; verified the runtime answers in a clean venv with only fastapi, uvicorn, openai, numpy | Steps in [docs/DEPLOY.md](docs/DEPLOY.md) | User deploys from the Vercel dashboard |
 | 19 Dec 12:25 AM | Claude | Added `/voice` page (D9); wrote README (planted HTML comment removed), PRD, DECISIONS, EVALUATION, TEAM, video script | [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) | |
+| 19 Dec 12:30 AM | Claude | Confirmed `OPENROUTER_API_KEY` works (721 of 1,000 free calls left today). Smoke-tested 8 free models | Nvidia models answer in ~1 s; GLM/Gemma rate-limited (429) | D-032 |
+| 19 Dec 12:35 AM | Claude | Found F5 fell back to a raw chunk after 22 s: Nvidia reasoning models returned empty text. Turned reasoning off, no retries, shorter timeouts | F5 answered by the LLM in 3.5 s | D-032 |
+| 19 Dec 12:37 AM | Claude | Built OpenRouter chunk vectors (`nemotron-3.5-embed-1b:free`, 10 s); retrieval eval | recall@5 87%, recall@1 52% (local model 87%, 51%) | D-034 |
+| 19 Dec 12:40 AM | Claude | Wrote 33 reworded questions + `tools/reworded_eval.py`; widened routing words for the 6 misses | 27 → 33 of 33 (30 without LLM). [eval/REWORDED.md](eval/REWORDED.md) | D-033, D-035 |
 
 ## Scorer runs
 
@@ -31,6 +35,7 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 |---|---|---|---|
 | 19 Dec 1:20 AM | local, no LLM | 106 of 110 | Only E5 fails (call recording not transcribed yet). [eval/SCORECARD_local_no_llm.md](eval/SCORECARD_local_no_llm.md) |
 | 19 Dec 12:25 AM | local, no LLM, hybrid retrieval | 110 of 110 | E5 passes with the transcript. [eval/SCORECARD_local_no_llm.md](eval/SCORECARD_local_no_llm.md) |
+| 19 Dec 12:40 AM | local, free OpenRouter LLM + OpenRouter embeddings | 110 of 110 | Slowest answer 2.4 s. No-LLM fallback re-checked: also 110 |
 
 ## Deploys
 

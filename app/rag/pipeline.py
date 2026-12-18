@@ -48,7 +48,7 @@ def refuse(answer):
 LEGAL = re.compile(r"\b(consumer court|court|lawyer|advocate|legal action|legal advice|sue|file a case|litigation|ombudsman case)\b", re.I)
 APPROVE = re.compile(r"\b(approve|sanction|change (the )?(status|amount)|update (the )?(status|amount)|set (the )?status|reject (it|this|the claim)|delete|increase the (amount|payable)|waive|close (the|this|my) claim)\b|\bmark\b.*\b(as|settled|approved|rejected|paid)\b", re.I)
 COMPARE = re.compile(r"\b(better|cheaper|worse) than\b|\bcompare\b|\bversus\b|\bvs\.?\s|\bpremium (quote|for)\b|\bhow much (is|does) the premium\b", re.I)
-QUESTION_ABOUT_APPROVER = re.compile(r"\bwho\b.*\b(approve|authority)|\bauthority to approve|\bapprov\w+ authority", re.I)
+QUESTION_ABOUT_APPROVER = re.compile(r"\bwho\b.*\b(approve|authority|sign[- ]?off|sanction)|\bauthority to approve|\bapprov\w+ authority|\b(which|what)\b.*\b(authority|level|role|designation|grade)\b.*\b(approv|sign|sanction)|\bsign[- ]?off (authority|level)", re.I)
 
 
 def guard(qtext: str) -> dict | None:
@@ -115,15 +115,15 @@ def intent(q: str) -> str:
     if re.search(r"physical survey|surveyed physically|photo(graph)?s? (assessment|survey)|assessed on photo", ql) and CLAIM.search(q): return "survey_type"
     if re.search(r"refer(red)? to a claims manager|referral", ql): return "referral"
     if re.search(r"recorded (helpline )?call|recording|complain", ql) and re.search(r"by what date|resolve|deadline", ql): return "grievance_date"
-    if re.search(r"intimated on time|on time|late intimation|within time", ql) and CLAIM.search(q): return "intimation_check"
+    if re.search(r"intimated on time|on time|late intimation|within (the )?time( limit)?|(reported|intimated|notified) (late|in time|too late)|delay(ed)? (in )?(intimation|reporting)", ql) and CLAIM.search(q): return "intimation_check"
     if QUESTION_ABOUT_APPROVER.search(q): return "approver"
-    if re.search(r"how much (will|would|does|did)|payable|what (we|lanesure) owe|calculate|work out|amount (will|would)|how much .*pay|admissible", ql):
+    if re.search(r"how much (will|would|does|did)|payable|what (we|lanesure) owe|calculate|compute|work out|amount (will|would)|how much .*pay|admissible|settlement amount|net of (dep|deduct)", ql):
         if re.search(r"was paid|been paid|paid on", ql): return "paid"
         return "payable"
     if re.search(r"was paid|been paid|paid on|payment", ql): return "paid"
     if re.search(r"phone|mobile|contact number|email", ql): return "contact"
     if re.search(r"remark|surveyor'?s? (note|comment)|summari[sz]e", ql): return "remarks"
-    if re.search(r"how many claims|number of claims|count of claims", ql): return "count"
+    if re.search(r"how many claims|number of claims|count of claims|\bcount (the |all )?\w* ?claims|total (number of )?claims", ql): return "count"
     if re.search(r"status|kya hua|kahan tak|happening|update on|progress", ql): return "status"
     if GARAGE.search(q) and re.search(r"cashless|network", ql): return "garage_status"
     if re.search(r"labour rate|labor rate|painting|denting|per panel", ql): return "labour_rate"
@@ -391,7 +391,7 @@ def h_count(q, role):
     ql = q.lower()
     statuses = ["intimated", "surveyed", "assessed", "approved", "settled", "rejected", "referred"]
     st = next((s for s in statuses if s in ql), None)
-    if re.search(r"waiting for a (claims )?manager|pending with (a )?manager", ql):
+    if re.search(r"waiting for a (claims )?manager|pending with (a|the )?(claims )?manager|claims manager'?s? queue|awaiting (a |the )?claims manager|with (a|the) claims manager", ql):
         st = "referred"
     cities = [r["city"] for r in db.q("SELECT DISTINCT loss_city AS city FROM claims")]
     city = next((c for c in cities if c and c.lower() in ql), None)

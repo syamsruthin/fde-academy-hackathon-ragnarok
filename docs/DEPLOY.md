@@ -7,7 +7,7 @@ Two ways; **Vercel is the main one** (decision D-028). Both need only the `OPENR
 1. Merge the latest work into `main` on GitHub.
 2. Go to vercel.com → **Add New… → Project** → import `syamsruthin/fde-academy-hackathon-ragnarok`.
 3. Framework preset: **Other**. Leave the build and output settings empty (`vercel.json` sets everything: `api/index.py`, 60 s max duration, `corpus/` and `data/` bundled).
-4. **Environment Variables:** add `OPENROUTER_API_KEY` with your key (Production). Optional: `EMBED_BACKEND=openrouter` once `corpus/embeddings-openrouter.npy` is committed.
+4. **Environment Variables:** add `OPENROUTER_API_KEY` with your key (Production). Nothing else is needed: the OpenRouter chunk vectors are committed, so the app uses OpenRouter embeddings by itself when the key is set.
 5. **Deploy.** Open `https://YOUR-APP.vercel.app/health` (should say 735 chunks), then `/docs` and `/voice`.
 
 Or from a terminal: `npm i -g vercel && vercel --prod` in the repo folder, then `vercel env add OPENROUTER_API_KEY production` and `vercel --prod` again.

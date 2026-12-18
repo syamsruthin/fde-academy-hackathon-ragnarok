@@ -262,10 +262,12 @@ def q_retrieve(q, user, role):
             if out.strip().startswith("NOT_FOUND"):
                 return reply("LaneSure's documents do not answer this, so I won't guess.", "not_found", [])
             val = re.search(r"VALUE:\s*(.+)", out)
-            srcn = re.search(r"SOURCE:\s*(\d+)", out)
+            srcn = re.search(r"SOURCE:\s*\[?(\d+)", out)
             body = re.sub(r"\n?(VALUE|SOURCE):.*", "", out).strip()
-            v = val.group(1).strip() if val else None
+            v = re.split(r"\s+SOURCE:", val.group(1))[0].strip().rstrip(".") if val else None
             v = None if v and v.lower() in ("none", "n/a", "") else v
+            if v and v.upper() == "NOT_FOUND":
+                return reply("LaneSure's documents do not answer this, so I won't guess.", "not_found", [])
             first = hits[int(srcn.group(1)) - 1] if srcn and 0 < int(srcn.group(1)) <= len(hits) else hits[0]
             return reply(body, v, [first["source"]] + [h["source"] for h in hits[:3] if h is not first])
     top = hits[0]
