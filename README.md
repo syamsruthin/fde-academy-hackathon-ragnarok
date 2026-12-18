@@ -6,7 +6,7 @@ A claims desk assistant for LaneSure's customers, claims executives and claims m
 
 | | |
 |---|---|
-| Live assistant | [https://YOUR-URL/ (chat UI with a sign-in step: role + id), https://YOUR-URL/ask (API), /docs, /voice] |
+| Live assistant | **[https://fde-academy-hackathon-ragnarok-five.vercel.app](https://fde-academy-hackathon-ragnarok-five.vercel.app/)**: chat UI (sign in with a role and an id) · API: `POST https://fde-academy-hackathon-ragnarok-five.vercel.app/ask` · [API docs](https://fde-academy-hackathon-ragnarok-five.vercel.app/docs) · [voice page](https://fde-academy-hackathon-ragnarok-five.vercel.app/voice) · [health](https://fde-academy-hackathon-ragnarok-five.vercel.app/health) |
 | Video walkthrough | [link, 8 to 10 minutes] |
 | Team | syamsruthin ([@syamsruthin](https://github.com/syamsruthin)) |
 
