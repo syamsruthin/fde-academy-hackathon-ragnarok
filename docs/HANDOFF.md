@@ -14,6 +14,8 @@
 - Reworded questions: 33 of 33 with LLM, 30 of 33 without ([eval/REWORDED.md](../eval/REWORDED.md)).
 - Scorer: 110 of 110 with LLM ([eval/SCORECARD_local_llm.md](../eval/SCORECARD_local_llm.md)) and without it.
 
+- 1:15 AM: paid models allowed. Answers now Sonnet 5.5 (Haiku 5.5, then free models as fallback), embeddings text-embedding-3-large (D-036, D-037). Still 110 of 110 and 33 of 33.
+
 ## Next
 1. User deploys on Vercel ([DEPLOY.md](DEPLOY.md), option A), with `OPENROUTER_API_KEY` set.
 2. Run the scorer against the live URL, commit `SCORECARD.md`, add the URL to README and WorkLog "Deploys".

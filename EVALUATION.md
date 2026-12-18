@@ -49,7 +49,20 @@ No scenario fails. The last one to pass was E5 (complaint on a recorded call): i
 
 **One failure found and fixed:** "Is damage while driving drunk covered?" was answered "no rule on this", because the guard that catches questions LaneSure's documents don't cover (scenario A4) saw that "drunk" appears in no document. With an LLM available, the guard now passes such questions to retrieval and the LLM with the instruction to answer only if a source states the same rule in other words (here clause E2, "under the influence of alcohol"), and NOT_FOUND otherwise. Other-insurer rules (F4) are still declined outright.
 
-**Embedding model at runtime (free OpenRouter vs local):** `nvidia/nemotron-3.5-embed-1b:free` through OpenRouter gives **recall@5 87%, recall@1 52%**, against 87% and 51% for the local BGE-small. So the deployed app uses the OpenRouter model and bundles no model (D-029, D-034). Chunk vectors are in `corpus/embeddings-openrouter.npy`; only the question is embedded at answer time.
+**Embedding model at runtime (free OpenRouter vs local):** `nvidia/nemotron-3.5-embed-1b:free` through OpenRouter gives **recall@5 87%, recall@1 52%**, against 87% and 51% for the local BGE-small. 
+
+**Paid embedding models (after paid models were allowed, D-036):** we built chunk vectors with four paid models and ran the same 61 questions:
+
+| Embedding model | Recall@1 | Recall@5 |
+|---|---|---|
+| `openai/text-embedding-3-large` (**chosen**) | **56%** | **89%** |
+| `google/gemini-embedding-001` | 52% | 90% |
+| `mongodb/voyage-4` | 57% | 85% |
+| `nvidia/nemotron-3.5-embed-1b:free` | 52% | 87% |
+| `qwen/qwen3-embedding-8b` | 49% | 80% |
+| local BGE-small (fastembed) | 51% | 87% |
+
+text-embedding-3-large has the best balance (+4 points recall@1, +2 recall@5 over the free model). The deployed app bundles no model (D-029, D-037). Chunk vectors are in `corpus/embeddings-openrouter.npy`; only the question is embedded at answer time.
 
 **Still missed at 5:** R03, R04 (Nil Depreciation claim count and car age: the manual's 6.2 outranks the add-on wording's N3/N4), R15, R22, R23, R44, A2, E9b. A cross-encoder reranker is the next step.
 
@@ -69,6 +82,8 @@ No scenario fails. The last one to pass was E5 (complaint on a recorded call): i
 | Hybrid retrieval (BM25 + embeddings, RRF) instead of BM25 alone | 110 | 110 (recall@5 72% → 87%) | Yes |
 | Turned reasoning off for the free Nvidia models and reordered the chain | 110 (F5 answered from a raw chunk after 22 s) | 110 (F5 answered by the LLM in 3.5 s) | Yes |
 | Widened routing words after the reworded-question test | 110, reworded 27 of 33 | 110, reworded 33 of 33 | Yes |
+| Answer model: free Nemotron → Claude Sonnet 5.5 (compared with Haiku 5.5, Gemini 3.8 Flash, DeepSeek V4 Flash) | 110, reworded 33 of 33 | 110, reworded 33 of 33, better answers on new questions (basement flood: declined → clause C1) | Yes |
+| Embeddings: free Nemotron → text-embedding-3-large | recall@1 52%, @5 87% | recall@1 56%, @5 89% | Yes |
 
 ## Anything else you measured
 
