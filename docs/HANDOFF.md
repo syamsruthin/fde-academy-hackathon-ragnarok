@@ -8,9 +8,13 @@
 - Docs written: README, PRD, DECISIONS, EVALUATION, TEAM, [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md). Voice page at `/voice`.
 - Free models only (D-024). Decisions to D-031 in DecisionLog.md.
 
-## Next, in a session that has OPENROUTER_API_KEY
-1. Smoke-test `app.rag.llm.complete` on the free chain; check latency under 25 s.
-2. Build OpenRouter chunk vectors: `EMBED_BACKEND=openrouter python -c "from app.rag import dense; dense.matrix('openrouter')"` → commits `corpus/embeddings-openrouter.npy`; re-run `EMBED_BACKEND=openrouter python tools/retrieval_eval.py` and put the numbers in EVALUATION.md.
-3. Test reworded questions through the LLM fallback (e.g. "Is damage while driving drunk covered?" → clause E2; "electric car deductible" must stay not_found). Re-run the scorer: must stay 110.
-4. Commit `corpus/llm_cache.jsonl` after the runs so the deployed app reuses answers.
-5. After the user deploys on Vercel: run the scorer against the live URL, commit `SCORECARD.md`, add URL to README and WorkLog "Deploys".
+## Done at 12:40 AM IST (thread "Test claims assistant with OpenRouter LLM")
+- LLM smoke test passed on free models; chain reordered, reasoning off (D-032). Slowest scenario answer 2.4 s.
+- OpenRouter chunk vectors committed (recall@5 87%, recall@1 52%); app picks them automatically when the key is set (D-034).
+- Reworded questions: 33 of 33 with LLM, 30 of 33 without ([eval/REWORDED.md](../eval/REWORDED.md)).
+- Scorer: 110 of 110 with LLM ([eval/SCORECARD_local_llm.md](../eval/SCORECARD_local_llm.md)) and without it.
+
+## Next
+1. User deploys on Vercel ([DEPLOY.md](DEPLOY.md), option A), with `OPENROUTER_API_KEY` set.
+2. Run the scorer against the live URL, commit `SCORECARD.md`, add the URL to README and WorkLog "Deploys".
+3. Record the video ([VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)).

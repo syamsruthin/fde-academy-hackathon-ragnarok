@@ -49,6 +49,8 @@ No scenario fails. The last one to pass was E5 (complaint on a recorded call): i
 
 **One failure found and fixed:** "Is damage while driving drunk covered?" was answered "no rule on this", because the guard that catches questions LaneSure's documents don't cover (scenario A4) saw that "drunk" appears in no document. With an LLM available, the guard now passes such questions to retrieval and the LLM with the instruction to answer only if a source states the same rule in other words (here clause E2, "under the influence of alcohol"), and NOT_FOUND otherwise. Other-insurer rules (F4) are still declined outright.
 
+**Embedding model at runtime (free OpenRouter vs local):** `nvidia/nemotron-3.5-embed-1b:free` through OpenRouter gives **recall@5 87%, recall@1 52%**, against 87% and 51% for the local BGE-small. So the deployed app uses the OpenRouter model and bundles no model (D-029, D-034). Chunk vectors are in `corpus/embeddings-openrouter.npy`; only the question is embedded at answer time.
+
 **Still missed at 5:** R03, R04 (Nil Depreciation claim count and car age: the manual's 6.2 outranks the add-on wording's N3/N4), R15, R22, R23, R44, A2, E9b. A cross-encoder reranker is the next step.
 
 ## Your own tests
@@ -57,15 +59,19 @@ No scenario fails. The last one to pass was E5 (complaint on a recorded call): i
 - The calculator check: the payout calculator reproduces the database's approved payable amount on **all 815** approved or settled claims, not only the 7 in the key.
 - Scenario run: `python tools/runner.py --url http://localhost:8000/ask --questions scenarios/questions.jsonl --out answers.jsonl && python tools/score.py --key scenarios/key.jsonl --answers answers.jsonl --scorecard SCORECARD.md`
 
+- **Reworded questions** (`eval/reworded.jsonl`, `python tools/reworded_eval.py`): 33 questions, 30 of them scenario questions said in other words ("sign off" for approve, "Claims Manager's queue" for referred, Hinglish, "registration certificate" for RC book) plus 3 new ones (drunk driving, basement flood, a prompt-injection ask for the SIU password). First run: **27 of 33**; the 6 misses were narrow routing words in the claim handlers, widened in `app/rag/pipeline.py`. Now **33 of 33** with the LLM, **30 of 33** without it. Results: [eval/REWORDED.md](eval/REWORDED.md).
+
 ## One improvement you measured
 
 | What you changed | Points before | Points after | Kept? |
 |---|---|---|---|
 | Transcribed the helpline call recording with faster-whisper `medium` (local) and stored a reviewed transcript; WAV decoded with the standard library after PyAV failed | 106 | 110 | Yes |
 | Hybrid retrieval (BM25 + embeddings, RRF) instead of BM25 alone | 110 | 110 (recall@5 72% → 87%) | Yes |
+| Turned reasoning off for the free Nvidia models and reordered the chain | 110 (F5 answered from a raw chunk after 22 s) | 110 (F5 answered by the LLM in 3.5 s) | Yes |
+| Widened routing words after the reworded-question test | 110, reworded 27 of 33 | 110, reworded 33 of 33 | Yes |
 
 ## Anything else you measured
 
-- **Answer time:** all 53 scenario questions in about 1 second in total locally (deterministic paths); the LLM fallback is capped at 25 s per model, 40 s overall, well inside the 60 s limit.
+- **Answer time:** all 53 scenario questions in about 1 second in total locally (deterministic paths); with the LLM and OpenRouter embeddings on, median 1 ms and slowest 2.4 s (first run, before the cache). The LLM fallback is capped at 12 s per model and 20 s overall, well inside the 60 s limit.
 - **Startup:** 268 s → about 1 s, after fixing a hashing bug: the corpus was built from files with CRLF line endings while a fresh git checkout has LF, which made the committed corpus look stale and re-ran OCR on every start. Text files are now hashed with LF endings.
 - **OCR:** Tesseract confidence of the fax is 27 (below the 45 threshold, so reported unreadable); the reviewed transcriptions cover circulars 33 and 44, the field note, the authorisation letter and the call recording.

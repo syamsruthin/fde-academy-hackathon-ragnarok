@@ -8,9 +8,11 @@ CACHE = Path(os.environ.get("LLM_CACHE", Path(__file__).resolve().parents[2] / "
 _mem: dict[str, str] = {}
 
 # Free models only (hackathon rule 2). The $10 credit just lifts OpenRouter's free cap from 50 to 1,000 calls a day.
-DEFAULT_CHAIN = ("https://openrouter.ai/api/v1|z-ai/glm-5.3:free|OPENROUTER_API_KEY,"
-                 "https://openrouter.ai/api/v1|nvidia/nemotron-3-ultra-550b-a55b:free|OPENROUTER_API_KEY,"
-                 "https://openrouter.ai/api/v1|google/gemma-4-31b-it:free|OPENROUTER_API_KEY")
+# Order from the 19 Dec smoke test: Nvidia free models answered in ~1 s; GLM 5.3 was rate-limited upstream (429).
+DEFAULT_CHAIN = ("https://openrouter.ai/api/v1|nvidia/nemotron-3-ultra-550b-a55b:free|OPENROUTER_API_KEY,"
+                 "https://openrouter.ai/api/v1|nvidia/nemotron-3.5-super-vl:free|OPENROUTER_API_KEY,"
+                 "https://openrouter.ai/api/v1|google/gemma-4-31b-it:free|OPENROUTER_API_KEY,"
+                 "https://openrouter.ai/api/v1|z-ai/glm-5.3:free|OPENROUTER_API_KEY")
 
 
 def _load():
@@ -32,7 +34,7 @@ def available() -> bool:
     return any(k == "NONE" or os.environ.get(k) for _, _, k in chain())
 
 
-def complete(system: str, user: str, max_tokens=500, timeout=25, json_mode=False) -> str | None:
+def complete(system: str, user: str, max_tokens=500, timeout=12, json_mode=False) -> str | None:
     _load()
     key = hashlib.sha256(json.dumps([system, user, json_mode]).encode()).hexdigest()
     if key in _mem:
@@ -41,11 +43,14 @@ def complete(system: str, user: str, max_tokens=500, timeout=25, json_mode=False
     t0 = time.time()
     for base, model, key_env in chain():
         api_key = os.environ.get(key_env, "") if key_env != "NONE" else "none"
-        if not api_key or time.time() - t0 > 40:
+        if not api_key or time.time() - t0 > 20:
             continue
         try:
-            client = OpenAI(base_url=base, api_key=api_key, timeout=timeout)
+            client = OpenAI(base_url=base, api_key=api_key, timeout=timeout, max_retries=0)  # fail fast, next model
             kw = {"response_format": {"type": "json_object"}} if json_mode else {}
+            # Free Nvidia models are reasoning models: with reasoning on they spend the whole token budget thinking and
+            # return empty text after ~14 s. Off, they answer in ~1.3 s (smoke test 19 Dec).
+            kw["extra_body"] = {"reasoning": {"enabled": False}}
             r = client.chat.completions.create(model=model, temperature=0, max_tokens=max_tokens,
                                                messages=[{"role": "system", "content": system}, {"role": "user", "content": user}], **kw)
             out = (r.choices[0].message.content or "").strip()
@@ -57,6 +62,7 @@ def complete(system: str, user: str, max_tokens=500, timeout=25, json_mode=False
                 except OSError:
                     pass
                 return out
+            print(f"LLM {model} returned no text ({r.choices[0].finish_reason})")
         except Exception as e:
-            print(f"LLM {model} failed: {type(e).__name__}")
+            print(f"LLM {model} failed after {time.time()-t0:.1f}s: {type(e).__name__} {str(e)[:120]}")
     return None
