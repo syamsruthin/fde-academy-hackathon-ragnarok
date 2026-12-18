@@ -1,0 +1,91 @@
+[
+ {
+  "garage_id": "G-108",
+  "name": "Prime Wheels Service Satara",
+  "from": "2026-12-09",
+  "cashless": false,
+  "source": "bulletin_2026-12-07.md",
+  "locator": "item 3"
+ },
+ {
+  "garage_id": "G-114",
+  "name": "Ganesh Automobiles Pune",
+  "from": "2026-11-12",
+  "cashless": false,
+  "source": "bulletin_2026-11-16.md",
+  "locator": "item 1"
+ },
+ {
+  "garage_id": "G-131",
+  "name": "Sai Motors Kolhapur",
+  "from": "2026-12-02",
+  "cashless": true,
+  "source": "bulletin_2026-12-07.md",
+  "locator": "item 2"
+ },
+ {
+  "garage_id": "G-145",
+  "name": "Metro Body Shop Nashik",
+  "from": "2026-08-03",
+  "cashless": false,
+  "source": "bulletin_2026-08-03.md",
+  "locator": "item 2"
+ },
+ {
+  "garage_id": "G-145",
+  "name": "Metro Body Shop Nashik",
+  "from": "2026-09-28",
+  "cashless": true,
+  "source": "bulletin_2026-09-28.md",
+  "locator": "item 1"
+ },
+ {
+  "garage_id": "G-185",
+  "name": "Metro Body Shop Mumbai",
+  "from": "2026-03-06",
+  "cashless": false,
+  "source": "bulletin_2026-03-09.md",
+  "locator": "item 1"
+ },
+ {
+  "garage_id": "G-185",
+  "name": "Metro Body Shop Mumbai",
+  "from": "2026-05-15",
+  "cashless": true,
+  "source": "bulletin_2026-05-18.md",
+  "locator": "item 1"
+ },
+ {
+  "garage_id": "G-185",
+  "name": "Metro Body Shop Mumbai",
+  "from": "2026-07-31",
+  "cashless": false,
+  "source": "bulletin_2026-08-03.md",
+  "locator": "item 1"
+ },
+ {
+  "garage_id": "G-185",
+  "name": "Metro Body Shop Mumbai",
+  "from": "2026-10-09",
+  "cashless": true,
+  "source": "bulletin_2026-10-12.md",
+  "locator": "item 1"
+ },
+ {
+  "garage_id": "G-220",
+  "name": "Galaxy Car Works Goa",
+  "from": "2026-04-20",
+  "cashless": false,
+  "source": "bulletin_2026-04-20.md",
+  "locator": "item 1"
+ },
+ {
+  "garage_id": "G-220",
+  "name": "Galaxy Car Works Goa",
+  "from": "2026-06-15",
+  "cashless": true,
+  "source": "bulletin_2026-06-15.md",
+  "locator": "item 1",
+  "corrected_by": "bulletin_2026-06-22.md"
+ }
+]

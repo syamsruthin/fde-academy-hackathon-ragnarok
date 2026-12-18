@@ -3,3 +3,12 @@ uvicorn
 pypdf
 rank-bm25
 openai
+# ingestion (app/ingest)
+pymupdf
+pdfplumber
+pypdf
+cryptography
+openpyxl
+pytesseract
+pillow
+charset-normalizer
