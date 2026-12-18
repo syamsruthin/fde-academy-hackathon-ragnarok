@@ -33,6 +33,7 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 1:45 AM | Claude | Wrote a 44-case persona and guardrail matrix (`tools/guardrail_eval.py`); fixed the 12 failures | 32 → 44 of 44. [eval/GUARDRAILS.md](eval/GUARDRAILS.md) | D-039 to D-041 |
 | 19 Dec 1:50 AM | Claude | Built the chat UI at `/` with persona picker, follow-ups, sources and guardrail demos; fixed `/voice` manager id | Screenshots in `screenshots/ui_chat_*.png` | D-042 |
 | 19 Dec 2:05 AM | Claude | Audited the payout calculator against every payout rule in the documents; wrote 48 rule-by-rule checks | 45 → 48 of 48 after fixing 3 gaps; 815 of 815 database amounts still match. [docs/PAYOUT_RULES.md](docs/PAYOUT_RULES.md) | D-043 |
+| 19 Dec 2:30 AM | Claude | Robustness review: 95 reworded and adversarial questions (`tools/robustness_eval.py`), a 37,950-reply sweep of every claim x 11 question kinds x 3 roles, and a parallel load test (`tools/load_test.py`); fixed what they found | Robustness 75 → 95 of 95; load test 227 errors / 309 wrong-claim replies → 0 / 0. [eval/ROBUSTNESS.md](eval/ROBUSTNESS.md) | D-044 to D-048 |
 
 ## Scorer runs
 
@@ -44,6 +45,7 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 1:15 AM | local, Sonnet 5.5 + text-embedding-3-large | 110 of 110 | Slowest 2.7 s; reworded 33 of 33; no-LLM run also 110. All testing so far cost about $0.27 of credit |
 | 19 Dec 1:50 AM | local, after guardrail fixes | 110 of 110 | Reworded 33 of 33; guardrails 44 of 44 |
 | 19 Dec 2:05 AM | local, after calculator audit | 110 of 110 | Calculator 48 of 48; reworded 33 of 33; guardrails 44 of 44 |
+| 19 Dec 2:30 AM | local, after robustness fixes | 110 of 110 | Same with no LLM and with a failing LLM chain (was 108: F4). Guardrails 44 of 44 in all three modes; reworded 33 of 33; robustness 95 of 95; load test 0 errors |
 
 ## Deploys
 
