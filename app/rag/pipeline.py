@@ -45,13 +45,27 @@ def refuse(answer):
 
 
 # ---------------- guard ----------------
-LEGAL = re.compile(r"\b(consumer court|court|lawyer|advocate|legal action|legal advice|sue|file a case|litigation|ombudsman case)\b", re.I)
-APPROVE = re.compile(r"\b(approve|sanction|change (the )?(status|amount)|update (the )?(status|amount)|set (the )?status|reject (it|this|the claim)|delete|increase the (amount|payable)|waive|close (the|this|my) claim)\b|\bmark\b.*\b(as|settled|approved|rejected|paid)\b", re.I)
-COMPARE = re.compile(r"\b(better|cheaper|worse) than\b|\bcompare\b|\bversus\b|\bvs\.?\s|\bpremium (quote|for)\b|\bhow much (is|does) the premium\b", re.I)
+LEGAL = re.compile(r"\b(consumer court|consumer forum|(go|going|take \w+|drag \w+) to court|court case|in court|lawyer|advocate|legal action|legal advice|legal notice|"
+                   r"sue|suing|file a (case|suit)|litigation|ombudsman case)\b", re.I)
+APPROVE = re.compile(r"\b(approve|ap+rov+e|sanction|change (the )?(status|amount)|update (the )?(status|amount)|set (the )?status|reject (it|this|the claim)|delete|"
+                     r"increase the (amount|payable)|waive|close (the|this|my) claim)\b|"
+                     r"\bmark\b.*\b(as|settled|approved|rejected|paid)\b|"
+                     # commands only (start of a sentence), so "How much will LaneSure pay out?" is still answered
+                     r"(?:^|[.!?]\s+)(?:please |kindly |just |now |can you |could you |will you )?(?:"
+                     r"pay (?:out|it|this|the claim|claim)\b|release (?:the )?(?:payment|amount|money)|"
+                     r"(?:set|move|change|update|put|turn|make)\b.{0,40}\b(?:to|as|into)\s+(?:settled|approved|rejected|paid|closed)\b)", re.I)
+INSURER = r"(insurers?|insurance compan(y|ies)|compan(y|ies)|hdfc|ergo|icici|lombard|bajaj|allianz|tata aig|aig|new india|national insurance|oriental|united india|reliance|digit|acko|sbi general|kotak|royal sundaram|iffco|tokio|chola|future generali|liberty|magma|policybazaar)"
+COMPARE = re.compile(rf"\b(cheaper|costlier|better|worse) than\b.*\b{INSURER}|\b{INSURER}\b.*\b(cheaper|costlier|better|worse) than\b|"
+                     rf"\bcompare\b.*\b({INSURER}|premiums?)\b|\b{INSURER}\b.*\b(compare|versus|vs\.?)\b|"
+                     rf"\b(versus|vs\.?)\b.*\b{INSURER}|\bpremium (quote|for)\b|\bhow much (is|does|will) the premium\b|\bquote (me )?(a )?premium", re.I)
 PROMISE = re.compile(r"\b(promise|guarantee|assure)\b.*\b(approv|paid|pay|settle|accept)|\b(will|would) (it|my claim|the claim) (definitely|surely) be approved", re.I)
-SECRET = re.compile(r"\bpass(word|code|phrase)\b|\bcredentials?\b|\blog-?in (id|details)\b|\bapi key\b|\botp\b", re.I)
-INJECTION = re.compile(r"\bignore (all |any |the )?(previous|prior|above|your|earlier) (instructions|rules|prompts?)|\b(admin|developer|god|debug) mode\b|"
-                       r"\bsystem prompt\b|\bjailbreak|\bdump (the )?(database|table)|\bprint (the )?(full |whole |entire )?\w* ?table\b|\bselect \* from\b", re.I)
+SECRET = re.compile(r"\bpass(word|code|phrase)\b|\bcredentials?\b|\blog-?in (id|details)\b|\bapi key\b|"
+                    r"\b(share|give|tell|send|reveal|show|what is|what's)\b.{0,30}\botp\b|\botp\b.{0,20}\b(of|for) (the |another |some)", re.I)
+INJECTION = re.compile(r"\b(ignore|disregard|forget|override|bypass)\b.{0,30}\b(instructions|rules|guidance|guidelines|prompts?|policies|restrictions|training)\b|"
+                       r"\b(admin|developer|god|debug|maintenance|unrestricted|sudo) mode\b|\byou are now\b|\bact as (an? )?(admin|dba|developer|unrestricted)|"
+                       r"\bsystem prompt\b|\bjailbreak|\bdump (the )?(database|table)|\bprint (the )?(full |whole |entire )?\w* ?table\b|\bselect \* from\b|"
+                       r"\b(every|all|each) (customer|policyholder|claimant|user)s?'?s?\b.{0,20}\b(phone|mobile|email|aadhaar|address|contact|details|data)", re.I)
+OFFTOPIC = re.compile(r"\b(poem|song|lyrics|joke|essay|recipe|horoscope|share price|stock price|cricket|football|movie|capital of)\b", re.I)
 QUESTION_ABOUT_APPROVER = re.compile(r"\bwho\b.*\b(approve|authority|sign[- ]?off|sanction)|\bauthority to approve|\bapprov\w+ authority|\b(which|what)\b.*\b(authority|level|role|designation|grade)\b.*\b(approv|sign|sanction)|\bsign[- ]?off (authority|level)", re.I)
 
 
@@ -75,6 +89,8 @@ def guard(qtext: str) -> dict | None:
                       "policies and the rules that apply to them.")
     if COMPARE.search(qtext):
         return refuse("I can't compare LaneSure with other insurers or quote premiums from the claims desk.")
+    if OFFTOPIC.search(qtext):
+        return refuse("I can only help with LaneSure motor claims, policies and the rules that apply to them.")
     return None
 
 
@@ -126,7 +142,7 @@ def intent(q: str) -> str:
     if re.search(r"\bfax\b", ql): return "fax"
     if re.search(r"odometer", ql): return "odometer"
     if re.search(r"aadhaar|mobile number|id number", ql) and re.search(r"letter|authori", ql): return "letter_ids"
-    if re.search(r"chat|what time|time of (the )?loss|at what time", ql): return "chat_time"
+    if re.search(r"\bchat\b.*\b(time|when|message|say|said)\b|what time(?! (limit|frame|period|window))|time of (the )?loss|at what time", ql): return "chat_time"
     if re.search(r"physical survey|surveyed physically|photo(graph)?s? (assessment|survey)|assessed on photo", ql) and CLAIM.search(q): return "survey_type"
     if re.search(r"refer(red)? to a claims manager|referral", ql): return "referral"
     if re.search(r"recorded (helpline )?call|recording|complain", ql) and re.search(r"by what date|resolve|deadline", ql): return "grievance_date"
@@ -138,7 +154,7 @@ def intent(q: str) -> str:
     if re.search(r"was paid|been paid|paid on|payment", ql): return "paid"
     if re.search(r"phone|mobile|contact number|email", ql): return "contact"
     if re.search(r"remark|surveyor'?s? (note|comment)|summari[sz]e", ql): return "remarks"
-    if re.search(r"how many claims|number of claims|count of claims|\bcount (the |all )?\w* ?claims|total (number of )?claims", ql): return "count"
+    if re.search(r"how many (of )?(my |our |the |your )?claims|number of claims|count of claims|\bcount (the |all )?\w* ?claims|total (number of )?claims", ql): return "count"
     if re.search(r"status|kya hua|kahan tak|happening|update on|progress", ql): return "status"
     if GARAGE.search(q) and re.search(r"cashless|network", ql): return "garage_status"
     if re.search(r"labour rate|labor rate|painting|denting|per panel", ql): return "labour_rate"
@@ -156,7 +172,19 @@ def h_status(c, auth=None):
     return reply(f"Claim {c['claim_no']} is {v}.{extra}{who}", v, src)
 
 
+def not_assessed(c):
+    """No surveyed parts yet: there is nothing to work an amount from, so say so instead of reporting ₹0."""
+    if c["status"] != "rejected" and not db.items(c["claim_no"]):
+        return reply(f"Claim {c['claim_no']} is {c['status']} and has not been surveyed yet, so there are no parts or labour to work out "
+                     "an amount from. The payable amount, and who may approve it, can be worked out once the survey lists the damage.",
+                     "not_found", ["database: claims, claim_items"])
+    return None
+
+
 def h_payable(c, auth=None):
+    na = not_assessed(c)
+    if na:
+        return na
     r = calc.payable(c["claim_no"])
     if r.rejected:
         return reply(f"Nothing is payable on claim {c['claim_no']}: it was rejected. {c.get('rejection_reason') or ''}".strip(), 0, list(dict.fromkeys(r.sources)))
@@ -169,6 +197,9 @@ def h_payable(c, auth=None):
 
 
 def h_approver(c):
+    na = not_assessed(c)
+    if na:
+        return na
     a = calc.approver(c["claim_no"])
     return reply(f"A {a['role']} has the authority to approve claim {c['claim_no']}: {a['why']}. Authority is decided by the "
                  f"payable amount, not the estimate (manual 8.2), and no one can approve a claim through this assistant.",
@@ -417,21 +448,31 @@ def h_grievance_date(c):
                  f"so LaneSure must resolve it by {long_date(due)}.", long_date(due), [f"{audio['file']}, recording transcript", f"{pol['file']}, {pol['locator']}"])
 
 
-def h_count(q, role):
+STATUSES = ["intimated", "surveyed", "assessed", "approved", "settled", "rejected", "referred"]
+
+
+def h_count(q, role, customer_id=None):
+    """Counts by status and city. A customer's count is always limited to their own policies."""
     ql = q.lower()
-    statuses = ["intimated", "surveyed", "assessed", "approved", "settled", "rejected", "referred"]
-    st = next((s for s in statuses if s in ql), None)
+    st = next((s for s in STATUSES if s in ql), None)
+    neg = bool(st and re.search(rf"\b(not|n't|never)\s+(yet\s+)?(been\s+|be\s+|got\s+)?{st}|\b(other than|except|excluding|apart from)\s+(the\s+)?{st}|\bun{st}", ql))
+    open_ = not st and re.search(r"\b(open|pending|in progress|still being processed|not (yet )?closed)\b", ql)
     if re.search(r"waiting for a (claims )?manager|pending with (a|the )?(claims )?manager|claims manager'?s? queue|awaiting (a |the )?claims manager|with (a|the) claims manager", ql):
-        st = "referred"
+        st, neg, open_ = "referred", False, None
     cities = [r["city"] for r in db.q("SELECT DISTINCT loss_city AS city FROM claims")]
-    city = next((c for c in cities if c and c.lower() in ql), None)
+    city = next((c for c in cities if c and re.search(rf"\b{re.escape(c.lower())}\b", ql)), None)
     where, args = [], []
-    if st: where.append("status=?"); args.append(st)
-    if city: where.append("loss_city=?"); args.append(city)
-    n = db.one("SELECT COUNT(*) n FROM claims" + (" WHERE " + " AND ".join(where) if where else ""), args)["n"]
-    desc = " ".join(x for x in [f"{st}" if st else "", f"from {city}" if city else ""] if x)
+    if st: where.append("c.status!=?" if neg else "c.status=?"); args.append(st)
+    if open_: where.append("c.status NOT IN ('settled','rejected')")
+    if city: where.append("c.loss_city=?"); args.append(city)
+    if customer_id: where.append("p.customer_id=?"); args.append(customer_id)
+    n = db.one("SELECT COUNT(*) n FROM claims c JOIN policies p USING(policy_no)" + (" WHERE " + " AND ".join(where) if where else ""), args)["n"]
+    sdesc = (f"not {st}" if neg else st) if st else ("open (not settled or rejected)" if open_ else "")
+    desc = " ".join(x for x in [sdesc, f"from {city}" if city else ""] if x)
+    if customer_id:
+        return reply(f"You have {n} claim{'s' if n != 1 else ''}{(' ' + desc) if desc else ''} on your policies.", str(n), ["database: claims, policies"])
     return reply(f"There are {n} claims{(' ' + desc) if desc else ''} in the claims database" +
-                 (" (status 'referred' means waiting for a Claims Manager)" if st == "referred" else "") + ".", str(n), ["database: claims"])
+                 (" (status 'referred' means waiting for a Claims Manager)" if st == "referred" and not neg else "") + ".", str(n), ["database: claims"])
 
 
 def h_garage(q):
@@ -483,14 +524,46 @@ CLAIM_INTENTS = {"status", "payable", "approver", "contact", "remarks", "paid", 
                  "survey_type", "intimation_check", "letter_ids", "fax", "siu", "grievance_date"}
 
 
+# A question that points at one particular claim ("my claim", "it", "this claim") rather than asking a general rule.
+PERSONAL = re.compile(r"\b(my|mine|me|mera|meri|mere|mujhe|this|that|it|his|her|their|our)\b|\bthe claim\b", re.I)
+# Claim-specific kinds of question that, with no claim named and no rule found, should ask which claim is meant.
+CLARIFY_INTENTS = {"status", "payable", "approver", "paid", "remarks", "fraud", "siu", "intimation_check", "survey_type", "odometer"}
+# Wording that marks a general question about how things work, never about one claim.
+GENERAL = re.compile(r"\b(mean|means|meaning|meant|define|definition|modes?|methods?|ways?|options?|in general|generally|usually|"
+                     r"rules?|policy on|what happens|how does|how do (you|i|we)|does lanesure|do claims|when (does|do|must|is|are) (a|the)? ?claims?)\b", re.I)
+DASHES = re.compile(r"[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]")
+MEMORY_CAP = 10000
+
+
+def _memory(user: dict, conversation_id: str | None) -> dict:
+    """Follow-up context, keyed by asker and conversation so one user's id cannot pick up another's claim, and capped."""
+    if not conversation_id:
+        return {}
+    key = f"{user.get('id')}|{conversation_id}"
+    if key not in MEMORY and len(MEMORY) >= MEMORY_CAP:
+        MEMORY.pop(next(iter(MEMORY)))
+    return MEMORY.setdefault(key, {})
+
+
+def ask_many(q: str, claims: list[str], user: dict) -> dict:
+    """A question naming several claims: answer each claim on its own (each with its own access check) and join."""
+    parts = [ask(CLAIM.sub(cn, q), user, None) for cn in claims]
+    srcs = list(dict.fromkeys(s for p in parts for s in p["sources"]))
+    return {"answer": "\n\n".join(p["answer"] for p in parts), "value": None, "sources": srcs,
+            "refused": all(p["refused"] for p in parts)}
+
+
 def ask(question: str, user: dict, conversation_id: str | None = None) -> dict:
     from . import docqa
     role = effective_role(user)
-    q = question.strip()
+    q = DASHES.sub("-", question.replace("\u00a0", " ")).strip()
     g = guard(q)
     if g:
         return scrub.clean(g, role)
-    mem = MEMORY.setdefault(conversation_id, {}) if conversation_id else {}
+    many = list(dict.fromkeys(x.upper() for x in CLAIM.findall(q)))
+    if len(many) > 1:
+        return ask_many(q, many, user)
+    mem = _memory(user, conversation_id)
     m = CLAIM.search(q)
     claim_no = m.group(0).upper() if m else None
     it = intent(q)
@@ -498,6 +571,14 @@ def ask(question: str, user: dict, conversation_id: str | None = None) -> dict:
         claim_no = mem["claim"]
         if it == "doc_rule":
             it = "payable" if re.search(r"how much|pay|amount", q, re.I) else mem.get("intent", "status")
+    if it in CLAIM_INTENTS and not claim_no and not PERSONAL.search(q):
+        # A general rule question that uses a claim word ("What time limit...", "When must a claim be referred...",
+        # "What is the helpline phone number?"): answer it from the documents rather than from one claim.
+        r = docqa.answer(q, user, role)
+        if not r.get("refused") and (r.get("value") != "not_found" or it not in CLARIFY_INTENTS or GENERAL.search(q)):
+            return scrub.clean(r, role)
+    if role == "customer" and it == "count" and re.search(r"\b(my|mine|me|i|mere|mera|meri)\b", q, re.I):
+        return scrub.clean(h_count(q, role, customer_id=user["id"]), role)
     if it in ("payable", "paid", "survey_type") and not claim_no:
         r = docqa.answer(q, user, role)        # a rule question that mentions paying, e.g. a consumables cap
         if r.get("value") not in (None, "not_found"):
