@@ -395,7 +395,7 @@ def h_letter_ids(c):
     if not ev:
         return reply(f"No authorisation letter with ID numbers is on file for claim {c['claim_no']}.", "not_found", [])
     t = ev[0]["text"]
-    a = re.search(r"Aadhaar[^:\n]*:\s*([\d\s-]{12,16})", t)
+    a = re.search(r"Aadhaar[^:\n]*:\s*([\dX\s-]{12,16})", t)   # masked to XXXX XXXX 1234 at ingest
     m = re.search(r"\nMobile:\s*([\d\s+-]{8,16})", t)
     parts = []
     if a: parts.append(f"Aadhaar number ending {re.sub(r'\D', '', a.group(1))[-4:]}")

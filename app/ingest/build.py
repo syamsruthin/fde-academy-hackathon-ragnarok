@@ -66,6 +66,12 @@ def load_one(path: Path, rel: str, cache: Cache, docs_dir: Path) -> Doc:
         doc.method, doc.readable = res["method"], res["readable"]
         doc.chunks = [Chunk(text=res["text"] if res["readable"] else "This recording has not been transcribed yet.",
                             locator="recording transcript", extra={"readable": res["readable"]})]
+    # Aadhaar numbers never reach the index in full, for any document (manual 9.4); scrub.py also masks answers
+    for c in doc.chunks:
+        c.text = re.sub(r"(?i)(aadhaar[^\n\d]{0,40})(\d{4})[\s-]?(\d{4})[\s-]?(\d{4})(?!\d)", r"\1XXXX XXXX \4", c.text)
+        # Tesseract reads a capital I at the start of a phrase as "|" ("| need the car back")
+        if doc.source_kind in ("image", "scan"):
+            c.text = re.sub(r"(?m)(^|[.?!]\s+|\s)\|\s(?=[a-z])", r"\1I ", c.text)
     full = "\n".join(c.text for c in doc.chunks)
     doc.meta["_file"] = doc.file
     M.enrich_from_text(doc.meta, full)

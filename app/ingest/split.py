@@ -9,7 +9,7 @@ CLAUSE_ID = re.compile(r"^\s*([A-Z]{1,2}\d{1,2}[A-Z]?)\s+([A-Z₹(\"'].*)$")
 SECTION_ID = re.compile(r"^\s*(\d{1,2}\.\d{1,2})\s+([A-Z₹(\"'].*)$")
 # Headings that open a new part, schedule, annexure or numbered chapter
 HEADING = re.compile(
-    r"^\s*(Part [A-Z]\.\s.*|Schedule [A-Z]\b.*|Annexure [A-Z]\b.*|Section [IVX]+\b.*|\d{1,2}\.\s+[A-Z][A-Za-z ,'&-]{2,50}|Situation [A-Z]\b.*|Exceptions?\b.*|Contents)$"
+    r"^\s*(Part [A-Z]\.\s.*|Schedule [A-Z]\b.*|Annexure [A-Z]\b.*|Section [IVX]+\b.*|Section [A-Z]: .*|\d{1,2}\.\s+[A-Z][A-Za-z ,'&-]{2,50}|Situation [A-Z]\b.*|Exceptions?\b.*|Contents)$"
 )
 
 
@@ -42,8 +42,16 @@ def split_clauses(text: str, mode: str, page_of_line=None) -> list[Chunk]:
         lines.append(raw[j]); j += 1
     for i, line in enumerate(lines):
         pg = page_of_line(min(i, len(raw) - 1)) if page_of_line else None
+        line = line.rstrip()                 # pdfplumber layout mode pads lines to the page width
         h = HEADING.match(line)
         m = rx.match(line)
+        if not m and re.match(r"^\s*[†‡*]\s+\S", line):
+            # a footnote belongs to the chunk whose text carries its marker, not to whatever chunk is open
+            mark = line.strip()[0]
+            owner = next((c for c in reversed(chunks) if mark in c.text and "\n" + mark + " " not in c.text), None)
+            if owner is not None and (not cur_lines or mark not in "\n".join(cur_lines)):
+                owner.text = clean_ws(owner.text + "\n" + line.strip())
+                continue
         if h and not m:
             flush()
             new = clean_ws(h.group(1))
@@ -62,7 +70,13 @@ def split_clauses(text: str, mode: str, page_of_line=None) -> list[Chunk]:
                 cur_page = pg
             cur_lines.append(line)
     flush()
-    return chunks
+    # a document that prints the same clauses twice (the other insurer's health wording) keeps one copy
+    seen, out = set(), []
+    for c in chunks:
+        k = (c.locator, " ".join(c.text.split()))
+        if k not in seen:
+            seen.add(k); out.append(c)
+    return out
 
 
 def md_table(rows: list[list]) -> str:

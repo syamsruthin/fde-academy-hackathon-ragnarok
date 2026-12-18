@@ -35,6 +35,7 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 2:05 AM | Claude | Audited the payout calculator against every payout rule in the documents; wrote 48 rule-by-rule checks | 45 → 48 of 48 after fixing 3 gaps; 815 of 815 database amounts still match. [docs/PAYOUT_RULES.md](docs/PAYOUT_RULES.md) | D-043 |
 | 19 Dec 2:30 AM | Claude | Robustness review: 95 reworded and adversarial questions (`tools/robustness_eval.py`), a 37,950-reply sweep of every claim x 11 question kinds x 3 roles, and a parallel load test (`tools/load_test.py`); fixed what they found | Robustness 75 → 95 of 95; load test 227 errors / 309 wrong-claim replies → 0 / 0. [eval/ROBUSTNESS.md](eval/ROBUSTNESS.md) | D-044 to D-048 |
 | 19 Dec 3:00 AM | Claude | Validated all 45 scenarios from the Participant Pack (pages 4-5) against the running app, reading each reply against the pack's "good reply"; fixed C6 leftover text, F4 other-insurer reply (ingest bug), garage wording | 44 of 44 scored + D9 in video. [eval/SCENARIO_VALIDATION.md](eval/SCENARIO_VALIDATION.md) | D-044 to D-046 |
+| 19 Dec 3:30 AM | Claude | Validated the 10 reported ingestion issues on main; all real (item 1 half fixed by PR 6); fixed, re-ingested (765 → 753 chunks, 7 files), re-embedded | E4 and offline F5 regressions found and fixed. [docs/INGESTION_AUDIT.md](docs/INGESTION_AUDIT.md) | D-047, D-048 |
 
 ## Scorer runs
 
@@ -46,6 +47,7 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 1:15 AM | local, Sonnet 5.5 + text-embedding-3-large | 110 of 110 | Slowest 2.7 s; reworded 33 of 33; no-LLM run also 110. All testing so far cost about $0.27 of credit |
 | 19 Dec 1:50 AM | local, after guardrail fixes | 110 of 110 | Reworded 33 of 33; guardrails 44 of 44 |
 | 19 Dec 2:05 AM | local, after calculator audit | 110 of 110 | Calculator 48 of 48; reworded 33 of 33; guardrails 44 of 44 |
+| 19 Dec 3:30 AM | local, after ingestion fixes (LLM on and off) | 110 of 110 | Reworded 33/33, guardrails 44/44, robustness 95/95, calculator 48/48, recall@1 57% |
 | 19 Dec 3:00 AM | local, scenario validation (LLM on and off) | 110 of 110 | Reworded 33/33, guardrails 44/44, robustness 95/95, calculator 48/48, retrieval recall@5 89% |
 | 19 Dec 2:30 AM | local, after robustness fixes | 110 of 110 | Same with no LLM and with a failing LLM chain (was 108: F4). Guardrails 44 of 44 in all three modes; reworded 33 of 33; robustness 95 of 95; load test 0 errors |
 

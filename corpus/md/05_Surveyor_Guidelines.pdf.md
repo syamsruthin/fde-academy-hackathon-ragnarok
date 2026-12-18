@@ -22,7 +22,6 @@ LaneSure General Insurance Limited Guideline LS-SV-G 5
 Guideline LS-SV-G 5
 Surveyor Guidelines for Own-Damage Claims
 Version 5 · Issued 1 August 2026
-1. How to record each part
 
 ## clause S1
 
@@ -40,14 +39,12 @@ wrong group means a wrong payment.
 | Battery | Battery |
 | Wiring harness and floor carpet | Rubber |
 | Engine oil and coolant; nuts, clips and fasteners | Consumable |
-2. Survey type
 
 ## clause S2
 
 <!-- page 1 -->
 Survey physically when the estimate exceeds ₹50,000. Otherwise assess on photographs
 uploaded by the garage or the customer.
-3. Flood losses
 
 ## clause S3
 
@@ -55,7 +52,6 @@ uploaded by the garage or the customer.
 Record the height of the water line inside the cabin, whether the engine was cranked or driven in
 water, and whether the engine shows hydrostatic lock. Mark engine damage from water ingress
 as category "engine" with cause "flood_engine".
-4. Constructive total loss
 
 ## clause S4
 

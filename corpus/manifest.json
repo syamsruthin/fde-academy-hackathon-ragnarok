@@ -977,7 +977,7 @@
   "source_kind": "text_pdf",
   "read_with": "pdf text layer + pdfplumber tables",
   "readable": true,
-  "chunks": 125,
+  "chunks": 130,
   "notes": []
  },
  {
@@ -1043,7 +1043,7 @@
   "source_kind": "text_pdf",
   "read_with": "pdf text layer + pdfplumber tables",
   "readable": true,
-  "chunks": 36,
+  "chunks": 19,
   "notes": []
  },
  {

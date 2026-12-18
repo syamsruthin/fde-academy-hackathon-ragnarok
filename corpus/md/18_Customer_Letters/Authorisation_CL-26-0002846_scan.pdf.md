@@ -28,7 +28,7 @@ Dear Sir or Madam,
 I am the policyholder of policy LS-PC-26-004303 (Hyundai i20, MH11SY8633). My claim CL-26-0002846 is registered for the accident in Satara on 12 December 2026.
 I authorise my son, Mr Karan Bose (mobile 02406 91381), to receive information from LaneSure about the status of this claim and the amount payable on it. This authorisation is for this claim only.
 My details for your records:
-Aadhaar number: 5832 9071 4426
+Aadhaar number: XXXX XXXX 4426
 Mobile: 08002 44002
 Yours faithfully,
 [Signed] Vikram Bose

@@ -72,6 +72,8 @@ FOOTER_PAT = re.compile(r"Fictional document created for the RAGnar.k hackathon\
 
 def strip_boilerplate(s: str) -> str:
     s = FOOTER_PAT.sub("", s)
+    # OCR can break the footer over two lines ("LaneSure General" / "Insurance is not a real company.")
+    s = re.sub(r"(?i)\s*LaneSure General\s*\n\s*Insurance is not a real company\.?", "", s)
     s = re.sub(r"(?mi)^.*?(Fictional document created for the RAGnar.k hackathon\.?|LaneSure General Insurance is not a real company\.?|General Insurance is not a real company\.?)\s*(Page \d+ of \d+)?\s*$", "", s)
     s = re.sub(r"(?m)\s*Page \d+ of \d+\s*$", "", s)
     return s

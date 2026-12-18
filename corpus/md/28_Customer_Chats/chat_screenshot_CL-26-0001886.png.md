@@ -34,7 +34,7 @@ Sorry to hear that, Mr Chatterjee. We have your
 claim. A surveyor will be assigned shortly.
 
 The garage says the estimate is about 40,000.
-Can it be done on photos? | need the car back
+Can it be done on photos? I need the car back
 by Friday.
 
 The desk will confirm the survey type after

@@ -307,6 +307,13 @@ def q_retrieve(q, user, role):
             return reply(f"LaneSure's documents have no rule on this ({', '.join(missing[:3])}). I won't guess a rule that is not "
                          "in LaneSure's documents.", "not_found", [])
     top = hits[0]
+    # A table row that only points elsewhere ("See 3.4 where the original is lost") defers to the section it cites,
+    # when that section was retrieved too
+    ref = re.search(r"\bSee (\d{1,2}\.\d{1,2})\b", top["text"])
+    if ref and top["locator"].startswith("Annexure"):
+        tgt = next((h for h in hits[1:] if h["locator"] == f"section {ref.group(1)}"), None)
+        if tgt:
+            top = tgt
     # Without an LLM to judge relevance, only show the top chunk when it holds most of the question's key words;
     # otherwise the nearest chunk is about something else (e.g. "two-wheeler theft" -> the helpline definition).
     key = [w for w in re.findall(r"[a-z]{4,}", q.lower()) if w not in GENERIC and w not in retrieve.STOP and w not in FILLER]

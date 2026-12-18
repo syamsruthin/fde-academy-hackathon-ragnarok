@@ -121,6 +121,12 @@ def enrich_from_text(meta: dict, text: str) -> dict:
         if eff:
             meta["effective_from"] = parse_date(eff.group(1))
             meta["applies_to"] = f"policies starting on or after {eff.group(1)}"
+        end = re.search(r"on or before (\d{1,2} \w+ \d{4})", t)
+        if end:
+            # not "effective_to": the wording still governs every policy that started before that date (clause A2),
+            # and effective_to in the past would mark it lapsed
+            meta["starts_until"] = parse_date(end.group(1))
+            meta["applies_to"] += f" and on or before {end.group(1)}"
     if dt == "rate_addendum":
         eff = re.search(r"start on or after (\S+ \w+ \d{4})", t)
         meta["effective_from"] = parse_date(eff.group(1).replace("|", "1")) if eff else None
