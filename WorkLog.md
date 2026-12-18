@@ -15,6 +15,7 @@ Add a line every time you finish something, run the scorer, deploy, or get block
 | 19 Dec 12:20 AM | Claude | Built `app/ingest` (PDF, scan, image, Word, Excel, CSV, Markdown, protected and damaged PDF loaders, metadata, circular chain, garage events) and generated `corpus/` | 107 files, 735 chunks; see [corpus/README.md](corpus/README.md). Checked by hand: clause splits, endorsement register, circular 33 withdrawn, garage correction, labour formulas (G-180 painting 2,040), SIU decrypt, fax unreadable | Transcribe the call recording once the model host is reachable |
 | 19 Dec 12:50 AM | Claude | Wrote personas and access policy | [docs/ACCESS_POLICY.md](docs/ACCESS_POLICY.md), D-020 | |
 | 19 Dec 1:20 AM | Claude | Built `app/rag` (db, rules, calc, circulars, retrieve, docqa, pipeline, scrub, llm) and replaced the starter app | Calculator matches all 7 amounts in the key first time | Reworded-question tests, LLM fallback, audio, deploy |
+| 19 Dec 1:40 AM | Claude | Checked the calculator against every approved or settled claim in the database; fixed routing for reworded questions (counts by status, "mark as settled", comparisons, NCB on rejected claims, deductible by cc); verified a clean-venv install | 815 of 815 payable amounts match; still 106 of 110 | Hand off LLM, audio and deploy to a thread on the new environment: [docs/HANDOFF.md](docs/HANDOFF.md) |
 
 ## Scorer runs
 

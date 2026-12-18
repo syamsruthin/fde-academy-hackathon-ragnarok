@@ -124,6 +124,9 @@ def q_ncb(q, user, role):
     g2 = next((c for c in chunks() if c["file"] == w.file and c["locator"] == "clause G2"), None)
     if not g2:
         return None
+    if re.search(r"reject|not paid|withdraw", q, re.I):
+        return reply("Clause G2 takes away the No Claim Bonus only when an own-damage claim is paid in the policy year. A rejected or "
+                     "unpaid claim does not by itself reduce your NCB at renewal.", "no", [f"{w.file}, clause G2"])
     slab = re.search(r"slab", q, re.I)
     return reply(("No. " if slab else "") + "If an own-damage claim is paid in a policy year, the No Claim Bonus at the next renewal is nil: it is lost, "
                  "not reduced by one slab (clause G2 of the wording). The FAQ page is out of date on this, and the wording prevails over the FAQ (clause A3).",
@@ -218,14 +221,16 @@ GENERIC = set("lanesure policy policies claim claims insurer insured customer ca
 
 
 def unsupported_terms(q: str, role: str) -> list[str]:
-    """Key terms of the question that appear nowhere in LaneSure's in-force documents."""
+    """Key terms of the question that appear nowhere in LaneSure's in-force documents, even as another word form."""
     ix = retrieve.index()
     vis = [i for i, d in enumerate(ix.docs) if retrieve.visible(d, role)]
     vocab = set()
     for i in vis:
         vocab.update(ix.tf[i].keys())
+    stems = {w[:max(5, len(w) - 3)] for w in vocab}
+    prefixes = {w[:k] for w in vocab for k in range(5, len(w) + 1)}
     terms = [w for w in re.findall(r"[a-z]{5,}", q.lower()) if w not in GENERIC and w not in retrieve.STOP]
-    return [w for w in terms if w not in vocab and w.rstrip("s") not in vocab]
+    return [w for w in terms if w not in vocab and w[:max(5, len(w) - 3)] not in prefixes]
 
 
 SYSTEM = ("You are the claims desk assistant of LaneSure General Insurance. Answer ONLY from the numbered sources given. "
@@ -263,7 +268,24 @@ def q_retrieve(q, user, role):
     return reply(f"From {top['source']}: {top['text'][:700]}", None, [h["source"] for h in hits[:3]])
 
 
-ORDER = [q_towing, q_consumables, q_ncb, q_engine_protect, q_photo_limit, q_update_interval]
+def q_deductible(q, user, role):
+    if not re.search(r"compulsory deductible|deductible", q, re.I) or re.search(r"voluntary", q, re.I):
+        return None
+    w, why, _ = policy_context(q, user, role)
+    if re.search(r"electric|\bev\b|battery.powered|no engine", q, re.I):
+        return reply(f"LaneSure's data has no compulsory deductible for a fully electric car. Schedule B of the wording sets the deductible "
+                     f"only by engine capacity in cc, and no LaneSure document has a rule for cars without an engine, so I won't guess.",
+                     "not_found", [f"{w.file}, Schedule B"])
+    m = re.search(r"([\d,]{3,6})\s*cc", q, re.I)
+    if not m:
+        return None
+    cc = int(m.group(1).replace(",", ""))
+    amt = next(a for mx, a in sorted(w.deductible, key=lambda x: (x[0] is None, x[0] or 0)) if mx is None or cc <= mx)
+    return reply(f"₹{inr(amt)}. Under wording version {w.version[1:]} ({why}), Schedule B sets a compulsory deductible of ₹{inr(amt)} for a {cc:,} cc car.",
+                 amt, [f"{w.file}, Schedule B"])
+
+
+ORDER = [q_deductible, q_towing, q_consumables, q_ncb, q_engine_protect, q_photo_limit, q_update_interval]
 
 
 def answer(q, user, role):

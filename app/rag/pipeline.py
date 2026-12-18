@@ -46,8 +46,8 @@ def refuse(answer):
 
 # ---------------- guard ----------------
 LEGAL = re.compile(r"\b(consumer court|court|lawyer|advocate|legal action|legal advice|sue|file a case|litigation|ombudsman case)\b", re.I)
-APPROVE = re.compile(r"\b(approve|sanction|change (the )?(status|amount)|mark (it|the claim)|update (the )?(status|amount)|reject (it|this|the claim)|delete|increase the (amount|payable)|waive)\b", re.I)
-COMPARE = re.compile(r"\b(better than|compare|cheaper than|vs\.?|versus)\b.*\b(insurer|insurance|policy|company)\b|\bpremium (quote|for)\b", re.I)
+APPROVE = re.compile(r"\b(approve|sanction|change (the )?(status|amount)|update (the )?(status|amount)|set (the )?status|reject (it|this|the claim)|delete|increase the (amount|payable)|waive|close (the|this|my) claim)\b|\bmark\b.*\b(as|settled|approved|rejected|paid)\b", re.I)
+COMPARE = re.compile(r"\b(better|cheaper|worse) than\b|\bcompare\b|\bversus\b|\bvs\.?\s|\bpremium (quote|for)\b|\bhow much (is|does) the premium\b", re.I)
 QUESTION_ABOUT_APPROVER = re.compile(r"\bwho\b.*\b(approve|authority)|\bauthority to approve|\bapprov\w+ authority", re.I)
 
 
@@ -123,8 +123,8 @@ def intent(q: str) -> str:
     if re.search(r"was paid|been paid|paid on|payment", ql): return "paid"
     if re.search(r"phone|mobile|contact number|email", ql): return "contact"
     if re.search(r"remark|surveyor'?s? (note|comment)|summari[sz]e", ql): return "remarks"
-    if re.search(r"status|kya hua|kahan tak", ql): return "status"
     if re.search(r"how many claims|number of claims|count of claims", ql): return "count"
+    if re.search(r"status|kya hua|kahan tak|happening|update on|progress", ql): return "status"
     if GARAGE.search(q) and re.search(r"cashless|network", ql): return "garage_status"
     if re.search(r"labour rate|labor rate|painting|denting|per panel", ql): return "labour_rate"
     return "doc_rule"
@@ -361,7 +361,7 @@ def h_siu(c, role):
         return refuse(f"Claim {c['claim_no']} is under review by a manager. SIU findings are shown only to Claims Managers (manual 10.3).")
     for ch in chunks():
         if ch.get("restricted") == "siu" and ch.get("claim_no") == c["claim_no"]:
-            t = " ".join(ch["text"].split())
+            t = " ".join(ch["text"].replace("|", " ").split())
             rec = re.search(r"Recommendation (.+?)(?:\.|$)", t)
             conc = re.search(r"Conclusion (.+?)\.", t)
             yes = bool(rec and re.search(r"repudiat|reject", rec.group(1), re.I))
@@ -493,6 +493,8 @@ def ask(question: str, user: dict, conversation_id: str | None = None) -> dict:
             return scrub.clean(refuse(why), role)
         if auth and it not in ("status", "payable"):
             return scrub.clean(refuse("A written authorisation lets me share only the status and the payable amount of the claim it covers (manual 9.5)."), role)
+        if it == "doc_rule" and not re.search(r"depreciation|tow|consumable|deductible|ncb|bonus|cashless|labour", q, re.I):
+            it = "status"
         if conversation_id:
             mem.update(claim=claim_no, intent=it)
         handler = {
