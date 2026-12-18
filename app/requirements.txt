@@ -12,3 +12,5 @@ openpyxl
 pytesseract
 pillow
 charset-normalizer
+fastembed
+faster-whisper

@@ -1,0 +1,5 @@
+# Runtime only (Vercel installs this file). Ingestion extras (OCR, PDF, speech) are in app/requirements.txt.
+fastapi
+uvicorn
+openai
+numpy

@@ -58,6 +58,13 @@ def ask(req: Ask):
                 "sources": [], "refused": False}
 
 
+@app.get("/", response_class=HTMLResponse)
+@app.get("/voice", response_class=HTMLResponse)
+def voice():
+    """Voice page for scenario D9: browser speech-to-text in, /ask, browser text-to-speech out, sources on screen."""
+    return (ROOT / "app" / "static" / "voice.html").read_text(encoding="utf-8")
+
+
 @app.get("/health")
 def health():
     return {"ok": True, "chunks": len(chunks())}

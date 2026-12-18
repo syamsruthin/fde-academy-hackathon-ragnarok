@@ -10,7 +10,7 @@ status: "in_force"
 region: "all"
 restricted: "none"
 authority: 10
-sha256: "3e50cd571e2ba1b77153945a20928ab97414c854b5117c47f9867af9eb874851"
+sha256: "daff9304d6b743abdcdd112c19db13057fc5e52b9f1216fd3e22747e10b56bac"
 ---
 
 # LaneSure Car Insurance: Frequently Asked Questions

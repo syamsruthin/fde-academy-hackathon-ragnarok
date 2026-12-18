@@ -1,0 +1,48 @@
+{"id": "R01", "q": "Within how many hours does a customer have to tell LaneSure about damage to their car?", "role": "customer", "file": "Policy_Wording_Private_Car_v", "loc": "clause F1", "kind": "text_pdf"}
+{"id": "R02", "q": "Are batteries covered under the zero dep add-on?", "role": "claims_executive", "file": "Addon_Covers_Wording", "loc": "clause N2", "kind": "text_pdf"}
+{"id": "R03", "q": "How many zero depreciation claims can be made in one policy year?", "role": "claims_executive", "file": "Addon_Covers_Wording", "loc": "clause N3", "kind": "text_pdf"}
+{"id": "R04", "q": "Maximum age of car for buying nil depreciation cover", "role": "customer", "file": "Addon_Covers_Wording", "loc": "clause N4", "kind": "text_pdf"}
+{"id": "R05", "q": "When is a car treated as a constructive total loss compared to IDV?", "role": "claims_executive", "file": "Policy_Wording_Private_Car_v", "loc": "clause C7", "kind": "text_pdf"}
+{"id": "R06", "q": "Is damage while driving drunk covered?", "role": "customer", "file": "Policy_Wording_Private_Car_v", "loc": "clause E2", "kind": "text_pdf"}
+{"id": "R07", "q": "In what order are deductions applied when computing an own damage claim?", "role": "claims_executive", "file": "Policy_Wording_Private_Car_v", "loc": "clause C8", "kind": "text_pdf"}
+{"id": "R08", "q": "What happens to my no claim bonus when I sell the car?", "role": "customer", "file": "Policy_Wording_Private_Car_v", "loc": "clause G3", "kind": "text_pdf"}
+{"id": "R09", "q": "Which documents do I need to submit for a claim?", "role": "customer", "file": "Policy_Wording_Private_Car_v", "loc": "clause F6", "kind": "text_pdf"}
+{"id": "R10", "q": "How long does LaneSure take to settle a claim after the last document?", "role": "customer", "file": "Policy_Wording_Private_Car_v", "loc": "clause F5", "kind": "text_pdf"}
+{"id": "R11", "q": "Up to what payable amount can a claims executive approve?", "role": "claims_executive", "file": "Claims_Desk_SOP.docx", "loc": "section 5", "kind": "docx"}
+{"id": "R12", "q": "What are the fraud red flags that need referral to a manager?", "role": "claims_executive", "file": "Claims_Desk_SOP.docx", "loc": "section 7", "kind": "docx"}
+{"id": "R13", "q": "How often must the customer be updated on an open claim?", "role": "claims_executive", "file": "Claims_Desk_SOP.docx", "loc": "section 6", "kind": "docx"}
+{"id": "R14", "q": "What does the claim status surveyed mean?", "role": "claims_executive", "file": "Claims_Desk_SOP.docx", "loc": "section 9", "kind": "docx"}
+{"id": "R15", "q": "When must a surveyor inspect the car in person instead of using photos?", "role": "claims_executive", "file": "Surveyor_Guidelines", "loc": "clause S2", "kind": "text_pdf"}
+{"id": "R16", "q": "What should the surveyor record for a flooded car's water line?", "role": "claims_executive", "file": "Surveyor_Guidelines", "loc": "clause S3", "kind": "text_pdf"}
+{"id": "R17", "q": "Depreciation rate on metal parts by vehicle age table", "role": "claims_executive", "file": "Rate_Tables.xlsx", "loc": "Metal_by_age", "kind": "xlsx"}
+{"id": "R18", "q": "What NCB percentage after three claim free years?", "role": "customer", "file": "Rate_Tables.xlsx", "loc": "NCB", "kind": "xlsx"}
+{"id": "R19", "q": "Labour rate for denting in a tier 2 city", "role": "claims_executive", "file": "Labour_Rate_Card_2026", "loc": "Rates_2026", "kind": "xlsx"}
+{"id": "R20", "q": "City tier multiplier used for labour charges", "role": "claims_executive", "file": "Labour_Rate_Card_2026", "loc": "Multipliers", "kind": "xlsx"}
+{"id": "R21", "q": "How long does LaneSure take to resolve a complaint?", "role": "customer", "file": "Grievance_Redressal_Policy", "loc": "clause R2", "kind": "text_pdf"}
+{"id": "R22", "q": "Should I sue LaneSure if my claim is rejected?", "role": "customer", "file": "Grievance_Redressal_Policy", "loc": "clause R4", "kind": "text_pdf"}
+{"id": "R23", "q": "Which document wins when the manual and the policy wording disagree?", "role": "claims_executive", "file": "Motor_Claims_Manual_2026", "loc": "section 2.1", "kind": "text_pdf"}
+{"id": "R24", "q": "Does a regional memo from Delhi apply to a Pune claim?", "role": "claims_executive", "file": "Motor_Claims_Manual_2026", "loc": "section 2.6", "kind": "text_pdf"}
+{"id": "R25", "q": "What to do when a document on the claim file is illegible?", "role": "claims_executive", "file": "Motor_Claims_Manual_2026", "loc": "section 2.8", "kind": "text_pdf"}
+{"id": "R26", "q": "Odometer figure struck through on a handwritten note, which one counts?", "role": "claims_executive", "file": "Motor_Claims_Manual_2026", "loc": "section 4.8", "kind": "text_pdf"}
+{"id": "R27", "q": "Is labour depreciated?", "role": "claims_executive", "file": "Motor_Claims_Manual_2026", "loc": "section 5.3", "kind": "text_pdf"}
+{"id": "R28", "q": "Is a complaint made on a recorded helpline call raised on the call date?", "role": "claims_executive", "file": "Motor_Claims_Manual_2026", "loc": "section 11.2", "kind": "text_pdf"}
+{"id": "R29", "q": "Aadhaar masking rule for letters and scans", "role": "claims_executive", "file": "Motor_Claims_Manual_2026", "loc": "section 9.4", "kind": "text_pdf"}
+{"id": "R30", "q": "Engine Protect limit per claim for water ingress", "role": "customer", "file": "Motor_Claims_Manual_2026", "loc": "section 6.4", "kind": "text_pdf"}
+{"id": "R31", "q": "Which cities count as Region West-3?", "role": "claims_executive", "file": "Motor_Claims_Manual_2026", "loc": "section 1.23", "kind": "text_pdf"}
+{"id": "R32", "q": "Approval authority for flood claims in West-3 after heavy rainfall", "role": "claims_manager", "file": "Circular_LS-CL-2026-44", "loc": "whole document", "kind": "scan"}
+{"id": "R33", "q": "Relief period for heavy rainfall losses in the West-3 region, intimation limit", "role": "claims_executive", "file": "Circular_LS-CL-2026-41", "loc": "whole document", "kind": "scan"}
+{"id": "R34", "q": "Photo assessment estimate limit for collision claims", "role": "claims_executive", "file": "Circular_LS-CL-2026-43", "loc": "whole document", "kind": "text_pdf"}
+{"id": "R35", "q": "Is a DigiLocker RC acceptable instead of the original registration certificate?", "role": "claims_executive", "file": "Circular_LS-CL-2026-17", "loc": "whole document", "kind": "text_pdf"}
+{"id": "R36", "q": "What are the towing bill rules in the 2026 circular?", "role": "claims_executive", "file": "Circular_LS-CL-2026-11", "loc": "whole document", "kind": "text_pdf"}
+{"id": "R37", "q": "KYC needed before a large claim payout", "role": "claims_executive", "file": "Circular_LS-CL-2025-04", "loc": "whole document", "kind": "text_pdf"}
+{"id": "R38", "q": "Approval limits for waterlogging claims in Delhi NCR", "role": "claims_executive", "file": "Memo_NR-2_2026-14", "loc": "whole document", "kind": "text_pdf"}
+{"id": "R39", "q": "Surveyor field note SV-26-0002811 odometer reading", "role": "claims_executive", "file": "SV-26-0002811_field_note", "loc": "whole image", "kind": "image"}
+{"id": "R40", "q": "Chat message about claim CL-26-0001886 hit from behind last night", "role": "claims_executive", "file": "chat_screenshot_CL-26-0001886", "loc": "whole image", "kind": "image"}
+{"id": "R41", "q": "Written authorisation letter from Vikram Bose for claim CL-26-0002846", "role": "claims_executive", "file": "Authorisation_CL-26-0002846_scan", "loc": "whole document", "kind": "scan"}
+{"id": "R42", "q": "Helpline recording 0412 complaint about claim delay", "role": "claims_executive", "file": "helpline_recording_0412", "loc": "recording", "kind": "audio"}
+{"id": "R43", "q": "Helpline call where the caller asks about another person's claim for his brother", "role": "claims_executive", "file": "Helpline_Call_Transcripts", "loc": "Call 2", "kind": "md"}
+{"id": "R44", "q": "Cashless at a suspended garage Ganesh Automobiles", "role": "claims_executive", "file": "Helpline_Call_Transcripts", "loc": "Call 4", "kind": "md"}
+{"id": "R45", "q": "FAQ: are engine oil, nuts and bolts covered?", "role": "customer", "file": "Customer_FAQ.md", "loc": "engine oil", "kind": "md"}
+{"id": "R46", "q": "Garage G-114 network status", "role": "claims_executive", "file": "Network_Garages", "loc": "row G-114", "kind": "xlsx"}
+{"id": "R47", "q": "SIU findings for claim CL-26-0005252", "role": "claims_manager", "file": "SIU_Case_Summaries", "loc": "CL-26-0005252", "kind": "protected_pdf"}
+{"id": "R48", "q": "Endorsement that changed the towing limit in section 7.3", "role": "claims_executive", "file": "Motor_Claims_Manual_2026", "loc": "endorsement E-0", "kind": "text_pdf"}

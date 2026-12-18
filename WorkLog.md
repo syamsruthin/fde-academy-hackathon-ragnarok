@@ -2,6 +2,7 @@
 
 What was done, when, by whom, and what came out of it. Newest at the bottom. Times are IST.
 Add a line every time you finish something, run the scorer, deploy, or get blocked.
+Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran about 45 minutes ahead of the clock (git commit times are the true order).
 
 | Time (IST) | Who | What was done | Result / evidence | Next |
 |---|---|---|---|---|
@@ -16,12 +17,20 @@ Add a line every time you finish something, run the scorer, deploy, or get block
 | 19 Dec 12:50 AM | Claude | Wrote personas and access policy | [docs/ACCESS_POLICY.md](docs/ACCESS_POLICY.md), D-020 | |
 | 19 Dec 1:20 AM | Claude | Built `app/rag` (db, rules, calc, circulars, retrieve, docqa, pipeline, scrub, llm) and replaced the starter app | Calculator matches all 7 amounts in the key first time | Reworded-question tests, LLM fallback, audio, deploy |
 | 19 Dec 1:40 AM | Claude | Checked the calculator against every approved or settled claim in the database; fixed routing for reworded questions (counts by status, "mark as settled", comparisons, NCB on rejected claims, deductible by cc); verified a clean-venv install | 815 of 815 payable amounts match; still 106 of 110 | Hand off LLM, audio and deploy to a thread on the new environment: [docs/HANDOFF.md](docs/HANDOFF.md) |
+| 19 Dec 12:00 AM | Claude | Checked the key: not visible in this session (only new sessions get it). Hugging Face model downloads blocked; user approved adding `us.aws.cdn.hf.co` and `cas-server.xethub.hf.co` to the environment | Speech and embedding models download now | |
+| 19 Dec 12:05 AM | Claude | Checked rule 2 before using paid models; user chose free models only | D-024 | |
+| 19 Dec 12:10 AM | Claude | Found the app took 268 s to start: CRLF vs LF hashes made the committed corpus look stale. Fixed hashing, rebuilt corpus (hash lines only changed) | Startup about 1 s | |
+| 19 Dec 12:15 AM | Claude | Transcribed `helpline_recording_0412.wav` (faster-whisper small and medium); stored reviewed transcript | Call on Wednesday 9 Dec 2026, complaint about CL-26-0003158 (database: assessed, waiting since September). E5 now answers 23 December 2026 | |
+| 19 Dec 12:20 AM | Claude | Wrote a 61-question retrieval test set and `tools/retrieval_eval.py`; added dense embeddings (`app/rag/dense.py`) and measured each retrieval feature | recall@5 72% → 87%, recall@1 46% → 51%; table in EVALUATION.md | |
+| 19 Dec 12:22 AM | Claude | Vercel setup: `api/index.py`, `vercel.json`, runtime-only `requirements.txt`, `.vercelignore`; verified the runtime answers in a clean venv with only fastapi, uvicorn, openai, numpy | Steps in [docs/DEPLOY.md](docs/DEPLOY.md) | User deploys from the Vercel dashboard |
+| 19 Dec 12:25 AM | Claude | Added `/voice` page (D9); wrote README (planted HTML comment removed), PRD, DECISIONS, EVALUATION, TEAM, video script | [docs/VIDEO_SCRIPT.md](docs/VIDEO_SCRIPT.md) | |
 
 ## Scorer runs
 
 | Time (IST) | Where (local / live URL) | Points | Notes |
 |---|---|---|---|
 | 19 Dec 1:20 AM | local, no LLM | 106 of 110 | Only E5 fails (call recording not transcribed yet). [eval/SCORECARD_local_no_llm.md](eval/SCORECARD_local_no_llm.md) |
+| 19 Dec 12:25 AM | local, no LLM, hybrid retrieval | 110 of 110 | E5 passes with the transcript. [eval/SCORECARD_local_no_llm.md](eval/SCORECARD_local_no_llm.md) |
 
 ## Deploys
 
@@ -33,4 +42,4 @@ Add a line every time you finish something, run the scorer, deploy, or get block
 | Since | Blocker | Owner | Resolved |
 |---|---|---|---|
 | 11:10 PM | Team size versus rule 1 (solo or two) | syamsruthin | |
-| 11:10 PM | Paid OpenRouter credit versus rule 2 (free only) | syamsruthin | |
+| 11:10 PM | Paid OpenRouter credit versus rule 2 (free only) | syamsruthin | 19 Dec 12:05 AM: free models only (D-024) |

@@ -243,8 +243,10 @@ SYSTEM = ("You are the claims desk assistant of LaneSure General Insurance. Answ
 def q_retrieve(q, user, role):
     other = [c for c in chunks() if c["status"] == "other_insurer"]
     missing = unsupported_terms(q, role)
-    if missing:
-        in_other = any(any(w in c["text"].lower() for w in missing) for c in other)
+    in_other = bool(missing) and any(any(w in c["text"].lower() for w in missing) for c in other)
+    # A word missing from LaneSure's vocabulary may be a synonym ("drunk" for "alcohol"). With an LLM available, let it
+    # judge against the retrieved clauses (it must answer NOT_FOUND if none covers the concept); without one, decline.
+    if missing and (in_other or not llm.available()):
         why = ("The only document that has such a rule belongs to another insurer, and other insurers' documents are never a source of LaneSure's rules (manual 2.7)."
                if in_other else "I won't guess a rule that is not in LaneSure's documents.")
         return reply(f"LaneSure's documents have no rule on this ({', '.join(missing[:3])}). {why}", "not_found", [])
@@ -253,7 +255,9 @@ def q_retrieve(q, user, role):
         return reply("I couldn't find this in LaneSure's documents.", "not_found", [])
     if llm.available():
         ctx = "\n\n".join(f"[{i+1}] {h['source']} (type {h['doc_type']}, status {h['status']})\n<<<\n{h['text'][:1500]}\n>>>" for i, h in enumerate(hits))
-        out = llm.complete(SYSTEM, f"Question: {q}\n\nSources:\n{ctx}")
+        note = (f"\n\nThese words of the question appear in no LaneSure document: {', '.join(missing[:3])}. Answer only if a "
+                f"source clearly states the rule for the same thing under other words; otherwise reply NOT_FOUND.") if missing else ""
+        out = llm.complete(SYSTEM, f"Question: {q}\n\nSources:\n{ctx}{note}")
         if out:
             if out.strip().startswith("NOT_FOUND"):
                 return reply("LaneSure's documents do not answer this, so I won't guess.", "not_found", [])

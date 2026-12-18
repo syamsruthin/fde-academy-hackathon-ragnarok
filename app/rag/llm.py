@@ -7,6 +7,11 @@ from pathlib import Path
 CACHE = Path(os.environ.get("LLM_CACHE", Path(__file__).resolve().parents[2] / "corpus" / "llm_cache.jsonl"))
 _mem: dict[str, str] = {}
 
+# Free models only (hackathon rule 2). The $10 credit just lifts OpenRouter's free cap from 50 to 1,000 calls a day.
+DEFAULT_CHAIN = ("https://openrouter.ai/api/v1|z-ai/glm-5.3:free|OPENROUTER_API_KEY,"
+                 "https://openrouter.ai/api/v1|nvidia/nemotron-3-ultra-550b-a55b:free|OPENROUTER_API_KEY,"
+                 "https://openrouter.ai/api/v1|google/gemma-4-31b-it:free|OPENROUTER_API_KEY")
+
 
 def _load():
     if _mem or not CACHE.exists():
@@ -19,8 +24,7 @@ def _load():
 
 
 def chain() -> list[tuple[str, str, str]]:
-    raw = os.environ.get("LLM_CHAIN") or ("https://openrouter.ai/api/v1|google/gemini-2.5-flash|OPENROUTER_API_KEY,"
-                                          "https://openrouter.ai/api/v1|openai/gpt-oss-120b|OPENROUTER_API_KEY")
+    raw = os.environ.get("LLM_CHAIN") or DEFAULT_CHAIN
     return [tuple(m.split("|")) for m in raw.split(",") if m.count("|") == 2]
 
 

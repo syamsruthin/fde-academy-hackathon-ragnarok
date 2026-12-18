@@ -1008,8 +1008,8 @@
   "status": "in_force",
   "authority": 50,
   "source_kind": "audio",
-  "read_with": "no speech-to-text available",
-  "readable": false,
+  "read_with": "faster-whisper medium (local, int8); spellings (LaneSure, Mehta, claim number, speaker labels) corrected by cross-checking the small and medium runs and the claims database, 19 Dec 2026",
+  "readable": true,
   "chunks": 1,
   "notes": []
  },
