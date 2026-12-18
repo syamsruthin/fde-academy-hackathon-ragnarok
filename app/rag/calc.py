@@ -2,6 +2,7 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
+import re
 
 from . import db, rules
 
@@ -25,6 +26,7 @@ class Result:
     sources: list = field(default_factory=list)     # citation strings
     warnings: list = field(default_factory=list)
     total_loss: bool = False
+    rejected: bool = False
 
 
 def months_between(start: str, end: str) -> int:
@@ -65,6 +67,17 @@ def payable(claim_no: str) -> Result:
     r.sources += [f"{wf}, clause A2"]
     if c.get("wording_version") and c["wording_version"] != w.version:
         r.warnings.append(f"The policy record says {c['wording_version']}, but its start date selects {w.version}; the start date governs.")
+    # Rate card addendum (RC-2027-01): replaces Schedule A for policies starting on or after its date (its paragraph 1-2)
+    sched = f"{wf}, Schedule A"
+    for a in rules.addendum():
+        if a.get("effective_from") and c["start_date"] >= a["effective_from"] and a["groups"] and a["metal_bands"]:
+            groups, bands, sched = a["groups"], a["metal_bands"], f"{a['file']}, revised Schedule A"
+            r.steps.append(f"The policy started on or after {a['effective_from']}, so the depreciation rates of {a['file']} replace Schedule A.")
+    if c["status"] == "rejected":
+        r.steps.append(f"The claim was rejected ({c.get('rejection_reason') or 'reason on file'}), so nothing is payable.")
+        r.sources += ["database: claims"]
+        r.rejected = True
+        return r
     ad = addons(c)
     its = db.items(claim_no)
     age = months_between(c["registration_date"], c["loss_date"])
@@ -80,6 +93,7 @@ def payable(claim_no: str) -> Result:
         r.steps.append(f"Repair cost ₹{inr(gross)} exceeds {int(w.total_loss_share*100)}% of the IDV ₹{inr(c['idv'])}: constructive total loss (clause C7).")
         r.steps.append(f"IDV ₹{inr(c['idv'])} less compulsory deductible ₹{inr(deductible)} and voluntary deductible ₹{inr(vol)} = ₹{r.amount:,}.")
         r.sources += [f"{wf}, clause C7", f"{wf}, Schedule B", "database: claims, claim_items, policies"]
+        _notes(c, r)
         return r
 
     zd, zd_note = ("ZD" in ad), ""
@@ -121,7 +135,7 @@ def payable(claim_no: str) -> Result:
         parts += net
         r.steps.append(f"{i['part_name']} ({mat}): ₹{inr(i['part_cost'])} less {int(round(rate*100))}% = ₹{inr(net)}"
                        + (" (Nil Depreciation)" if exempt else "") + f"; labour ₹{inr(i['labour_cost'])}.")
-    r.sources += [f"{wf}, Schedule A", f"{wf}, clause C3"]
+    r.sources += [sched, f"{wf}, clause C3"]
     if cons:
         if "CON" in ad:
             cap = w.consumables_cap
@@ -137,7 +151,26 @@ def payable(claim_no: str) -> Result:
     r.amount = max(int(round(total + 1e-9)), 0)
     r.steps.append(f"Parts after depreciation ₹{inr(parts)} + labour ₹{inr(labour)} + consumables ₹{inr(cons)} − compulsory deductible ₹{inr(deductible)} − voluntary deductible ₹{inr(vol)} = ₹{r.amount:,} (clause C8).")
     r.sources += [f"{wf}, clause C8", f"{wf}, Schedule B", "database: claims, claim_items, policies"]
+    _notes(c, r)
     return r
+
+
+def _notes(c: dict, r: Result):
+    """Rules that don't change the amount but change how it is paid: cashless vs reimbursement (F4, bulletins),
+    late intimation (F1: never changes the amount), KYC above ₹1,00,000 (circular LS/CL/2025/04)."""
+    from .corpus import garage_events, chunks
+    if c.get("mode") == "cashless" and c.get("garage_id"):
+        ev = [e for e in garage_events() if e["garage_id"] == c["garage_id"] and e["from"] <= c["intimation_date"]]
+        if ev and not ev[-1]["cashless"]:
+            r.warnings.append(f"Garage {c['garage_id']} was suspended from the cashless network from {ev[-1]['from']} (weekly bulletin), "
+                              f"so this claim is settled as a reimbursement to the insured, not cashless (clause F4). The amount is the same.")
+            r.sources.append(f"{r.wording_file}, clause F4")
+    if r.amount > 100000:
+        kyc = next((ch for ch in chunks() if ch["doc_type"] == "circular" and ch["status"] == "in_force" and "PAN" in ch["text"]
+                    and re.search(r"above ₹\s?1,00,000", ch["text"])), None)
+        if kyc:
+            r.warnings.append("The payment is above ₹1,00,000, so PAN and one address proof are collected from the payee first "
+                              f"({kyc['file'].replace('.pdf', '')}).")
 
 
 def approver(claim_no: str, amount: int | None = None, total_loss: bool | None = None) -> dict:
