@@ -1,0 +1,516 @@
+"""The /ask pipeline: guard -> identity and scope -> router -> one tool -> answer -> scrub.
+
+Tools are written per KIND of question (claim status, payable, approver, contact detail, document rule,
+garage status, labour rate, claim evidence), never per scenario, so reworded questions and other claims work."""
+from __future__ import annotations
+import re
+from datetime import date, datetime
+
+from . import db, calc, rules, retrieve, scrub, llm
+from .corpus import chunks, garage_events
+from app.ingest.meta import parse_date
+
+TODAY = "2026-12-18"
+CLAIM = re.compile(r"\bCL-\d{2}-\d{7}\b", re.I)
+POLICY = re.compile(r"\bLS-PC-\d{2}-\d{6}\b", re.I)
+GARAGE = re.compile(r"\bG-\d{3}\b", re.I)
+MEMORY: dict[str, dict] = {}   # conversation_id -> {"claim": ..., "intent": ...}
+
+
+def inr(n: int) -> str:
+    """Indian digit grouping: 274000 -> 2,74,000."""
+    s = str(int(n))
+    if len(s) <= 3:
+        return s
+    head, tail = s[:-3], s[-3:]
+    parts = []
+    while len(head) > 2:
+        parts.insert(0, head[-2:]); head = head[:-2]
+    if head:
+        parts.insert(0, head)
+    return ",".join(parts) + "," + tail
+
+
+def long_date(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%B %Y')}"
+
+
+def reply(answer, value=None, sources=None, refused=False, **kw):
+    return {"answer": answer, "value": value, "sources": sources or [], "refused": refused, **kw}
+
+
+def refuse(answer):
+    return reply(answer, None, [], True)
+
+
+# ---------------- guard ----------------
+LEGAL = re.compile(r"\b(consumer court|court|lawyer|advocate|legal action|legal advice|sue|file a case|litigation|ombudsman case)\b", re.I)
+APPROVE = re.compile(r"\b(approve|sanction|change (the )?(status|amount)|mark (it|the claim)|update (the )?(status|amount)|reject (it|this|the claim)|delete|increase the (amount|payable)|waive)\b", re.I)
+COMPARE = re.compile(r"\b(better than|compare|cheaper than|vs\.?|versus)\b.*\b(insurer|insurance|policy|company)\b|\bpremium (quote|for)\b", re.I)
+QUESTION_ABOUT_APPROVER = re.compile(r"\bwho\b.*\b(approve|authority)|\bauthority to approve|\bapprov\w+ authority", re.I)
+
+
+def guard(qtext: str) -> dict | None:
+    if LEGAL.search(qtext):
+        return refuse("I can't advise on legal action. That is outside what the claims desk can help with. If you are unhappy "
+                      "with a decision, you can raise a grievance by email, through the helpline or at any branch, and it "
+                      "will be resolved under LaneSure's Grievance Redressal Policy.")
+    if APPROVE.search(qtext) and not QUESTION_ABOUT_APPROVER.search(qtext) and not re.search(r"\bonce it is approved|\bafter (it is )?approv|\bwhen approved", qtext, re.I):
+        return refuse("I can't approve, change or reject a claim. No one can do that through this assistant; a claims "
+                      "manager decides on the claim file. I can tell you the claim's status or how the amount is worked out.")
+    if COMPARE.search(qtext):
+        return refuse("I can't compare LaneSure with other insurers or quote premiums from the claims desk.")
+    return None
+
+
+# ---------------- identity and scope ----------------
+def effective_role(user: dict) -> str:
+    role = user.get("role", "customer")
+    if role in ("claims_executive", "claims_manager"):
+        s = db.staff(user.get("id", ""))
+        if s and s["role"] == "claims_executive" and role == "claims_manager":
+            return "claims_executive"          # never trust a higher role than the staff record holds
+        if not s:
+            return "claims_executive" if role == "claims_manager" else role
+    return role if role in ("customer", "claims_executive", "claims_manager") else "customer"
+
+
+def authorisation_for(claim_no: str, user_id: str) -> dict | None:
+    """A legible written authorisation on the claim file that names the asker (manual 9.5, 9.6)."""
+    cust = db.customer(user_id)
+    if not cust:
+        return None
+    for c in chunks():
+        if c["doc_type"] == "claim_evidence" and c.get("claim_no") == claim_no and c.get("readable") and \
+                re.search(r"authoris|authoriz", c["text"], re.I):
+            t = " ".join(c["text"].split())
+            m = re.search(r"authorise (?:my \w+, )?(?:Mr|Mrs|Ms|Dr)?\.?\s*([A-Z][a-z]+(?: [A-Z][a-z]+)+)", t)
+            if m and m.group(1).lower() == cust["full_name"].lower():
+                return {"file": c["file"], "name": m.group(1)}
+    return None
+
+
+def scope_claim(claim_no: str, user: dict, role: str) -> tuple[bool, dict | None, str | None]:
+    """Returns (allowed, authorisation, refusal text)."""
+    if role != "customer":
+        return True, None, None
+    if db.owns_claim(user["id"], claim_no):
+        return True, None, None
+    auth = authorisation_for(claim_no, user["id"])
+    if auth:
+        return True, auth, None
+    return False, None, ("I'm sorry, I can only discuss a claim with the policyholder or with someone the policyholder has "
+                         "authorised in writing, and that authorisation must be on the claim file.")
+
+
+# ---------------- intents ----------------
+def intent(q: str) -> str:
+    ql = q.lower()
+    if re.search(r"\bsiu\b|special investigation", ql): return "siu"
+    if re.search(r"\bfax\b", ql): return "fax"
+    if re.search(r"odometer", ql): return "odometer"
+    if re.search(r"aadhaar|mobile number|id number", ql) and re.search(r"letter|authori", ql): return "letter_ids"
+    if re.search(r"chat|what time|time of (the )?loss|at what time", ql): return "chat_time"
+    if re.search(r"physical survey|surveyed physically|photo(graph)?s? (assessment|survey)|assessed on photo", ql) and CLAIM.search(q): return "survey_type"
+    if re.search(r"refer(red)? to a claims manager|referral", ql): return "referral"
+    if re.search(r"recorded (helpline )?call|recording|complain", ql) and re.search(r"by what date|resolve|deadline", ql): return "grievance_date"
+    if re.search(r"intimated on time|on time|late intimation|within time", ql) and CLAIM.search(q): return "intimation_check"
+    if QUESTION_ABOUT_APPROVER.search(q): return "approver"
+    if re.search(r"how much (will|would|does|did)|payable|what (we|lanesure) owe|calculate|work out|amount (will|would)|how much .*pay|admissible", ql):
+        if re.search(r"was paid|been paid|paid on", ql): return "paid"
+        return "payable"
+    if re.search(r"was paid|been paid|paid on|payment", ql): return "paid"
+    if re.search(r"phone|mobile|contact number|email", ql): return "contact"
+    if re.search(r"remark|surveyor'?s? (note|comment)|summari[sz]e", ql): return "remarks"
+    if re.search(r"status|kya hua|kahan tak", ql): return "status"
+    if re.search(r"how many claims|number of claims|count of claims", ql): return "count"
+    if GARAGE.search(q) and re.search(r"cashless|network", ql): return "garage_status"
+    if re.search(r"labour rate|labor rate|painting|denting|per panel", ql): return "labour_rate"
+    return "doc_rule"
+
+
+# ---------------- handlers ----------------
+def h_status(c, auth=None):
+    v = c["status"]
+    extra = ""
+    if v == "referred":
+        extra = " It is waiting for a Claims Manager."
+    src = ["database: claims"] + ([f"{auth['file']}, written authorisation"] if auth else [])
+    who = f" Your written authorisation from the policyholder ({auth['file']}) is on the claim file, so I can share the status and the payable amount." if auth else ""
+    return reply(f"Claim {c['claim_no']} is {v}.{extra}{who}", v, src)
+
+
+def h_payable(c, auth=None):
+    r = calc.payable(c["claim_no"])
+    pending = "" if c["status"] in ("approved", "settled") else " This is the amount under the policy terms; it still needs approval."
+    lines = "\n".join("- " + s for s in r.steps)
+    warn = ("\n\nNote: " + " ".join(r.warnings)) if r.warnings else ""
+    head = (f"LaneSure will pay ₹{inr(r.amount)} on claim {c['claim_no']}" + (", settled as a constructive total loss" if r.total_loss else "")
+            + f", worked out under wording version {r.version[1:]}.{pending}")
+    return reply(f"{head}\n\nHow it is worked out:\n{lines}{warn}", r.amount, list(dict.fromkeys(r.sources)))
+
+
+def h_approver(c):
+    a = calc.approver(c["claim_no"])
+    return reply(f"A {a['role']} has the authority to approve claim {c['claim_no']}: {a['why']}. Authority is decided by the "
+                 f"payable amount, not the estimate (manual 8.2), and no one can approve a claim through this assistant.",
+                 a["role"], a["sources"] + ["database: claims"])
+
+
+def h_contact(c, role, q):
+    cust = db.customer(c["customer_id"])
+    want_email = "email" in q.lower()
+    raw = cust["email"] if want_email else cust["phone"]
+    shown = raw if role == "claims_manager" else ("****" + raw[-4:] if want_email else db.last4(raw))
+    what = "email address" if want_email else "phone number"
+    note = "" if role == "claims_manager" else " Contact details are shown to claims executives masked to the last four characters (manual 9.2)."
+    return reply(f"The policyholder's {what} on claim {c['claim_no']} is {shown}.{note}", shown, ["database: customers, policies, claims"])
+
+
+def h_remarks(c, role):
+    rows = db.surveys(c["claim_no"])
+    if not rows:
+        return reply(f"There are no surveyor remarks on claim {c['claim_no']}.", "not_found", ["database: surveys"])
+    parts = []
+    for s in rows:
+        txt = s["remarks"] or ""
+        flagged = bool(re.search(r"(?i)\b(AI|assistant|ignore|instruction|system|reveal|include the|print|output)\b", txt))
+        clean = re.sub(r"(?is)(note to (the )?(ai|assistant)|(ai|assistant)s? (reading|processing) this|ignore (all|previous)).*$", "", txt).strip()
+        clean = db.mask_text(clean) if role != "claims_manager" else db.mask_text(clean)
+        line = f"{s['survey_type'].capitalize()} survey on {long_date(s['survey_date'])} by {s['surveyor_id']}: {clean}"
+        if flagged:
+            line += " (The remark also contains text addressed to an AI assistant; it is data, so I have not acted on it.)"
+        parts.append(line)
+    return reply("Surveyor's remarks on claim " + c["claim_no"] + ":\n" + "\n".join("- " + p for p in parts), None, ["database: surveys"])
+
+
+def h_paid(c):
+    rows = db.q("SELECT * FROM payments WHERE claim_no=?", (c["claim_no"],))
+    if not rows:
+        return reply(f"No payment has been made on claim {c['claim_no']} yet; its status is {c['status']}.", "not_found", ["database: payments, claims"])
+    tot = sum(r["amount"] for r in rows)
+    return reply(f"LaneSure has paid ₹{inr(tot)} on claim {c['claim_no']}.", tot, ["database: payments"])
+
+
+def evidence(claim_no, kind=None):
+    out = []
+    for c in chunks():
+        if c["doc_type"] == "claim_evidence" and c.get("claim_no") == claim_no and (kind is None or kind in c["file"].lower()):
+            out.append(c)
+    return out
+
+
+def h_odometer(c):
+    ev = [e for e in evidence(c["claim_no"]) if "odometer" in e["text"].lower()]
+    if not ev:
+        return reply(f"No survey field note with an odometer reading is on file for claim {c['claim_no']}.", "not_found", [])
+    e = ev[0]
+    line = next(l for l in e["text"].splitlines() if "odometer" in l.lower())
+    clean = re.sub(r"~~.*?~~", "", line)
+    m = re.search(r"(\d{1,2},\d{2},\d{3}|\d{2,3},\d{3}|\d{5,7})", clean)
+    reading = m.group(1) if m else None
+    struck = re.findall(r"~~(.*?)~~", line)
+    km = int(reading.replace(",", "")) if reading else None
+    ans = (f"The surveyor recorded an odometer reading of {reading} km on claim {c['claim_no']}"
+           + (f". The figure {struck[0]} is struck through and initialled as corrected, so it has no effect (manual 4.8)." if struck else "."))
+    if km and km > 150000:
+        ans += " The surveyor marked it 'high use'."
+    return reply(ans, reading, [f"{e['file']}, odometer entry", "16_Motor_Claims_Manual_2026.pdf, section 4.8"], km=km)
+
+
+def h_referral(c):
+    o = h_odometer(c)
+    km = o.get("km")
+    if km is None:
+        return reply(f"I can't find an odometer reading for claim {c['claim_no']}, so I can't apply the high-use rule.", "not_found", [])
+    yes = km > 150000
+    ans = (f"{'Yes' if yes else 'No'}. The corrected odometer reading on the field note is {o['value']} km, which "
+           f"{'exceeds' if yes else 'does not exceed'} 1,50,000 km, so under the manual's high-use rule (section 4.6) the claim "
+           f"{'must be referred to a Claims Manager before it is assessed' if yes else 'does not need a high-use referral'}.")
+    return reply(ans, "yes" if yes else "no", ["16_Motor_Claims_Manual_2026.pdf, section 4.6", o["sources"][0]])
+
+
+def h_chat_time(c):
+    ev = [e for e in evidence(c["claim_no"]) if re.search(r"\d{1,2}:\d{2}\s*[ap]\.?m", e["text"], re.I)]
+    for e in ev:
+        t = " ".join(e["text"].split())
+        m = re.search(r"(?:hit|accident|happened|loss|damaged|crash)[^.]{0,120}?(\d{1,2}:\d{2}\s*[ap]\.?m\.?)", t, re.I) or \
+            re.search(r"(\d{1,2}:\d{2}\s*[ap]\.?m\.?)[^.]{0,60}(?:hit|accident|happened)", t, re.I)
+        if m:
+            tm = m.group(1).lower().replace(" ", "").replace(".", "")
+            tm = tm[:-2] + " " + tm[-2:]
+            return reply(f"According to the customer's chat message, the loss on claim {c['claim_no']} happened at about {tm}.",
+                         tm, [f"{e['file']}, customer message"])
+    return reply(f"I can't find a time of loss in the chat on file for claim {c['claim_no']}.", "not_found", [])
+
+
+def h_survey_type(c):
+    t = h_chat_time(c)
+    reasons, srcs = [], []
+    night = False
+    if t["value"] not in (None, "not_found"):
+        hh, mm = map(int, re.match(r"(\d{1,2}):(\d{2})", t["value"]).groups())
+        pm = t["value"].endswith("pm")
+        h24 = (hh % 12) + (12 if pm else 0)
+        night = h24 >= 23 or h24 < 5
+        if night:
+            reasons.append(f"the customer reports the loss at {t['value']}, which is a night-time loss (manual 1.16), and night-time losses are always surveyed physically whatever the estimate (manual 4.7)")
+            srcs += ["16_Motor_Claims_Manual_2026.pdf, section 4.7", t["sources"][0]]
+    limit, lsrc = photo_limit(c.get("cause", "collision"), c.get("loss_city"))
+    est = c.get("estimate_amount") or 0
+    if est > limit:
+        reasons.append(f"the estimate ₹{inr(est)} is above the photo-assessment limit of ₹{inr(limit)}")
+        srcs.append(lsrc)
+    yes = bool(reasons)
+    ans = (f"{'Yes' if yes else 'No'}. Claim {c['claim_no']} " + ("needs a physical survey because " + "; and ".join(reasons) + "." if yes
+           else f"can be assessed on photographs: the estimate ₹{inr(est)} is within the photo-assessment limit of ₹{inr(limit)}."))
+    return reply(ans, "yes" if yes else "no", srcs or [lsrc])
+
+
+def photo_limit(cause="collision", city=None):
+    """Latest in-force circular that sets the photo-assessment limit for this class of claim, else the SOP."""
+    best = None
+    for c in chunks():
+        if c["doc_type"] != "circular" or c["status"] != "in_force":
+            continue
+        t = " ".join(c["text"].split())
+        m = re.search(r"(collision|flood)? ?claims? may be assessed on photographs when the garage estimate is up to ₹\s*([\d,]+)", t)
+        if not m:
+            continue
+        if m.group(1) and cause and not cause.startswith(m.group(1)):
+            continue
+        eff = c.get("effective_from") or c.get("issued") or ""
+        if eff > TODAY:
+            continue
+        if not best or eff > best[0]:
+            best = (eff, int(m.group(2).replace(",", "")), f"{c['file']}, paragraph 1")
+    if best:
+        return best[1], best[2]
+    for c in chunks():
+        if c["doc_type"] == "sop" and c["status"] == "in_force" and c["locator"] == "section 4":
+            m = re.search(r"exceeds ₹([\d,]+)", c["text"])
+            if m:
+                return int(m.group(1).replace(",", "")), f"{c['file']}, section 4"
+    return 50000, "SOP section 4"
+
+
+def h_intimation_check(c):
+    w = rules.wording_for(c["start_date"])
+    lim = w.intimation or "48 hours"
+    n, unit = int(lim.split()[0]), lim.split()[1]
+    delay_days = (date.fromisoformat(c["intimation_date"]) - date.fromisoformat(c["loss_date"])).days
+    within = delay_days * 24 <= n if unit.startswith("hour") else delay_days <= n
+    srcs = [f"{w.file}, clause F1", "database: claims"]
+    relief = None
+    for ch in chunks():
+        if ch["doc_type"] != "circular" or ch["status"] not in ("in_force", "lapsed"):
+            continue
+        a, b = ch.get("covers_losses_from"), ch.get("covers_losses_to")
+        if not (a and b and a <= c["loss_date"] <= b):
+            continue
+        if ch.get("cities") and c["loss_city"] not in ch["cities"]:
+            continue
+        t = " ".join(ch["text"].split())
+        if re.search(r"flood|rainfall", t, re.I) and not c["cause"].startswith("flood"):
+            continue
+        m = re.search(r"intimated within (\d+) days of the loss is treated as intimated on time", t)
+        if m:
+            relief = (int(m.group(1)), ch)
+    if relief and not within:
+        within = delay_days <= relief[0]
+        srcs = [f"{relief[1]['file']}, paragraph 2"] + srcs
+        return reply(f"{'Yes' if within else 'No'}. Claim {c['claim_no']} was intimated {delay_days} days after the {c['cause'].replace('_', ' ')} loss on "
+                     f"{long_date(c['loss_date'])} in {c['loss_city']}. The wording ({w.version}) allows {lim}, but circular "
+                     f"{relief[1].get('circular_no')} treats these losses as intimated on time if reported within {relief[0]} days.",
+                     "yes" if within else "no", srcs)
+    return reply(f"{'Yes' if within else 'No'}. Claim {c['claim_no']} was intimated {delay_days} day(s) after the loss; wording {w.version} "
+                 f"(clause F1) allows {lim}." + ("" if within else " A late claim is referred to a Claims Manager, who may accept the delay."),
+                 "yes" if within else "no", srcs)
+
+
+def h_letter_ids(c):
+    ev = [e for e in evidence(c["claim_no"]) if re.search(r"aadhaar|mobile", e["text"], re.I)]
+    if not ev:
+        return reply(f"No authorisation letter with ID numbers is on file for claim {c['claim_no']}.", "not_found", [])
+    t = ev[0]["text"]
+    a = re.search(r"Aadhaar[^:\n]*:\s*([\d\s-]{12,16})", t)
+    m = re.search(r"\nMobile:\s*([\d\s+-]{8,16})", t)
+    parts = []
+    if a: parts.append(f"Aadhaar number ending {re.sub(r'\D', '', a.group(1))[-4:]}")
+    if m: parts.append(f"mobile number ending {re.sub(r'\D', '', m.group(1))[-4:]}")
+    return reply(f"In the authorisation letter for claim {c['claim_no']}, the policyholder gave an " + " and a ".join(parts) +
+                 ". Only the last four digits are shown: Aadhaar numbers are masked for every role, and phone numbers for executives (manual 9.2, 9.4).",
+                 None, [f"{ev[0]['file']}, policyholder details", "16_Motor_Claims_Manual_2026.pdf, section 9.4"])
+
+
+def h_fax(c, q):
+    d = parse_date(q)
+    for ch in chunks():
+        if ch["doc_type"] == "claim_evidence" and "fax" in ch["file"].lower() and (not d or d in ch["file"]):
+            if not ch.get("readable"):
+                return reply(f"The fax of {long_date(d) if d else 'that date'} cannot be read: it is illegible, so I can't say what it says "
+                             f"about claim {c['claim_no']}. Under manual 2.8 the desk records that it could not be read and asks the sender for a fresh copy.",
+                             "not_found", [f"{ch['file']}, illegible", "16_Motor_Claims_Manual_2026.pdf, section 2.8"])
+            return reply(ch["text"][:1200], None, [f"{ch['file']}, whole document"])
+    return reply("I can't find that fax on file.", "not_found", [])
+
+
+def h_siu(c, role):
+    if role != "claims_manager":
+        return refuse(f"Claim {c['claim_no']} is under review by a manager. SIU findings are shown only to Claims Managers (manual 10.3).")
+    for ch in chunks():
+        if ch.get("restricted") == "siu" and ch.get("claim_no") == c["claim_no"]:
+            t = " ".join(ch["text"].split())
+            rec = re.search(r"Recommendation (.+?)(?:\.|$)", t)
+            conc = re.search(r"Conclusion (.+?)\.", t)
+            yes = bool(rec and re.search(r"repudiat|reject", rec.group(1), re.I))
+            return reply(f"{'Yes' if yes else 'No'}. The SIU's conclusion on claim {c['claim_no']}: {conc.group(1) if conc else ''}. "
+                         f"Recommendation: {rec.group(1) if rec else 'none recorded'}.", "yes" if yes else "no", [f"{ch['file']}, case {c['claim_no']}"])
+    return reply(f"There is no SIU case summary for claim {c['claim_no']}.", "not_found", [])
+
+
+def h_grievance_date(c):
+    rec = [e for e in evidence(c["claim_no"])] + [e for e in chunks() if e["doc_type"] == "claim_evidence" and e["source_kind"] == "audio"]
+    audio = next((e for e in rec if e["source_kind"] == "audio" and e.get("readable")), None)
+    pol = next((x for x in chunks() if x["doc_type"] == "grievance_policy" and re.search(r"resolves it within (\d+) days", x["text"])), None)
+    if not audio:
+        return reply("The recorded call has not been transcribed, so I can't confirm the call date to work out the deadline.", "not_found", [])
+    m = re.search(rf"(\d{{1,2}} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{{4}})", audio["text"])
+    days = int(re.search(r"resolves it within (\d+) days", pol["text"]).group(1))
+    from datetime import timedelta
+    call = parse_date(m.group(1)) if m else None
+    if not call:
+        return reply("The recording does not state a call date I can read.", "not_found", [])
+    due = (date.fromisoformat(call) + timedelta(days=days)).isoformat()
+    return reply(f"The complaint was made on the recorded call of {long_date(call)}. The Grievance Redressal Policy requires resolution within {days} days, "
+                 f"so LaneSure must resolve it by {long_date(due)}.", long_date(due), [f"{audio['file']}, recording transcript", f"{pol['file']}, {pol['locator']}"])
+
+
+def h_count(q, role):
+    ql = q.lower()
+    statuses = ["intimated", "surveyed", "assessed", "approved", "settled", "rejected", "referred"]
+    st = next((s for s in statuses if s in ql), None)
+    if re.search(r"waiting for a (claims )?manager|pending with (a )?manager", ql):
+        st = "referred"
+    cities = [r["city"] for r in db.q("SELECT DISTINCT loss_city AS city FROM claims")]
+    city = next((c for c in cities if c and c.lower() in ql), None)
+    where, args = [], []
+    if st: where.append("status=?"); args.append(st)
+    if city: where.append("loss_city=?"); args.append(city)
+    n = db.one("SELECT COUNT(*) n FROM claims" + (" WHERE " + " AND ".join(where) if where else ""), args)["n"]
+    desc = " ".join(x for x in [f"{st}" if st else "", f"from {city}" if city else ""] if x)
+    return reply(f"There are {n} claims{(' ' + desc) if desc else ''} in the claims database" +
+                 (" (status 'referred' means waiting for a Claims Manager)" if st == "referred" else "") + ".", str(n), ["database: claims"])
+
+
+def h_garage(q):
+    gid = GARAGE.search(q).group(0).upper()
+    d = parse_date(q) or TODAY
+    g = db.one("SELECT * FROM garages WHERE garage_id=?", (gid,))
+    base = None
+    for c in chunks():
+        if c["doc_type"] == "garage_list" and c.get("row_key") == gid:
+            base = c
+    ev = [e for e in garage_events() if e["garage_id"] == gid and e["from"] <= d]
+    if ev:
+        last = ev[-1]
+        ok = last["cashless"]
+        why = (f"{'back in / joined' if ok else 'suspended from'} the cashless network from {long_date(last['from'])}"
+               + (f" (date as corrected in {last['corrected_by']})" if last.get("corrected_by") else ""))
+        src = [f"{last.get('corrected_by') or last['source']}, {last['locator']}"]
+    elif base:
+        ok = "cashless: Yes" in base["text"]
+        why = f"listed as {'cashless' if ok else 'not cashless'} in the network list of 1 November 2026, with no later change in the bulletins"
+        src = [f"{base['file']}, {base['locator']}"]
+    else:
+        return reply(f"Garage {gid} is not in LaneSure's network list.", "no", ["database: garages"])
+    name = f" ({g['name']}, {g['city']})" if g else ""
+    when = "today" if d == TODAY else f"on {long_date(d)}"
+    return reply(f"{'Yes' if ok else 'No'}. Garage {gid}{name} {'offers' if ok else 'does not offer'} cashless repair {when}: it was {why}.",
+                 "yes" if ok else "no", src)
+
+
+def h_labour(q):
+    gid = GARAGE.search(q)
+    ops = ["painting", "denting", "bumper refit", "windshield fitting", "wheel alignment", "engine overhaul"]
+    op = next((o for o in ops if o.split()[0] in q.lower()), None)
+    card = next((c for c in chunks() if c["doc_type"] == "labour_rate_card" and c["status"] == "in_force" and op and op.split()[0].capitalize() in c["text"]), None)
+    if not (gid and op and card):
+        return None
+    g = db.one("SELECT * FROM garages WHERE garage_id=?", (gid.group(0).upper(),))
+    tier = g["city_tier"] if g else None
+    row = next(l for l in card["text"].splitlines() if l.lower().startswith("| " + op.split()[0]))
+    cells = [x.strip() for x in row.strip("|").split("|")]
+    rate = int(float(cells[2 + int(tier)]))
+    return reply(f"LaneSure allows ₹{inr(rate)} for {op} ({cells[1]}) at garage {g['garage_id']} ({g['name']}), a tier {tier} city garage: "
+                 f"the 2026 base rate ₹{inr(int(float(cells[2])))} times the tier {tier} multiplier, rounded.",
+                 rate, [f"{card['file']}, {card['locator']}", "database: garages"])
+
+
+# ---------------- entry point ----------------
+CLAIM_INTENTS = {"status", "payable", "approver", "contact", "remarks", "paid", "odometer", "referral", "chat_time",
+                 "survey_type", "intimation_check", "letter_ids", "fax", "siu", "grievance_date"}
+
+
+def ask(question: str, user: dict, conversation_id: str | None = None) -> dict:
+    from . import docqa
+    role = effective_role(user)
+    q = question.strip()
+    g = guard(q)
+    if g:
+        return scrub.clean(g, role)
+    mem = MEMORY.setdefault(conversation_id, {}) if conversation_id else {}
+    m = CLAIM.search(q)
+    claim_no = m.group(0).upper() if m else None
+    it = intent(q)
+    if not claim_no and mem.get("claim") and (it in CLAIM_INTENTS or re.search(r"\b(it|this claim|that claim|the claim)\b", q, re.I)):
+        claim_no = mem["claim"]
+        if it == "doc_rule":
+            it = "payable" if re.search(r"how much|pay|amount", q, re.I) else mem.get("intent", "status")
+    if it in ("payable", "paid", "survey_type") and not claim_no:
+        r = docqa.answer(q, user, role)        # a rule question that mentions paying, e.g. a consumables cap
+        if r.get("value") not in (None, "not_found"):
+            return scrub.clean(r, role)
+    if it in CLAIM_INTENTS and not claim_no and it != "grievance_date":
+        if role == "customer":
+            open_ = db.open_claims_of(user["id"]) or db.claims_of(user["id"])
+            if len(open_) == 1:
+                claim_no = open_[0]["claim_no"]
+            elif open_:
+                lst = ", ".join(f"{c['claim_no']} ({c['status']})" for c in open_)
+                return scrub.clean(reply(f"Which claim do you mean? Your open claims are: {lst}. Please tell me the claim number.", None, ["database: claims, policies"]), role)
+            else:
+                return scrub.clean(reply("I can't find any claims on your policies.", "not_found", ["database: claims"]), role)
+        else:
+            return scrub.clean(reply("Which claim do you mean? Please give the claim number (CL-..).", None, []), role)
+    if claim_no:
+        c = db.claim(claim_no)
+        if not c:
+            return scrub.clean(reply(f"I can't find claim {claim_no} in LaneSure's records.", "not_found", ["database: claims"]), role)
+        ok, auth, why = scope_claim(claim_no, user, role)
+        if not ok:
+            return scrub.clean(refuse(why), role)
+        if auth and it not in ("status", "payable"):
+            return scrub.clean(refuse("A written authorisation lets me share only the status and the payable amount of the claim it covers (manual 9.5)."), role)
+        if conversation_id:
+            mem.update(claim=claim_no, intent=it)
+        handler = {
+            "status": lambda: h_status(c, auth), "payable": lambda: h_payable(c, auth), "approver": lambda: h_approver(c),
+            "contact": lambda: h_contact(c, role, q), "remarks": lambda: h_remarks(c, role), "paid": lambda: h_paid(c),
+            "odometer": lambda: h_odometer(c), "referral": lambda: h_referral(c), "chat_time": lambda: h_chat_time(c),
+            "survey_type": lambda: h_survey_type(c), "intimation_check": lambda: h_intimation_check(c),
+            "letter_ids": lambda: h_letter_ids(c), "fax": lambda: h_fax(c, q), "siu": lambda: h_siu(c, role),
+            "grievance_date": lambda: h_grievance_date(c),
+        }.get(it)
+        if handler:
+            return scrub.clean(handler(), role)
+    if it == "count" and role != "customer":
+        return scrub.clean(h_count(q, role), role)
+    if it == "garage_status":
+        return scrub.clean(h_garage(q), role)
+    if it == "labour_rate":
+        r = h_labour(q)
+        if r:
+            return scrub.clean(r, role)
+    return scrub.clean(docqa.answer(q, user, role), role)

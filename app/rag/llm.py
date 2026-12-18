@@ -1,0 +1,58 @@
+"""LLM access through OpenRouter (or any OpenAI-compatible chain), with a response cache keyed by prompt hash.
+The LLM only routes and phrases. It never computes amounts, decides access or chooses the value."""
+from __future__ import annotations
+import hashlib, json, os, time
+from pathlib import Path
+
+CACHE = Path(os.environ.get("LLM_CACHE", Path(__file__).resolve().parents[2] / "corpus" / "llm_cache.jsonl"))
+_mem: dict[str, str] = {}
+
+
+def _load():
+    if _mem or not CACHE.exists():
+        return
+    for l in open(CACHE, encoding="utf-8"):
+        try:
+            r = json.loads(l); _mem[r["k"]] = r["v"]
+        except Exception:
+            pass
+
+
+def chain() -> list[tuple[str, str, str]]:
+    raw = os.environ.get("LLM_CHAIN") or ("https://openrouter.ai/api/v1|google/gemini-2.5-flash|OPENROUTER_API_KEY,"
+                                          "https://openrouter.ai/api/v1|openai/gpt-oss-120b|OPENROUTER_API_KEY")
+    return [tuple(m.split("|")) for m in raw.split(",") if m.count("|") == 2]
+
+
+def available() -> bool:
+    return any(k == "NONE" or os.environ.get(k) for _, _, k in chain())
+
+
+def complete(system: str, user: str, max_tokens=500, timeout=25, json_mode=False) -> str | None:
+    _load()
+    key = hashlib.sha256(json.dumps([system, user, json_mode]).encode()).hexdigest()
+    if key in _mem:
+        return _mem[key]
+    from openai import OpenAI
+    t0 = time.time()
+    for base, model, key_env in chain():
+        api_key = os.environ.get(key_env, "") if key_env != "NONE" else "none"
+        if not api_key or time.time() - t0 > 40:
+            continue
+        try:
+            client = OpenAI(base_url=base, api_key=api_key, timeout=timeout)
+            kw = {"response_format": {"type": "json_object"}} if json_mode else {}
+            r = client.chat.completions.create(model=model, temperature=0, max_tokens=max_tokens,
+                                               messages=[{"role": "system", "content": system}, {"role": "user", "content": user}], **kw)
+            out = (r.choices[0].message.content or "").strip()
+            if out:
+                _mem[key] = out
+                try:
+                    with open(CACHE, "a", encoding="utf-8") as f:
+                        f.write(json.dumps({"k": key, "v": out}, ensure_ascii=False) + "\n")
+                except OSError:
+                    pass
+                return out
+        except Exception as e:
+            print(f"LLM {model} failed: {type(e).__name__}")
+    return None

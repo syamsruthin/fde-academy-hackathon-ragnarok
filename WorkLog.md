@@ -13,11 +13,14 @@ Add a line every time you finish something, run the scorer, deploy, or get block
 | 18 Dec 11:30 PM | syamsruthin | Chose OpenRouter only, with the existing $10 credit; asked Claude to write most of the code | D-019 | |
 | 18 Dec 11:45 PM | Claude | Found openrouter.ai and huggingface.co blocked in the build environment; created environment `fde-academy-hackathon-ragnarok` allowing them | Needs selecting in Project settings and the key added there | LLM and Whisper work moves to a thread on that environment |
 | 19 Dec 12:20 AM | Claude | Built `app/ingest` (PDF, scan, image, Word, Excel, CSV, Markdown, protected and damaged PDF loaders, metadata, circular chain, garage events) and generated `corpus/` | 107 files, 735 chunks; see [corpus/README.md](corpus/README.md). Checked by hand: clause splits, endorsement register, circular 33 withdrawn, garage correction, labour formulas (G-180 painting 2,040), SIU decrypt, fax unreadable | Transcribe the call recording once the model host is reachable |
+| 19 Dec 12:50 AM | Claude | Wrote personas and access policy | [docs/ACCESS_POLICY.md](docs/ACCESS_POLICY.md), D-020 | |
+| 19 Dec 1:20 AM | Claude | Built `app/rag` (db, rules, calc, circulars, retrieve, docqa, pipeline, scrub, llm) and replaced the starter app | Calculator matches all 7 amounts in the key first time | Reworded-question tests, LLM fallback, audio, deploy |
 
 ## Scorer runs
 
 | Time (IST) | Where (local / live URL) | Points | Notes |
 |---|---|---|---|
+| 19 Dec 1:20 AM | local, no LLM | 106 of 110 | Only E5 fails (call recording not transcribed yet). [eval/SCORECARD_local_no_llm.md](eval/SCORECARD_local_no_llm.md) |
 
 ## Deploys
 
