@@ -1,4 +1,22 @@
-# Deploy to Google Cloud Run (you run this, from your own Google Cloud account)
+# Deploy
+
+Two ways; **Vercel is the main one** (decision D-028). Both need only the `OPENROUTER_API_KEY` secret.
+
+## Option A: Vercel (about 3 minutes, from the browser)
+
+1. Merge the latest work into `main` on GitHub.
+2. Go to vercel.com → **Add New… → Project** → import `syamsruthin/fde-academy-hackathon-ragnarok`.
+3. Framework preset: **Other**. Leave the build and output settings empty (`vercel.json` sets everything: `api/index.py`, 60 s max duration, `corpus/` and `data/` bundled).
+4. **Environment Variables:** add `OPENROUTER_API_KEY` with your key (Production). Optional: `EMBED_BACKEND=openrouter` once `corpus/embeddings-openrouter.npy` is committed.
+5. **Deploy.** Open `https://YOUR-APP.vercel.app/health` (should say 735 chunks), then `/docs` and `/voice`.
+
+Or from a terminal: `npm i -g vercel && vercel --prod` in the repo folder, then `vercel env add OPENROUTER_API_KEY production` and `vercel --prod` again.
+
+Then run the scorer against the live URL (section 3 below) and commit `SCORECARD.md`.
+
+What runs on Vercel: FastAPI + NumPy + the OpenAI SDK only. OCR, speech and the local embedding model are used at ingest time; their output is committed in `corpus/`, so nothing heavy is bundled.
+
+# Option B: Google Cloud Run (you run this, from your own Google Cloud account)
 
 Takes about 5 to 8 minutes. Everything below runs in **Cloud Shell** (console.cloud.google.com, the `>_` icon top right), so nothing needs installing.
 

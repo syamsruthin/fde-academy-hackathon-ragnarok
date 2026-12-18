@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LaneSure claims desk: voice</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#1b1b1b}
+h1{font-size:22px}select,input,button{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid #bbb}
+button{background:#0b5cad;color:#fff;border:0;cursor:pointer}button.rec{background:#c0392b}
+#q{width:100%;box-sizing:border-box;margin:8px 0}.card{border:1px solid #ddd;border-radius:10px;padding:14px;margin-top:16px}
+.src{font-size:14px;color:#444}.muted{color:#666;font-size:14px}
+</style></head><body>
+<h1>LaneSure claims desk assistant: voice</h1>
+<p class="muted">Speech is recognised and spoken by your browser (Web Speech API, free, nothing installed). Answers come from <code>POST /ask</code>, with sources shown below.</p>
+<label>User <select id="user">
+<option value="ST-003|claims_executive">ST-003, claims executive</option>
+<option value="ST-001|claims_manager">ST-001, claims manager</option>
+<option value="CU-10020|customer">CU-10020, customer</option></select></label>
+<input id="q" placeholder="Type or press Speak and ask a question">
+<button id="mic">🎤 Speak</button> <button id="ask">Ask</button>
+<div id="out"></div>
+<script>
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+if(SR){rec=new SR();rec.lang='en-IN';rec.interimResults=false;
+ rec.onresult=e=>{$('q').value=e.results[0][0].transcript;ask()};
+ rec.onend=()=>{$('mic').classList.remove('rec');$('mic').textContent='🎤 Speak'}}
+else{$('mic').disabled=true;$('mic').title='This browser has no speech recognition; use Chrome or Edge.'}
+$('mic').onclick=()=>{if(!rec)return;speechSynthesis.cancel();$('mic').classList.add('rec');$('mic').textContent='Listening…';rec.start()};
+$('ask').onclick=ask;$('q').onkeydown=e=>{if(e.key==='Enter')ask()};
+async function ask(){
+ const q=$('q').value.trim();if(!q)return;const [id,role]=$('user').value.split('|');
+ $('out').innerHTML='<p class="muted">Thinking…</p>';
+ const r=await fetch('/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,user:{id,role}})});
+ const a=await r.json();
+ const card=document.createElement('div');card.className='card';
+ const p=document.createElement('p');p.textContent=a.answer;card.appendChild(p);
+ const v=document.createElement('p');v.className='src';v.textContent='Value: '+JSON.stringify(a.value)+(a.refused?' · declined':'');card.appendChild(v);
+ const s=document.createElement('p');s.className='src';s.textContent='Sources: '+((a.sources||[]).join(' · ')||'none');card.appendChild(s);
+ $('out').replaceChildren(card);
+ const u=new SpeechSynthesisUtterance(a.answer.replace(/₹/g,'rupees '));u.lang='en-IN';speechSynthesis.speak(u);
+}
+</script></body></html>

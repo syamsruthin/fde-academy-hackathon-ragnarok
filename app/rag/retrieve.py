@@ -84,7 +84,8 @@ def _embed_scores(query: str, cand: list[int]) -> dict[int, float]:
     try:
         from .dense import scores
         return scores(query, cand)
-    except Exception:
+    except Exception as e:
+        print(f"dense retrieval off: {type(e).__name__}: {e}")
         return {}
 
 
@@ -101,9 +102,35 @@ def search(query: str, role: str = "claims_executive", k: int = 6, where=None, i
             fused[i] = fused.get(i, 0) + 1 / (60 + r)
     if boost_authority:
         for i in fused:
-            fused[i] *= 1 + ix.docs[i].get("authority", 0) / 400
-    ranked = [ix.docs[i] for i, _ in sorted(fused.items(), key=lambda x: -x[1])[:k]]
+            fused[i] *= 1 + ix.docs[i].get("authority", 0) / AUTHORITY_SCALE
+    if os.environ.get("RECORD_PRIOR", "1") == "1" and not RECORD_HINT.search(query):
+        for i in fused:          # claim records answer questions about a claim, not questions about a rule
+            if ix.docs[i]["doc_type"] in RECORD_TYPES:
+                fused[i] *= 0.5
+    order = sorted(fused.items(), key=lambda x: -x[1])
+    if os.environ.get("DEDUP_VERSIONS", "0") == "1":
+        order = dedup_versions(order, ix)
+    ranked = [ix.docs[i] for i, _ in order[:k]]
     return follow_refs(ranked, role)
+
+
+AUTHORITY_SCALE = float(os.environ.get("AUTHORITY_SCALE", 3000))
+RECORD_TYPES = {"approval_email", "claim_evidence", "call_transcript"}
+RECORD_HINT = re.compile(r"\b(CL|SV|G)-\d|recording|call|chat|letter|fax|field note|screenshot|email|scan", re.I)
+
+
+def dedup_versions(order, ix):
+    """Wording v3, v4 and v5 repeat most clauses word for word, so one question can fill the top 5 with the same
+    clause three times. Keep the best-ranked copy of each (doc_type, locator) for wordings; which version governs a
+    policy is decided later by code (rules.wording_for), not by retrieval."""
+    best, rank = {}, {}
+    for n, (i, s) in enumerate(order):
+        d = ix.docs[i]
+        key = (d["doc_type"], d["locator"]) if d["doc_type"] == "wording" else d["id"]
+        rank.setdefault(key, (n, s))
+        if key not in best or (d.get("version") or "") > (ix.docs[best[key]].get("version") or ""):
+            best[key] = i                     # newest wording version, at the best rank any copy reached
+    return [(best[k], s) for k, (n, s) in sorted(rank.items(), key=lambda x: x[1][0])]
 
 
 REF = re.compile(r"(?:see|under|in|per|as per)\s+(?:section\s+)?(\d{1,2}\.\d{1,2})|Annexure ([A-E])|endorsement (E-\d{2})|clause ([A-Z]\d{1,2}[A-Z]?)", re.I)

@@ -7,7 +7,7 @@ Test set: eval/retrieval.jsonl (questions in our own words, each with the file a
 plus every scenario in scenarios/key.jsonl that names a file and clause ("cite").
 """
 from __future__ import annotations
-import argparse, json, sys
+import argparse, json, os, sys
 from collections import defaultdict
 from pathlib import Path
 
@@ -66,6 +66,14 @@ def variant(name, items):
         kw["boost_authority"] = False
     elif name == "no_cross_refs":
         retrieve.follow_refs = lambda ranked, role: ranked
+    elif name == "bm25_only":
+        os.environ["DENSE"] = "0"
+    elif name == "no_record_prior":
+        os.environ["RECORD_PRIOR"] = "0"
+    elif name == "with_version_dedup":
+        os.environ["DEDUP_VERSIONS"] = "1"
+    elif name == "authority_boost_x7":
+        retrieve.AUTHORITY_SCALE = 400
     elif name == "no_status_filter":
         kw["include_inactive"] = True
     retrieve.index.cache_clear()
@@ -73,6 +81,9 @@ def variant(name, items):
         return run(items, **kw)
     finally:
         retrieve.SYN.clear(); retrieve.SYN.update(saved_syn); retrieve.follow_refs = saved_refs
+        retrieve.AUTHORITY_SCALE = float(os.environ.get("AUTHORITY_SCALE", 3000))
+        for e in ("DENSE", "RECORD_PRIOR", "DEDUP_VERSIONS"):
+            os.environ.pop(e, None)
         retrieve.index.cache_clear()
 
 
@@ -89,7 +100,7 @@ def main():
         print("\n| Variant | Recall@1 | Recall@5 |\n|---|---|---|")
         n, r1, r5 = per["all"]
         print(f"| full pipeline | {r1/n:.0%} | {r5/n:.0%} |")
-        for v in ("no_synonyms", "no_authority_boost", "no_cross_refs", "no_status_filter"):
+        for v in ("bm25_only", "with_version_dedup", "authority_boost_x7", "no_record_prior", "no_synonyms", "no_authority_boost", "no_cross_refs", "no_status_filter"):
             p, _ = variant(v, items)
             n, r1, r5 = p["all"]
             print(f"| {v} | {r1/n:.0%} | {r5/n:.0%} |")
