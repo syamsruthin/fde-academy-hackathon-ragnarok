@@ -1,7 +1,14 @@
+# Keys and local settings never go to GitHub
 .env
-*.env
+**/.env
+
+# Python
 __pycache__/
+*.pyc
+venv/
 .venv/
-data/
-*.sqlite
-*.db
+
+# Local clutter
+*.log
+.DS_Store
+answers.jsonl

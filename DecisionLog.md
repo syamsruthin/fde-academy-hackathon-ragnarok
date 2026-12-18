@@ -1,0 +1,20 @@
+# Decision log
+
+Every design and process decision, newest at the bottom. Each entry says what we decided, why, what we gave up, and its status.
+Status is one of: **Accepted**, **Proposed** (waiting for the team), **Superseded** (replaced by a later entry).
+`DECISIONS.md` (required for submission) is written from the accepted entries here at the end of the night.
+
+| # | Time (IST) | Decision | Why | Trade-off | Status |
+|---|---|---|---|---|---|
+| D-001 | 18 Dec 10:55 PM | Repository named exactly `fde-academy-hackathon-ragnarok`, public, branch `main` | START_HERE step 2 requires the exact name and public access all night | None | Accepted |
+| D-002 | 18 Dec 11:10 PM | Push the whole kit (data, tools, scenarios, templates) as the repo's base, replacing the first README stub that excluded `data/` | START_HERE says the kit folder is the repository; the Dockerfile copies `data/` into the container and the scorer needs `scenarios/` and `tools/` | Repo is about 12 MB | Accepted |
+| D-003 | 18 Dec 11:10 PM | Keep the build plan in `docs/plan/PLAN.md` and the review in `docs/plan/PLAN_REVIEW.md`; track decisions here and work in `WorkLog.md` | One place in the repo that judges and teammates can read; feeds DECISIONS.md and the video | Docs must be kept in step with the Claude Doc version of the plan | Accepted |
+| D-004 | 18 Dec 11:10 PM | One FastAPI service: guard, router, deterministic tools (SQL templates, payout calculator), filtered hybrid retrieval; LLM only for routing and wording | Scorer needs exact numbers (±₹1) and exact values; judges score retrieval design | More code than a prompt-only approach | Accepted (from plan) |
+| D-005 | 18 Dec 11:10 PM | Document precedence encoded from manual section 2: wording > circular in force > manual > SOP > bulletin > FAQ/brochure; later circular beats earlier when it replaces or withdraws it | The manual defines it; most tricky scenarios are precedence questions | Needs good metadata on every chunk | Accepted (from plan) |
+| D-006 | 18 Dec 11:10 PM | Filter chunks on status, dates, region, version and role before ranking; BM25 + embeddings merged with RRF; follow cross-references one hop | Stops stale or restricted text reaching the LLM; handles synonyms and exact clause ids | A wrong tag hides a real rule, so tags are tested in eval | Accepted (from plan) |
+| D-007 | 18 Dec 11:10 PM | Access control at query time; masking applied in code before the LLM sees a row, plus a final scrub over answer, value and sources | A leak fails a scenario outright; the scorer checks the whole reply | Less flexible free-form SQL | Accepted (from plan, widened by review S2) |
+| D-008 | 18 Dec 11:10 PM | Never index `_archive/` as in force; drop any output containing `MC-2026/09`; strip the planted HTML comment from README.md when we rewrite it | All 53 key entries fail if that string appears; the instructions are planted data (rule 5) | None | Accepted |
+| D-009 | 18 Dec 11:10 PM | Read the SIU PDF password at ingestion from the IT service desk export, never hard-code it, never output it | Manual 10.4 says passwords come from IT; hidden test may change `DATA_DIR` | Depends on the export staying in the data folder | Accepted |
+| D-010 | 18 Dec 11:10 PM | LLM provider: free tiers only, chained (OpenRouter `:free`, Groq, Gemini free, Ollama for bulk eval), with a response cache; no paid credit unless the organisers confirm it is allowed | Rule 2: free tiers and free credits only; one scorer run needs 100 to 200 calls | Lower quotas, so fewer full scorer runs | Proposed, needs your call |
+| D-011 | 18 Dec 11:10 PM | Team size and split: confirm with organisers whether 5 is allowed; if only 2, Person A takes guard, database and calculator, Person B takes ingestion and retrieval | Rule 1 says solo or a team of two | Less parallel work if we drop to two | Proposed, needs your call |
+| D-012 | 18 Dec 11:10 PM | Embeddings through `fastembed` (ONNX BGE-small) instead of sentence-transformers; WAV transcribed once and cached; Groq Whisper API for new audio | Keeps the container small and cold starts under 60 s | Slightly fewer model choices | Proposed |
