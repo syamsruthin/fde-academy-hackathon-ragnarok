@@ -17,6 +17,7 @@
 - 1:15 AM: paid models allowed. Answers now Sonnet 5.5 (Haiku 5.5, then free models as fallback), embeddings text-embedding-3-large (D-036, D-037). Still 110 of 110 and 33 of 33.
 - 1:50 AM: guardrail matrix 44 of 44 after fixes (D-039 to D-041); chat UI at `/` (D-042).
 - 2:05 AM: payout calculator audited against 20 rules, 48 of 48 checks ([PAYOUT_RULES.md](PAYOUT_RULES.md), D-043).
+- 3:00 AM: all 45 pack scenarios validated ([SCENARIO_VALIDATION.md](../eval/SCENARIO_VALIDATION.md)); ingest fix for the other insurer's wording (D-044).
 
 ## Next
 1. User deploys on Vercel ([DEPLOY.md](DEPLOY.md), option A), with `OPENROUTER_API_KEY` set.
