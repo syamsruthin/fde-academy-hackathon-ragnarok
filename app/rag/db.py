@@ -1,18 +1,22 @@
 """Read-only database access with the asker's role applied before any row is read, and masking in code."""
 from __future__ import annotations
-import re, sqlite3
-from functools import lru_cache
+import re, sqlite3, threading
 
 from .corpus import DATA_DIR
 
 DB_PATH = DATA_DIR / "database" / "lanesure_claims.db"
+_local = threading.local()
 
 
-@lru_cache(maxsize=1)
 def conn() -> sqlite3.Connection:
-    c = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, check_same_thread=False)
-    c.row_factory = sqlite3.Row
-    c.execute("PRAGMA query_only = ON")
+    """One read-only connection per thread. FastAPI runs sync endpoints in a thread pool; a single connection shared
+    across threads interleaved cursors under load (tuple index errors, and one request receiving another's row)."""
+    c = getattr(_local, "conn", None)
+    if c is None:
+        c = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+        c.row_factory = sqlite3.Row
+        c.execute("PRAGMA query_only = ON")
+        _local.conn = c
     return c
 
 
