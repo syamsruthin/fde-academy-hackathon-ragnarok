@@ -30,12 +30,18 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 12:40 AM | Claude | Wrote 33 reworded questions + `tools/reworded_eval.py`; widened routing words for the 6 misses | 27 → 33 of 33 (30 without LLM). [eval/REWORDED.md](eval/REWORDED.md) | D-033, D-035 |
 | 19 Dec 1:10 AM | Claude | Paid models allowed (user): compared Sonnet 5.5, Haiku 5.5, Gemini 3.8 Flash, DeepSeek V4 Flash on all scenario and reworded questions; fixed "reasoning is mandatory" errors | Sonnet 5.5 chosen | D-036, D-038 |
 | 19 Dec 1:15 AM | Claude | Compared 4 paid embedding models on the retrieval test; switched to text-embedding-3-large | recall@1 52% → 56%, recall@5 87% → 89% | D-037 |
-| 19 Dec 1:45 AM | Claude | Wrote a 44-case persona and guardrail matrix (`tools/guardrail_eval.py`); fixed the 12 failures | 32 → 44 of 44. [eval/GUARDRAILS.md](eval/GUARDRAILS.md) | D-039 to D-041 |
-| 19 Dec 1:50 AM | Claude | Built the chat UI at `/` with persona picker, follow-ups, sources and guardrail demos; fixed `/voice` manager id | Screenshots in `screenshots/ui_chat_*.png` | D-042 |
-| 19 Dec 2:05 AM | Claude | Audited the payout calculator against every payout rule in the documents; wrote 48 rule-by-rule checks | 45 → 48 of 48 after fixing 3 gaps; 815 of 815 database amounts still match. [docs/PAYOUT_RULES.md](docs/PAYOUT_RULES.md) | D-043 |
+| 19 Dec 1:30 AM | Claude | Wrote a 44-case persona and guardrail matrix (`tools/guardrail_eval.py`); fixed the 12 failures | 32 → 44 of 44. [eval/GUARDRAILS.md](eval/GUARDRAILS.md) | D-039 to D-041 |
+| 19 Dec 1:30 AM | Claude | Built the chat UI at `/` with persona picker, follow-ups, sources and guardrail demos; fixed `/voice` manager id | Screenshots in `screenshots/ui_chat_*.png` | D-042 |
+| 19 Dec 1:38 AM | Claude | Audited the payout calculator against every payout rule in the documents; wrote 48 rule-by-rule checks | 45 → 48 of 48 after fixing 3 gaps; 815 of 815 database amounts still match. [docs/PAYOUT_RULES.md](docs/PAYOUT_RULES.md) | D-043 |
+| 19 Dec 2:15 AM | Claude (Mac session) | Found the local `app/.env` had a stale `LLM_CHAIN` (Groq, free Gemma, Ollama) copied from an outdated `.env.example`, overriding the built-in Sonnet chain, plus an unused empty `GROQ_API_KEY`; commented both out | Only `OPENROUTER_API_KEY` left; `.env.example` fixed at 3:40 AM | D-056 |
 | 19 Dec 2:30 AM | Claude | Robustness review: 95 reworded and adversarial questions (`tools/robustness_eval.py`), a 37,950-reply sweep of every claim x 11 question kinds x 3 roles, and a parallel load test (`tools/load_test.py`); fixed what they found | Robustness 75 → 95 of 95; load test 227 errors / 309 wrong-claim replies → 0 / 0. [eval/ROBUSTNESS.md](eval/ROBUSTNESS.md) | D-044 to D-048 |
-| 19 Dec 3:00 AM | Claude | Validated all 45 scenarios from the Participant Pack (pages 4-5) against the running app, reading each reply against the pack's "good reply"; fixed C6 leftover text, F4 other-insurer reply (ingest bug), garage wording | 44 of 44 scored + D9 in video. [eval/SCENARIO_VALIDATION.md](eval/SCENARIO_VALIDATION.md) | D-049 to D-051 |
-| 19 Dec 3:30 AM | Claude | Validated the 10 reported ingestion issues on main; all real (item 1 half fixed by PR 6); fixed, re-ingested (765 → 753 chunks, 7 files), re-embedded | E4 and offline F5 regressions found and fixed. [docs/INGESTION_AUDIT.md](docs/INGESTION_AUDIT.md) | D-052, D-053 |
+| 19 Dec 2:48 AM | Claude | Validated all 45 scenarios from the Participant Pack (pages 4-5) against the running app, reading each reply against the pack's "good reply"; fixed C6 leftover text, F4 other-insurer reply (ingest bug), garage wording | 44 of 44 scored + D9 in video. [eval/SCENARIO_VALIDATION.md](eval/SCENARIO_VALIDATION.md) | D-049 to D-051 |
+| 19 Dec 3:00 AM | Claude | Validated the 10 reported ingestion issues on main; all real (item 1 half fixed by PR 6); fixed, re-ingested (765 → 753 chunks, 7 files), re-embedded | E4 and offline F5 regressions found and fixed. [docs/INGESTION_AUDIT.md](docs/INGESTION_AUDIT.md) | D-052, D-053 |
+| 19 Dec 3:10 AM | syamsruthin + Claude (Mac session) | First Vercel deploy from clean main (after PR 7) with the Vercel CLI. First try from the working folder failed the 225 MB limit (.venv and models picked up); the FastAPI framework preset returned 404s, switched to Other | Live, `/health` 753 chunks. See Deploys | Live scorecard |
+| 19 Dec 3:11 AM | Claude (Mac session) | Ran the scorer against the live URL | 110 of 110, 53 answered in 28 s. SCORECARD.md is on branch `claude/project-thread-9lul9x`, not merged yet | Merge that branch |
+| 19 Dec 3:23 AM | Claude | Reworked chat UI persona controls (role follows persona, custom identity behind an option, badge shows what is sent) and fixed layout at 390/1024/1440 px; renumbered the duplicate decision ids D-044..D-048 from the scenario and ingestion work to D-049..D-053 | No horizontal overflow at any width; header one row on tablet and desktop. Screenshots in screenshots/ui_chat_*.png | D-054 |
+| 19 Dec 3:35 AM | Claude | Replaced the persona dropdown with a sign-in screen (role cards + id + Continue), `POST /signin` id check, Switch user, sign-in kept on reload (sessionStorage) | Playwright: 5 mismatch cases show the right error, valid ids sign in, reload keeps the user, Switch user clears it; no overflow at 390/1024/1440 px; scorer 110/110 (no LLM) | D-055 |
+| 19 Dec 3:40 AM | Claude | Audited DecisionLog and WorkLog against PRs 1-9, deploys and scorer runs: moved two rows that sat in the scorer table, put scorer runs in time order, corrected times that ran ahead of the commits, updated superseded statuses, filled the Deploys and Pull requests tables, closed the paid-models blocker; fixed `app/.env.example` | This entry | D-056 |
 
 ## Scorer runs
 
@@ -45,22 +51,40 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 12:25 AM | local, no LLM, hybrid retrieval | 110 of 110 | E5 passes with the transcript. [eval/SCORECARD_local_no_llm.md](eval/SCORECARD_local_no_llm.md) |
 | 19 Dec 12:40 AM | local, free OpenRouter LLM + OpenRouter embeddings | 110 of 110 | Slowest answer 2.4 s. No-LLM fallback re-checked: also 110 |
 | 19 Dec 1:15 AM | local, Sonnet 5.5 + text-embedding-3-large | 110 of 110 | Slowest 2.7 s; reworded 33 of 33; no-LLM run also 110. All testing so far cost about $0.27 of credit |
-| 19 Dec 1:50 AM | local, after guardrail fixes | 110 of 110 | Reworded 33 of 33; guardrails 44 of 44 |
-| 19 Dec 2:05 AM | local, after calculator audit | 110 of 110 | Calculator 48 of 48; reworded 33 of 33; guardrails 44 of 44 |
-| 19 Dec 3:30 AM | local, after ingestion fixes (LLM on and off) | 110 of 110 | Reworded 33/33, guardrails 44/44, robustness 95/95, calculator 48/48, recall@1 57% |
-| 19 Dec 3:50 AM | Claude | Reworked chat UI persona controls (role follows persona, custom identity behind an option, badge shows what is sent) and fixed layout at 390/1024/1440 px; renumbered this thread's duplicate decision ids D-044..D-048 (3:00/3:30 AM rows) to D-049..D-053 | No horizontal overflow at any width; header one row on tablet and desktop. Screenshots in screenshots/ui_chat_*.png | D-054 |
-| 19 Dec 4:05 AM | Claude | Replaced the persona dropdown with a sign-in screen (role cards + id + Continue), `POST /signin` id check, Switch user, sign-in kept on reload (sessionStorage) | Playwright: 5 mismatch cases show the right error, valid ids sign in, reload keeps the user, Switch user clears it; no overflow at 390/1024/1440 px; scorer 110/110 (no LLM) | D-055 |
-| 19 Dec 3:00 AM | local, scenario validation (LLM on and off) | 110 of 110 | Reworded 33/33, guardrails 44/44, robustness 95/95, calculator 48/48, retrieval recall@5 89% |
+| 19 Dec 1:30 AM | local, after guardrail fixes | 110 of 110 | Reworded 33 of 33; guardrails 44 of 44 |
+| 19 Dec 1:38 AM | local, after calculator audit | 110 of 110 | Calculator 48 of 48; reworded 33 of 33; guardrails 44 of 44 |
 | 19 Dec 2:30 AM | local, after robustness fixes | 110 of 110 | Same with no LLM and with a failing LLM chain (was 108: F4). Guardrails 44 of 44 in all three modes; reworded 33 of 33; robustness 95 of 95; load test 0 errors |
+| 19 Dec 2:48 AM | local, scenario validation (LLM on and off) | 110 of 110 | Reworded 33/33, guardrails 44/44, robustness 95/95, calculator 48/48, retrieval recall@5 89% |
+| 19 Dec 3:00 AM | local, after ingestion fixes (LLM on and off) | 110 of 110 | Reworded 33/33, guardrails 44/44, robustness 95/95, calculator 48/48, recall@1 57% |
+| 19 Dec 3:11 AM | live, https://fde-academy-hackathon-ragnarok-five.vercel.app | 110 of 110 | Level 1 7/7, Level 2 28/28, Level 3 51/51, Level 4 24/24; 53 answered in 28 s, slowest about 2 s (run from the Mac) |
 
 ## Deploys
 
 | Time (IST) | URL | Commit | Notes |
 |---|---|---|---|
+| 19 Dec 3:10 AM | https://fde-academy-hackathon-ragnarok-five.vercel.app | `d16a008` (main after PR 7) | Vercel CLI from a clean checkout of main; framework preset Other; `/health` 753 chunks. Repo not linked to Vercel yet |
+| 19 Dec 3:26 AM | same | `2053a27` (main after PR 8) | Manual redeploy from the Mac; `/health` 753; new header live |
+| 19 Dec 3:37 AM | same | `63c1596` (main after PR 9) | Automatic: the repo is now connected to Vercel, so every push to main deploys. Sign-in screen live, `/health` 753 |
+
+## Pull requests
+
+All opened from Claude branches and merged into `main` by syamsruthin.
+
+| PR | Merged (IST) | Merge commit | What |
+|---|---|---|---|
+| [1](https://github.com/syamsruthin/fde-academy-hackathon-ragnarok/pull/1) | 19 Dec 12:32 AM | `92eecfb` | 110/110 locally, hybrid retrieval, Vercel setup, submission docs |
+| [2](https://github.com/syamsruthin/fde-academy-hackathon-ragnarok/pull/2) | 19 Dec 12:43 AM | `6ef469e` | OpenRouter LLM tested (free models), OpenRouter embeddings, reworded set |
+| [3](https://github.com/syamsruthin/fde-academy-hackathon-ragnarok/pull/3) | 19 Dec 1:34 AM | `26043dd` | Paid models (D-036 to D-038), guardrail matrix fixes, chat UI |
+| [4](https://github.com/syamsruthin/fde-academy-hackathon-ragnarok/pull/4) | 19 Dec 1:43 AM | `b900a8d` | Payout calculator audit, 48 rule checks |
+| [5](https://github.com/syamsruthin/fde-academy-hackathon-ragnarok/pull/5) | 19 Dec 2:36 AM | `baf8f82` | Robustness set, load test, per-thread DB connection, LLM-down fallback |
+| [6](https://github.com/syamsruthin/fde-academy-hackathon-ragnarok/pull/6) | 19 Dec 2:51 AM | `0350f0a` | All 45 pack scenarios validated; F4 ingest bug, C6, garage wording |
+| [7](https://github.com/syamsruthin/fde-academy-hackathon-ragnarok/pull/7) | 19 Dec 3:03 AM | `d16a008` | Ingestion fixes, corpus rebuilt (753 chunks), embeddings rebuilt |
+| [8](https://github.com/syamsruthin/fde-academy-hackathon-ragnarok/pull/8) | 19 Dec 3:24 AM | `2053a27` | Chat UI persona controls, responsive header, decision ids renumbered |
+| [9](https://github.com/syamsruthin/fde-academy-hackathon-ragnarok/pull/9) | 19 Dec 3:36 AM | `63c1596` | Sign-in step with role and id, `POST /signin` |
 
 ## Blockers
 
 | Since | Blocker | Owner | Resolved |
 |---|---|---|---|
-| 11:10 PM | Team size versus rule 1 (solo or two) | syamsruthin | |
-| 11:10 PM | Paid OpenRouter credit versus rule 2 (free only) | syamsruthin | 19 Dec 12:05 AM: free models only (D-024) |
+| 11:10 PM | Team size versus rule 1 (solo or two) | syamsruthin | Open: no answer from the organisers recorded (D-011) |
+| 11:10 PM | Paid OpenRouter credit versus rule 2 (free only) | syamsruthin | 19 Dec 12:05 AM: free models only (D-024). 19 Dec 1:07 AM: organisers allowed paid models (D-036) |
