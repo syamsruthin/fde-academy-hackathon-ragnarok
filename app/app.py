@@ -58,9 +58,47 @@ def ask(req: Ask):
                 "sources": [], "refused": False}
 
 
+class SignIn(BaseModel):
+    id: str
+    role: str
+
+
+ROLE_NAMES = {"customer": "customer", "claims_executive": "claims executive", "claims_manager": "claims manager",
+              "head_of_claims": "head of claims", "surveyor": "surveyor"}
+
+
+@app.post("/signin")
+def signin(req: SignIn):
+    """Check an id against the database for the chat page's sign-in step. Demo only: there is no password.
+    Customers get no name back, so the endpoint can't be used to look people up. /ask enforces access again."""
+    from app.rag import db
+    uid, role = req.id.strip().upper(), req.role
+    if role == "customer":
+        if db.customer(uid):
+            return {"ok": True, "id": uid, "role": "customer", "display": f"Customer {uid}"}
+        if db.staff(uid):
+            return {"ok": False, "error": f"{uid} is a staff id. Choose a staff role to sign in with it."}
+        return {"ok": False, "error": f"There's no customer with the id {uid}. Customer ids look like CU-10006."}
+    if role in ("claims_executive", "claims_manager"):
+        s = db.staff(uid)
+        if not s:
+            if db.customer(uid):
+                return {"ok": False, "error": f"{uid} is a customer id. Choose Customer to sign in with it."}
+            return {"ok": False, "error": f"There's no staff member with the id {uid}. Staff ids look like ST-003."}
+        have = s["role"]
+        allowed = {"claims_executive": ("claims_executive", "claims_manager", "head_of_claims"),
+                   "claims_manager": ("claims_manager", "head_of_claims")}[role]
+        if have not in allowed:
+            return {"ok": False, "error": f"{uid} is a {ROLE_NAMES.get(have, have)} in the staff records, "
+                                         f"so they can't sign in as a {ROLE_NAMES[role]}."}
+        return {"ok": True, "id": uid, "role": role,
+                "display": f"{s['full_name']} · {ROLE_NAMES[role]}" + (f" (staff record: {ROLE_NAMES.get(have, have)})" if have != role else "")}
+    return {"ok": False, "error": "Choose a role first."}
+
+
 @app.get("/", response_class=HTMLResponse)
 def chat():
-    """Chat page: persona picker, conversation memory, sources and guardrail demos; optional voice in and out."""
+    """Chat page: sign-in step (role + id), conversation memory, sources and guardrail demos; optional voice in and out."""
     return (ROOT / "app" / "static" / "chat.html").read_text(encoding="utf-8")
 
 
