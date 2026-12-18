@@ -220,6 +220,10 @@ GENERIC = set("lanesure policy policies claim claims insurer insured customer ca
               "under must does need needed hours days before after planned fully current amount rupee rupees give instead lost".split())
 
 
+FILLER = set("rule rules lanesure's have give tell know need does will would could should about there their they them then than "
+             "into also just want like said says rule's instead someone something anything please kindly".split())
+
+
 def unsupported_terms(q: str, role: str) -> list[str]:
     """Key terms of the question that appear nowhere in LaneSure's in-force documents, even as another word form."""
     ix = retrieve.index()
@@ -280,7 +284,18 @@ def q_retrieve(q, user, role):
                 return reply("LaneSure's documents do not answer this, so I won't guess.", "not_found", [])
             first = hits[int(srcn.group(1)) - 1] if srcn and 0 < int(srcn.group(1)) <= len(hits) else hits[0]
             return reply(body, v, [first["source"]] + [h["source"] for h in hits[:3] if h is not first])
+        # Every model in the chain failed (quota, outage, bad config): fall back to the no-LLM rule instead of
+        # pasting the top hit, which for an uncovered question is an unrelated clause.
+        if missing:
+            return reply(f"LaneSure's documents have no rule on this ({', '.join(missing[:3])}). I won't guess a rule that is not "
+                         "in LaneSure's documents.", "not_found", [])
     top = hits[0]
+    # Without an LLM to judge relevance, only show the top chunk when it holds most of the question's key words;
+    # otherwise the nearest chunk is about something else (e.g. "two-wheeler theft" -> the helpline definition).
+    key = [w for w in re.findall(r"[a-z]{4,}", q.lower()) if w not in GENERIC and w not in retrieve.STOP and w not in FILLER]
+    text = top["text"].lower()
+    if len(key) >= 2 and sum(1 for w in key if w[:max(4, len(w) - 3)] in text) / len(key) <= 0.5:
+        return reply("I couldn't find a LaneSure rule that answers this, so I won't guess.", "not_found", [])
     return reply(f"From {top['source']}: {top['text'][:700]}", None, [h["source"] for h in hits[:3]])
 
 
