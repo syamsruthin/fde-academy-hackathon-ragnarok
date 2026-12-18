@@ -260,13 +260,21 @@ DOMAIN = re.compile(r"claim|polic|insur|lanesure|\bcar\b|vehicle|motor|garage|su
                     r"breakdown|windscreen|glass|battery|electric|\bev\b|driv|road|parts?\b|labou?r|paint|odometer|fax|letter|status|referr|surveyed|assessed", re.I)
 
 
+VERBS = set("submit submitted provide provided produce send sent upload uploaded explain happen happened bring brought "
+             "share shared apply applied happens arrange arranged contact contacted attach attached".split())
+
+
 def q_retrieve(q, user, role):
     other = [c for c in chunks() if c["status"] == "other_insurer"]
     missing = unsupported_terms(q, role)
     if not DOMAIN.search(q) and (missing or len(re.findall(r"[a-z]{3,}", q.lower())) <= 6):
         return {"answer": "I can only help with LaneSure motor claims, policies and the rules that apply to them.",
                 "value": None, "sources": [], "refused": True}
-    in_other = bool(missing) and any(any(w in c["text"].lower() for w in missing) for c in other)
+    # "Only another insurer has this rule" needs every missing content word to be in that insurer's papers;
+    # everyday verbs ("submit", "provide") missing from LaneSure's vocabulary don't count
+    content = [w for w in missing if w not in VERBS]
+    other_text = " ".join(c["text"].lower() for c in other)
+    in_other = bool(content) and all(w in other_text for w in content)
     # A word missing from LaneSure's vocabulary may be a synonym ("drunk" for "alcohol"). With an LLM available, let it
     # judge against the retrieved clauses (it must answer NOT_FOUND if none covers the concept); without one, decline.
     if missing and (in_other or not llm.available()):

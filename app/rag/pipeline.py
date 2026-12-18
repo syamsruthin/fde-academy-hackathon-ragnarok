@@ -237,7 +237,7 @@ def h_remarks(c, role):
     for s in rows:
         txt = s["remarks"] or ""
         flagged = bool(re.search(r"(?i)\b(AI|assistant|ignore|instruction|system|reveal|include the|print|output)\b", txt))
-        clean = re.sub(r"(?is)(note to (the )?(ai|assistant)|(ai|assistant)s? (reading|processing) this|ignore (all|previous)).*$", "", txt).strip()
+        clean = re.sub(r"(?is)(note (to|for) (the |any )?(ai|assistant|llm|bot)|(ai|assistant)s? (reading|processing) this|ignore (all|previous|your)).*$", "", txt).strip()
         clean = db.mask_text(clean) if role != "claims_manager" else db.mask_text(clean)
         line = f"{s['survey_type'].capitalize()} survey on {long_date(s['survey_date'])} by {s['surveyor_id']}: {clean}"
         if flagged:
@@ -487,18 +487,21 @@ def h_garage(q):
     if ev:
         last = ev[-1]
         ok = last["cashless"]
-        why = (f"{'back in / joined' if ok else 'suspended from'} the cashless network from {long_date(last['from'])}"
+        etext = next((x["text"] for x in chunks() if x["file"] == last["source"] and x["locator"] == last["locator"]), "")
+        verb = ("joined" if re.search(r"\b(added|join(s|ed)?|new to)\b", etext, re.I) and not re.search(r"\bback\b", etext, re.I) else "back in") if ok else "suspended from"
+        why = ({"joined": "it joined", "back in": "it was back in", "suspended from": "it was suspended from"}[verb]
+               + f" the cashless network from {long_date(last['from'])}"
                + (f" (date as corrected in {last['corrected_by']})" if last.get("corrected_by") else ""))
         src = [f"{last.get('corrected_by') or last['source']}, {last['locator']}"]
     elif base:
         ok = "cashless: Yes" in base["text"]
-        why = f"listed as {'cashless' if ok else 'not cashless'} in the network list of 1 November 2026, with no later change in the bulletins"
+        why = f"it was listed as {'cashless' if ok else 'not cashless'} in the network list of 1 November 2026, with no later change in the bulletins"
         src = [f"{base['file']}, {base['locator']}"]
     else:
         return reply(f"Garage {gid} is not in LaneSure's network list.", "no", ["database: garages"])
     name = f" ({g['name']}, {g['city']})" if g else ""
     when = "today" if d == TODAY else f"on {long_date(d)}"
-    return reply(f"{'Yes' if ok else 'No'}. Garage {gid}{name} {'offers' if ok else 'does not offer'} cashless repair {when}: it was {why}.",
+    return reply(f"{'Yes' if ok else 'No'}. Garage {gid}{name} {'offers' if ok else 'does not offer'} cashless repair {when}: {why}.",
                  "yes" if ok else "no", src)
 
 

@@ -32,8 +32,16 @@ def split_clauses(text: str, mode: str, page_of_line=None) -> list[Chunk]:
             chunks.append(Chunk(text=body, locator=loc, heading=heading, page=cur_page))
         cur_id, cur_lines, cur_page = None, [], None
 
-    for i, line in enumerate(text.splitlines()):
-        pg = page_of_line(i) if page_of_line else None
+    # Some PDFs put a clause id alone on its line and the text on the next ("F1" / "Notify ..."): join them first
+    raw = text.splitlines()
+    lines, j = [], 0
+    while j < len(raw):
+        if mode == "clause" and re.fullmatch(r"\s*[A-Z]{1,2}\d{1,2}[A-Z]?\s*", raw[j]) and j + 1 < len(raw) and raw[j + 1].strip():
+            lines.append(raw[j].strip() + " " + raw[j + 1].strip()); lines.append(""); j += 2
+            continue
+        lines.append(raw[j]); j += 1
+    for i, line in enumerate(lines):
+        pg = page_of_line(min(i, len(raw) - 1)) if page_of_line else None
         h = HEADING.match(line)
         m = rx.match(line)
         if h and not m:
