@@ -68,7 +68,10 @@ def remove_running_lines(pages: list[str]) -> list[str]:
     from collections import Counter
     cnt = Counter()
     for pg in pages:
-        cnt.update({l.strip() for l in pg.splitlines() if l.strip()})
+        ls = [l.strip() for l in pg.splitlines() if l.strip()]
+        # only the top and bottom lines of a page can be running headers or footers; a document that repeats its
+        # body on two pages (the other insurer's health wording) must keep its clauses
+        cnt.update(set(ls[:3] + ls[-3:]))
     rep = {l for l, c in cnt.items() if c >= max(2, int(len(pages) * 0.6)) and not l.startswith("|")}
     return ["\n".join(l for l in pg.splitlines() if l.strip() not in rep) for pg in pages]
 
