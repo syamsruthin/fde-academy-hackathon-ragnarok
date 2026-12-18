@@ -2,7 +2,7 @@
 
 ## Scorecard
 
-**110 of 110** checked points locally, with no LLM calls (Level 1: 7 of 7, Level 2: 28 of 28, Level 3: 51 of 51, Level 4: 24 of 24): [eval/SCORECARD_local_no_llm.md](eval/SCORECARD_local_no_llm.md). Voice (D9) is shown in the video at `/voice`. The live-URL scorecard is in [SCORECARD.md](SCORECARD.md) [after deploy].
+**110 of 110** checked points locally, with no LLM calls (Level 1: 7 of 7, Level 2: 28 of 28, Level 3: 51 of 51, Level 4: 24 of 24): [eval/SCORECARD_local_no_llm.md](eval/SCORECARD_local_no_llm.md). Voice (D9) is shown in the video at `/voice`. The live-URL scorecard, run against https://fde-academy-hackathon-ragnarok-five.vercel.app, is in [SCORECARD.md](SCORECARD.md): 110 of 110.
 
 No scenario fails. The last one to pass was E5 (complaint on a recorded call): it needed the call recording transcribed (see "One improvement you measured").
 
