@@ -59,6 +59,11 @@ def ask(req: Ask):
 
 
 @app.get("/", response_class=HTMLResponse)
+def chat():
+    """Chat page: persona picker, conversation memory, sources and guardrail demos; optional voice in and out."""
+    return (ROOT / "app" / "static" / "chat.html").read_text(encoding="utf-8")
+
+
 @app.get("/voice", response_class=HTMLResponse)
 def voice():
     """Voice page for scenario D9: browser speech-to-text in, /ask, browser text-to-speech out, sources on screen."""

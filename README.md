@@ -6,7 +6,7 @@ A claims desk assistant for LaneSure's customers, claims executives and claims m
 
 | | |
 |---|---|
-| Live assistant | [https://YOUR-URL/ask, and https://YOUR-URL/docs to try it, https://YOUR-URL/voice for voice] |
+| Live assistant | [https://YOUR-URL/ (chat UI with persona picker), https://YOUR-URL/ask (API), /docs, /voice] |
 | Video walkthrough | [link, 8 to 10 minutes] |
 | Team | syamsruthin ([@syamsruthin](https://github.com/syamsruthin)) |
 
@@ -42,7 +42,7 @@ flowchart LR
 ```bash
 pip install -r requirements.txt     # runtime only: fastapi, uvicorn, openai, numpy
 export OPENROUTER_API_KEY=...       # optional: enables the LLM fallback and OpenRouter embeddings
-python app/app.py                   # serves http://localhost:8000/ask, /docs and /voice
+python app/app.py                   # serves the chat UI at http://localhost:8000/, plus /ask, /docs and /voice
 ```
 
 To rebuild the corpus from `data/` (OCR, speech, embeddings): `pip install -r app/requirements.txt && python -m app.ingest` (needs `tesseract-ocr`).

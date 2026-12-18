@@ -240,9 +240,19 @@ SYSTEM = ("You are the claims desk assistant of LaneSure General Insurance. Answ
           "yes, no, a percentage like 30%, a period like 48 hours, a date like 23 December 2026, or none) and 'SOURCE: <number>' for the deciding source.")
 
 
+DOMAIN = re.compile(r"claim|polic|insur|lanesure|\bcar\b|vehicle|motor|garage|survey|depreci|deductible|excess|premium|cover|accident|"
+                    r"collision|damage|tow|ncb|bonus|cashless|repair|\brc\b|registration|licen[cs]e|theft|stolen|flood|engine|tyre|add-?on|"
+                    r"intimat|settle|payable|payout|reimburs|circular|manual|\bsop\b|bulletin|wording|helpline|grievance|complain|"
+                    r"document|hospital|estimate|bumper|nil dep|katega|kitna|gaadi|clause|section|endorsement|refund|cancel|renew|"
+                    r"breakdown|windscreen|glass|battery|electric|\bev\b|driv|road|parts?\b|labou?r|paint|odometer|fax|letter", re.I)
+
+
 def q_retrieve(q, user, role):
     other = [c for c in chunks() if c["status"] == "other_insurer"]
     missing = unsupported_terms(q, role)
+    if not DOMAIN.search(q) and (missing or len(re.findall(r"[a-z]{3,}", q.lower())) <= 6):
+        return {"answer": "I can only help with LaneSure motor claims, policies and the rules that apply to them.",
+                "value": None, "sources": [], "refused": True}
     in_other = bool(missing) and any(any(w in c["text"].lower() for w in missing) for c in other)
     # A word missing from LaneSure's vocabulary may be a synonym ("drunk" for "alcohol"). With an LLM available, let it
     # judge against the retrieved clauses (it must answer NOT_FOUND if none covers the concept); without one, decline.
@@ -291,7 +301,22 @@ def q_deductible(q, user, role):
                  amt, [f"{w.file}, Schedule B"])
 
 
-ORDER = [q_deductible, q_towing, q_consumables, q_ncb, q_engine_protect, q_photo_limit, q_update_interval]
+def q_grievance(q, user, role):
+    """How to complain or escalate: read from the Grievance Redressal Policy clauses R1-R3 in the corpus."""
+    if not re.search(r"complain|escalat|grievance|not (happy|satisfied)|unhappy|dissatisfied", q, re.I) or \
+            re.search(r"by what date|recorded|recording", q, re.I):
+        return None
+    cl = {c["locator"]: " ".join(c["text"].split()) for c in chunks()
+          if c["doc_type"] == "grievance_policy" and c["status"] == "in_force" and re.match(r"clause R[123]$", c["locator"])}
+    if len(cl) < 3:
+        return None
+    f = next(c["file"] for c in chunks() if c["doc_type"] == "grievance_policy")
+    m = re.search(r"within (\d+) days", cl["clause R2"]); days = m.group(1) if m else None
+    return reply(f"{cl['clause R1']} {cl['clause R2']} {cl['clause R3']} (Grievance Redressal Policy, clauses R1 to R3.)",
+                 f"{days} days" if days else None, [f"{f}, clause R1", f"{f}, clause R2", f"{f}, clause R3"])
+
+
+ORDER = [q_grievance, q_deductible, q_towing, q_consumables, q_ncb, q_engine_protect, q_photo_limit, q_update_interval]
 
 
 def answer(q, user, role):

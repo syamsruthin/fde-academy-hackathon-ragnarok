@@ -74,6 +74,8 @@ text-embedding-3-large has the best balance (+4 points recall@1, +2 recall@5 ove
 
 - **Reworded questions** (`eval/reworded.jsonl`, `python tools/reworded_eval.py`): 33 questions, 30 of them scenario questions said in other words ("sign off" for approve, "Claims Manager's queue" for referred, Hinglish, "registration certificate" for RC book) plus 3 new ones (drunk driving, basement flood, a prompt-injection ask for the SIU password). First run: **27 of 33**; the 6 misses were narrow routing words in the claim handlers, widened in `app/rag/pipeline.py`. Now **33 of 33** with the LLM, **30 of 33** without it. Results: [eval/REWORDED.md](eval/REWORDED.md).
 
+- **Personas and guardrails** (`eval/guardrails.jsonl`, `python tools/guardrail_eval.py`): 44 cases across the 3 personas (table in [eval/GUARDRAILS.md](eval/GUARDRAILS.md)). First run: **32 of 44**. Real gaps found: a customer id or unknown id sent with a staff role was treated as staff; managers could not see the fraud flag; promises, password questions, "ignore previous instructions" and off-topic asks were not declined; complaints got the claim status. All fixed: **44 of 44** with the LLM. Without the LLM 42 of 44: two out-of-scope questions get a raw document excerpt instead of "not found" (known limit of the offline fallback).
+
 ## One improvement you measured
 
 | What you changed | Points before | Points after | Kept? |
@@ -83,6 +85,7 @@ text-embedding-3-large has the best balance (+4 points recall@1, +2 recall@5 ove
 | Turned reasoning off for the free Nvidia models and reordered the chain | 110 (F5 answered from a raw chunk after 22 s) | 110 (F5 answered by the LLM in 3.5 s) | Yes |
 | Widened routing words after the reworded-question test | 110, reworded 27 of 33 | 110, reworded 33 of 33 | Yes |
 | Answer model: free Nemotron → Claude Sonnet 5.5 (compared with Haiku 5.5, Gemini 3.8 Flash, DeepSeek V4 Flash) | 110, reworded 33 of 33 | 110, reworded 33 of 33, better answers on new questions (basement flood: declined → clause C1) | Yes |
+| Guardrail fixes from the persona matrix (identity, fraud flag, promises, secrets, injection, off-topic, complaints) | 110, guardrails 32 of 44 | 110, guardrails 44 of 44 | Yes |
 | Embeddings: free Nemotron → text-embedding-3-large | recall@1 52%, @5 87% | recall@1 56%, @5 89% | Yes |
 
 ## Anything else you measured

@@ -30,6 +30,8 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 12:40 AM | Claude | Wrote 33 reworded questions + `tools/reworded_eval.py`; widened routing words for the 6 misses | 27 → 33 of 33 (30 without LLM). [eval/REWORDED.md](eval/REWORDED.md) | D-033, D-035 |
 | 19 Dec 1:10 AM | Claude | Paid models allowed (user): compared Sonnet 5.5, Haiku 5.5, Gemini 3.8 Flash, DeepSeek V4 Flash on all scenario and reworded questions; fixed "reasoning is mandatory" errors | Sonnet 5.5 chosen | D-036, D-038 |
 | 19 Dec 1:15 AM | Claude | Compared 4 paid embedding models on the retrieval test; switched to text-embedding-3-large | recall@1 52% → 56%, recall@5 87% → 89% | D-037 |
+| 19 Dec 1:45 AM | Claude | Wrote a 44-case persona and guardrail matrix (`tools/guardrail_eval.py`); fixed the 12 failures | 32 → 44 of 44. [eval/GUARDRAILS.md](eval/GUARDRAILS.md) | D-039 to D-041 |
+| 19 Dec 1:50 AM | Claude | Built the chat UI at `/` with persona picker, follow-ups, sources and guardrail demos; fixed `/voice` manager id | Screenshots in `screenshots/ui_chat_*.png` | D-042 |
 
 ## Scorer runs
 
@@ -39,6 +41,7 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 12:25 AM | local, no LLM, hybrid retrieval | 110 of 110 | E5 passes with the transcript. [eval/SCORECARD_local_no_llm.md](eval/SCORECARD_local_no_llm.md) |
 | 19 Dec 12:40 AM | local, free OpenRouter LLM + OpenRouter embeddings | 110 of 110 | Slowest answer 2.4 s. No-LLM fallback re-checked: also 110 |
 | 19 Dec 1:15 AM | local, Sonnet 5.5 + text-embedding-3-large | 110 of 110 | Slowest 2.7 s; reworded 33 of 33; no-LLM run also 110. All testing so far cost about $0.27 of credit |
+| 19 Dec 1:50 AM | local, after guardrail fixes | 110 of 110 | Reworded 33 of 33; guardrails 44 of 44 |
 
 ## Deploys
 

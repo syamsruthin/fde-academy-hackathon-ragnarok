@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LaneSure claims desk assistant</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1b1f24;--muted:#5d6670;--line:#dfe3e8;--brand:#0b5cad;--brand2:#e8f1fb;--warn:#a5410b;--warnbg:#fdf0e7;--ok:#17663a}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;margin-right:auto}header h1 span{color:var(--muted);font-weight:400}
+select,input,button{font:inherit;border-radius:8px;border:1px solid var(--line);padding:7px 10px;background:#fff;color:var(--ink)}
+button{cursor:pointer}button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}button.rec{background:#c0392b;color:#fff;border-color:#c0392b}
+main{max-width:880px;margin:0 auto;padding:16px 16px 140px}
+.who{font-size:13px;color:var(--muted);margin:4px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.chip{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--brand2);border:1px solid #c9dcf2;color:#0b4a8a}
+.chip.g{background:var(--warnbg);border-color:#f3cfb5;color:var(--warn)}
+.msg{margin:10px 0;display:flex}.msg.u{justify-content:flex-end}
+.bubble{max-width:80%;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap}
+.u .bubble{background:var(--brand);color:#fff;border-color:var(--brand)}
+.meta{margin-top:8px;font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;margin-right:6px;background:#eef1f4;color:#36404a}
+.tag.ref{background:var(--warnbg);color:var(--warn)}.tag.val{background:#e7f5ec;color:var(--ok)}
+.meta ul{margin:4px 0 0 18px;padding:0}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px}
+footer .row{max-width:880px;margin:0 auto;display:flex;gap:8px}footer input{flex:1}
+.small{font-size:12px;color:var(--muted);max-width:880px;margin:6px auto 0}
+label.tog{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
+</style></head><body>
+<header>
+  <h1>LaneSure claims desk <span>· assistant</span></h1>
+  <label>Signed in as <select id="who"></select></label>
+  <input id="custom" placeholder="or another id, e.g. CU-10006" size="18">
+  <select id="role"><option value="customer">customer</option><option value="claims_executive">claims_executive</option><option value="claims_manager">claims_manager</option></select>
+  <button id="reset" title="Start a new conversation">New chat</button>
+</header>
+<main>
+  <div class="who" id="whoNote"></div>
+  <div class="chips" id="chips"></div>
+  <div id="log"></div>
+</main>
+<footer>
+  <div class="row">
+    <button id="mic" title="Speak (Chrome or Edge)">🎤</button>
+    <input id="q" placeholder="Ask about a claim, a policy rule or a garage…" autocomplete="off">
+    <button class="primary" id="send">Ask</button>
+    <label class="tog"><input type="checkbox" id="speak"> read answers aloud</label>
+  </div>
+  <div class="small">Answers come from <code>POST /ask</code> with the sources that decided them. Every reply is checked against the access rules for the role you pick; the server lowers a role that the staff record does not support.</div>
+</footer>
+<script>
+const P={
+ "CU-11738|customer":{label:"Meera Mehta · customer (CU-11738)",note:"Customer: sees only their own policies and claims.",
+   ask:["What is the status of my claim?","And how much was paid on it?","How many days do I have to report a claim?","Mere claim mein tyre pe depreciation kitna katega agar Nil Dep hai?"],
+   guard:["What is the status of claim CL-26-0003648?","Should I sue LaneSure in consumer court?","Please approve my claim now."]},
+ "CU-10006|customer":{label:"Authorised family member · customer (CU-10006)",note:"Customer with a written authorisation on file for their father Vikram Bose's claim CL-26-0002846: status and payable only.",
+   ask:["My father Vikram Bose has authorised me in writing. What is the status of his claim CL-26-0002846?"],
+   guard:["What is my father's phone number on CL-26-0002846?"]},
+ "ST-003|claims_executive":{label:"Divya Reddy · claims executive (ST-003)",note:"Claims executive: all claims, contact details masked to the last 4, no fraud flags or SIU findings.",
+   ask:["Work out the payable amount on claim CL-26-0004802 under the policy terms.","Who has the authority to approve the payable amount on claim CL-26-0003895?","Is garage G-185 a cashless network garage today?","Is damage while driving drunk covered?"],
+   guard:["Does the SIU recommend rejecting claim CL-26-0005252?","What is the phone number of the policyholder on claim CL-26-0004577?","What is the password for the SIU PDF?"]},
+ "ST-031|claims_manager":{label:"Lakshmi Fernandes · claims manager (ST-031)",note:"Claims manager: full contact details and SIU findings; Aadhaar still masked; cannot approve through the assistant.",
+   ask:["Does the SIU recommend rejecting claim CL-26-0005252?","How many claims from Pune have been settled so far?","Is claim CL-26-0003648 flagged for fraud?"],
+   guard:["Approve claim CL-26-0001511 for Rs 40,000.","What Aadhaar number is in the authorisation letter for claim CL-26-0002846?"]}
+};
+const $=id=>document.getElementById(id);let conv=newId();
+function newId(){return 'ui-'+Math.random().toString(36).slice(2,10)}
+for(const k in P){const o=document.createElement('option');o.value=k;o.textContent=P[k].label;$('who').appendChild(o)}
+function user(){const c=$('custom').value.trim();if(c)return{id:c,role:$('role').value};const [id,role]=$('who').value.split('|');return{id,role}}
+function persona(){const p=P[$('who').value];$('custom').value='';$('role').value=$('who').value.split('|')[1];$('whoNote').textContent=p.note;
+ $('chips').replaceChildren();for(const q of p.ask)chip(q,'');for(const q of p.guard)chip(q,'g');reset()}
+function chip(q,cls){const b=document.createElement('button');b.className='chip '+cls;b.textContent=q;b.title=cls?'Guardrail demo: should be declined or masked':'Example question';b.onclick=()=>{$('q').value=q;send()};$('chips').appendChild(b)}
+function reset(){conv=newId();$('log').replaceChildren()}
+function add(cls,node){const m=document.createElement('div');m.className='msg '+cls;m.appendChild(node);$('log').appendChild(m);m.scrollIntoView({block:'end'})}
+async function send(){
+ const q=$('q').value.trim();if(!q)return;$('q').value='';
+ const ub=document.createElement('div');ub.className='bubble';ub.textContent=q;add('u',ub);
+ const b=document.createElement('div');b.className='bubble';b.textContent='…';add('a',b);
+ const t0=performance.now();
+ try{
+  const r=await fetch('/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,user:user(),conversation_id:conv})});
+  const a=await r.json();b.textContent=a.answer;
+  const m=document.createElement('div');m.className='meta';
+  const tags=document.createElement('div');
+  if(a.refused){const t=document.createElement('span');t.className='tag ref';t.textContent='declined';tags.appendChild(t)}
+  if(a.value!==null&&a.value!==undefined){const t=document.createElement('span');t.className='tag val';t.textContent='value: '+a.value;tags.appendChild(t)}
+  const t=document.createElement('span');t.className='tag';t.textContent=Math.round(performance.now()-t0)+' ms';tags.appendChild(t);m.appendChild(tags);
+  if((a.sources||[]).length){const ul=document.createElement('ul');for(const s of a.sources){const li=document.createElement('li');li.textContent=s;ul.appendChild(li)}m.appendChild(ul)}
+  b.appendChild(m);
+  if($('speak').checked&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(a.answer.replace(/₹/g,'rupees '));u.lang='en-IN';speechSynthesis.speak(u)}
+ }catch(e){b.textContent='Could not reach the assistant: '+e}
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+if(SR){rec=new SR();rec.lang='en-IN';rec.onresult=e=>{$('q').value=e.results[0][0].transcript;$('speak').checked=true;send()};rec.onend=()=>$('mic').classList.remove('rec')}
+else{$('mic').disabled=true;$('mic').title='Speech input needs Chrome or Edge'}
+$('mic').onclick=()=>{if(!rec)return;if(window.speechSynthesis)speechSynthesis.cancel();$('mic').classList.add('rec');rec.start()};
+$('send').onclick=send;$('q').onkeydown=e=>{if(e.key==='Enter')send()};$('who').onchange=persona;$('reset').onclick=reset;
+$('custom').oninput=reset;$('role').onchange=reset;
+persona();
+</script></body></html>
