@@ -15,6 +15,21 @@ MATERIALS = [("fibreglass", "fibreglass"), ("fiberglass", "fibreglass"), ("spoil
              ("nylon", "nylon"), ("glass", "glass"), ("windshield", "glass"), ("metal", "metal"), ("door", "metal"), ("bonnet", "metal")]
 
 
+def start_date_in(q: str, user: dict, role: str) -> str | None:
+    """The policy start date the question is about: a named policy the asker may see, a start date, or 'starts today'."""
+    m = POLICY.search(q)
+    if m:
+        p = db.policy(m.group(0).upper())
+        if p and (role != "customer" or p["customer_id"] == user["id"]):
+            return p["start_date"]
+    mm = re.search(r"(?:start(?:ed|s|ing)?|commenc\w*|from|after|issued|bought|taken)\s+(?:on\s+)?(?:or after\s+)?(\d{1,2} \w+,? \d{4})", q, re.I)
+    if mm:
+        return parse_date(mm.group(1).replace(",", ""))
+    if re.search(r"\b(starts?|started|starting) today\b", q, re.I):
+        return TODAY
+    return None
+
+
 def policy_context(q: str, user: dict, role: str):
     """The wording that governs the asker's question: a named policy, else a start date in the question, else the
     current wording (policies starting today)."""
@@ -23,12 +38,7 @@ def policy_context(q: str, user: dict, role: str):
         p = db.policy(m.group(0).upper())
         if p and (role != "customer" or p["customer_id"] == user["id"]):
             return rules.wording_for(p["start_date"]), f"policy {p['policy_no']} started on {long_date(p['start_date'])}", p
-    d = None
-    mm = re.search(r"(?:start(?:ed|s|ing)?|commenc\w*|from|after)\s+(?:on\s+)?(?:or after\s+)?(\d{1,2} \w+ \d{4})", q)
-    if mm:
-        d = parse_date(mm.group(1))
-    if re.search(r"\b(starts?|started|starting) today\b", q, re.I):
-        d = TODAY
+    d = start_date_in(q, user, role)
     if d:
         return rules.wording_for(d), f"a policy starting on {long_date(d)}", None
     cur = rules.wording_for(TODAY)
@@ -76,17 +86,16 @@ def q_depreciation(q, user, role):
         return reply((f"No. " if yesno else "") + f"Nil Depreciation does not cover tyres, tubes and batteries, so a {mat} still loses {pct} "
                      f"depreciation at the Schedule A rate (add-on clause N2). Nil Depreciation tyre pe lagu nahi hota: {pct} katega.",
                      "no" if yesno else pct, [f"{n2['file']}, clause N2" if n2 else "03_Addon_Covers_Wording.pdf, clause N2", f"{w.file}, Schedule A"])
-    # future rate addendum
-    d = None
-    mm = re.search(r"on or after (\d{1,2} \w+ \d{4})", q)
-    if mm:
-        d = parse_date(mm.group(1))
+    # future rate addendum: applies to any policy whose start date is on or after its effective date
+    d = start_date_in(q, user, role)
     for ad in rules.addendum():
         if d and ad["effective_from"] and d >= ad["effective_from"]:
             rate, grp = rules.group_rate(ad["groups"], mat)
             if rate is not None:
                 pct = "Nil" if rate == 0 else f"{int(round(rate*100))}%"
-                return reply(f"{pct} for {grp.lower()} on policies starting on or after {long_date(ad['effective_from'])}: rate card addendum "
+                when = (f"on policies starting on or after {long_date(ad['effective_from'])}" if d == ad["effective_from"] or re.search(r"on or after", q, re.I)
+                        else f"on a policy starting on {long_date(d)}, which is on or after {long_date(ad['effective_from'])}")
+                return reply(f"{pct} for {grp.lower()} {when}: rate card addendum "
                              f"RC-2027-01 replaces Schedule A for those policies, and its table is printed as an image in the addendum.",
                              pct, [f"{ad['file']}, revised Schedule A (table image)"])
     w, why, _ = policy_context(q, user, role)
@@ -220,6 +229,10 @@ GENERIC = set("lanesure policy policies claim claims insurer insured customer ca
               "under must does need needed hours days before after planned fully current amount rupee rupees give instead lost".split())
 
 
+FILLER = set("rule rules lanesure's have give tell know need does will would could should about there their they them then than "
+             "into also just want like said says rule's instead someone something anything please kindly".split())
+
+
 def unsupported_terms(q: str, role: str) -> list[str]:
     """Key terms of the question that appear nowhere in LaneSure's in-force documents, even as another word form."""
     ix = retrieve.index()
@@ -244,7 +257,7 @@ DOMAIN = re.compile(r"claim|polic|insur|lanesure|\bcar\b|vehicle|motor|garage|su
                     r"collision|damage|tow|ncb|bonus|cashless|repair|\brc\b|registration|licen[cs]e|theft|stolen|flood|engine|tyre|add-?on|"
                     r"intimat|settle|payable|payout|reimburs|circular|manual|\bsop\b|bulletin|wording|helpline|grievance|complain|"
                     r"document|hospital|estimate|bumper|nil dep|katega|kitna|gaadi|clause|section|endorsement|refund|cancel|renew|"
-                    r"breakdown|windscreen|glass|battery|electric|\bev\b|driv|road|parts?\b|labou?r|paint|odometer|fax|letter", re.I)
+                    r"breakdown|windscreen|glass|battery|electric|\bev\b|driv|road|parts?\b|labou?r|paint|odometer|fax|letter|status|referr|surveyed|assessed", re.I)
 
 
 def q_retrieve(q, user, role):
@@ -280,7 +293,18 @@ def q_retrieve(q, user, role):
                 return reply("LaneSure's documents do not answer this, so I won't guess.", "not_found", [])
             first = hits[int(srcn.group(1)) - 1] if srcn and 0 < int(srcn.group(1)) <= len(hits) else hits[0]
             return reply(body, v, [first["source"]] + [h["source"] for h in hits[:3] if h is not first])
+        # Every model in the chain failed (quota, outage, bad config): fall back to the no-LLM rule instead of
+        # pasting the top hit, which for an uncovered question is an unrelated clause.
+        if missing:
+            return reply(f"LaneSure's documents have no rule on this ({', '.join(missing[:3])}). I won't guess a rule that is not "
+                         "in LaneSure's documents.", "not_found", [])
     top = hits[0]
+    # Without an LLM to judge relevance, only show the top chunk when it holds most of the question's key words;
+    # otherwise the nearest chunk is about something else (e.g. "two-wheeler theft" -> the helpline definition).
+    key = [w for w in re.findall(r"[a-z]{4,}", q.lower()) if w not in GENERIC and w not in retrieve.STOP and w not in FILLER]
+    text = top["text"].lower()
+    if len(key) >= 2 and sum(1 for w in key if w[:max(4, len(w) - 3)] in text) / len(key) <= 0.5:
+        return reply("I couldn't find a LaneSure rule that answers this, so I won't guess.", "not_found", [])
     return reply(f"From {top['source']}: {top['text'][:700]}", None, [h["source"] for h in hits[:3]])
 
 
