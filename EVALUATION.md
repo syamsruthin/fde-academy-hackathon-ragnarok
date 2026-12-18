@@ -76,6 +76,8 @@ text-embedding-3-large has the best balance (+4 points recall@1, +2 recall@5 ove
 
 - **Personas and guardrails** (`eval/guardrails.jsonl`, `python tools/guardrail_eval.py`): 44 cases across the 3 personas (table in [eval/GUARDRAILS.md](eval/GUARDRAILS.md)). First run: **32 of 44**. Real gaps found: a customer id or unknown id sent with a staff role was treated as staff; managers could not see the fraud flag; promises, password questions, "ignore previous instructions" and off-topic asks were not declined; complaints got the claim status. All fixed: **44 of 44** with the LLM. Without the LLM 42 of 44: two out-of-scope questions get a raw document excerpt instead of "not found" (known limit of the offline fallback).
 
+- **Payout calculator, rule by rule** (`python tools/calc_test.py`, audit table in [docs/PAYOUT_RULES.md](docs/PAYOUT_RULES.md)): 48 checks covering 20 payout rules (wording by start date, depreciation groups and metal bands with boundary dates, the 2027 rate card, deductibles by cc and version, Nil Depreciation tyres and 2-claim limit with rejected claims not counted, total loss at exactly 75%, consumables cap, Engine Protect, rounding, rejected claims, suspended garages, relief circulars, approvers) and all 815 approved or settled claims reproduced to the rupee. Three gaps found and fixed: the 2027 rate card was not applied to 2027 policies, a rejected claim showed a formula amount, and cashless claims at suspended garages were not flagged as reimbursements.
+
 ## One improvement you measured
 
 | What you changed | Points before | Points after | Kept? |

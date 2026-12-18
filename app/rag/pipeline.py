@@ -158,6 +158,8 @@ def h_status(c, auth=None):
 
 def h_payable(c, auth=None):
     r = calc.payable(c["claim_no"])
+    if r.rejected:
+        return reply(f"Nothing is payable on claim {c['claim_no']}: it was rejected. {c.get('rejection_reason') or ''}".strip(), 0, list(dict.fromkeys(r.sources)))
     pending = "" if c["status"] in ("approved", "settled") else " This is the amount under the policy terms; it still needs approval."
     lines = "\n".join("- " + s for s in r.steps)
     warn = ("\n\nNote: " + " ".join(r.warnings)) if r.warnings else ""

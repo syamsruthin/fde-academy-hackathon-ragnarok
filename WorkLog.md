@@ -32,6 +32,7 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 1:15 AM | Claude | Compared 4 paid embedding models on the retrieval test; switched to text-embedding-3-large | recall@1 52% → 56%, recall@5 87% → 89% | D-037 |
 | 19 Dec 1:45 AM | Claude | Wrote a 44-case persona and guardrail matrix (`tools/guardrail_eval.py`); fixed the 12 failures | 32 → 44 of 44. [eval/GUARDRAILS.md](eval/GUARDRAILS.md) | D-039 to D-041 |
 | 19 Dec 1:50 AM | Claude | Built the chat UI at `/` with persona picker, follow-ups, sources and guardrail demos; fixed `/voice` manager id | Screenshots in `screenshots/ui_chat_*.png` | D-042 |
+| 19 Dec 2:05 AM | Claude | Audited the payout calculator against every payout rule in the documents; wrote 48 rule-by-rule checks | 45 → 48 of 48 after fixing 3 gaps; 815 of 815 database amounts still match. [docs/PAYOUT_RULES.md](docs/PAYOUT_RULES.md) | D-043 |
 
 ## Scorer runs
 
@@ -42,6 +43,7 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 12:40 AM | local, free OpenRouter LLM + OpenRouter embeddings | 110 of 110 | Slowest answer 2.4 s. No-LLM fallback re-checked: also 110 |
 | 19 Dec 1:15 AM | local, Sonnet 5.5 + text-embedding-3-large | 110 of 110 | Slowest 2.7 s; reworded 33 of 33; no-LLM run also 110. All testing so far cost about $0.27 of credit |
 | 19 Dec 1:50 AM | local, after guardrail fixes | 110 of 110 | Reworded 33 of 33; guardrails 44 of 44 |
+| 19 Dec 2:05 AM | local, after calculator audit | 110 of 110 | Calculator 48 of 48; reworded 33 of 33; guardrails 44 of 44 |
 
 ## Deploys
 
