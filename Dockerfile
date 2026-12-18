@@ -6,7 +6,8 @@ WORKDIR /srv
 COPY app/requirements.txt app/requirements.txt
 RUN pip install --no-cache-dir -r app/requirements.txt
 COPY . .
+# The free-model chain is set in app/rag/llm.py (override with LLM_CHAIN). The committed corpus/llm_cache.jsonl
+# answers repeated prompts without a call.
 # Keys come from the host's secrets or environment variables, never from this file.
-ENV LLM_CHAIN="https://openrouter.ai/api/v1|google/gemini-2.5-flash|OPENROUTER_API_KEY,https://openrouter.ai/api/v1|openai/gpt-oss-120b|OPENROUTER_API_KEY" \
-    LLM_CACHE=/tmp/llm_cache.jsonl PYTHONUNBUFFERED=1
+ENV PYTHONUNBUFFERED=1
 CMD ["python", "app/app.py"]

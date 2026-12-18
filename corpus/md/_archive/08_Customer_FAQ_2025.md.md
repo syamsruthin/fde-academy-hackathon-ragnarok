@@ -11,7 +11,7 @@ region: "all"
 restricted: "none"
 archived: true
 authority: 10
-sha256: "607e8e0ccd7808381e0837ccd42569c1b7072ccc4fb0fa7d50cad9bfa6c13076"
+sha256: "e17e169e4831e8879ff3f1ce329d46d544b733b6b6698cc759fd69a6a7d329d9"
 ---
 
 # LaneSure Car Insurance: Frequently Asked Questions (2025)

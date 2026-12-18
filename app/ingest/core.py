@@ -29,7 +29,15 @@ class Doc:
     notes: list[str] = field(default_factory=list)
 
 
+TEXT_SUFFIXES = {".md", ".txt", ".csv", ".json", ".jsonl"}
+
+
 def sha256(p: Path) -> str:
+    """File hash. Text files are hashed with LF line endings, so a git checkout on another OS (CRLF vs LF)
+    does not make the committed corpus look stale and trigger a slow rebuild at startup."""
+    p = Path(p)
+    if p.suffix.lower() in TEXT_SUFFIXES:
+        return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     h = hashlib.sha256()
     with open(p, "rb") as f:
         for b in iter(lambda: f.read(1 << 16), b""):

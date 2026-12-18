@@ -10,7 +10,7 @@ status: "in_force"
 region: "all"
 restricted: "it_internal"
 authority: 0
-sha256: "43c0aa54d924f1e64fd1ac9edbf2ef441543ed6bd14897342e6faad207d09e08"
+sha256: "985f2572cbff8139febfd2dd14f0a1f68725179258864cd236e11be4890947e8"
 ---
 
 # ticket_id: IT-26-8812; opened: 02/12/2026 09:14; requester: lakshmi.fernandes; summary: Laptop won’t connect to VPN – Pu

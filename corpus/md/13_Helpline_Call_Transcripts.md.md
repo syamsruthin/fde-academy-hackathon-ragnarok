@@ -10,7 +10,7 @@ status: "in_force"
 region: "all"
 restricted: "none"
 authority: 30
-sha256: "2e6227e961aaa07e1f9e9ed3499c5452855784c3854598f8c653e6aaea4f7ebf"
+sha256: "169f486359309f8d328288defd71978d9a5baf039eb7bc1feccd7d125c640248"
 ---
 
 # Helpline call transcripts, sample from November and December 2026
