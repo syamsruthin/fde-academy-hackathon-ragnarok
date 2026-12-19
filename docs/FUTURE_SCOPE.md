@@ -67,7 +67,7 @@ flowchart TD
 ## 2. Retrieval and answers
 
 - **Cross-encoder reranker** on the top 20. Recall@1 is 57% while recall@5 is 89%, so the right clause is usually found but not always first. The misses are listed in EVALUATION.md.
-- **Intent routing with an LLM classifier**, keeping today's keyword patterns as a check. Today an unseen phrasing can route wrongly: the reworded set found 6 such misses, all fixed.
+- **Intent routing with an LLM classifier, everywhere.** Since D-060 the LLM already picks the intent when the keyword router finds none on a claim question; next is using it for every question, with the keyword patterns as a check. Today an unseen phrasing can route wrongly: the reworded set found 6 such misses, all fixed.
 - **Answer verification:** a second pass that checks every number and clause in an LLM answer against the cited chunk, and drops the answer if they don't match.
 - **More languages** beyond English and Hinglish (Marathi and Tamil for the regional offices), in both questions and answers.
 
@@ -83,7 +83,7 @@ flowchart TD
 |---|---|---|
 | **Sign-in** | SSO for staff and OTP for customers; the server decides the role, never the client | The id and role come from the request, are checked against the tables (D-039, D-055), and nothing more |
 | **Audit trail** | Who saw which claim, when, and what was answered, kept append-only for review | None |
-| **Observability** | One JSON log line per request (latency, route, model used, fallback, refused, not found; no question text), plus dashboards and alerts | Startup and LLM-failure lines only |
+| **Observability** | Add the route and model used to the log line, plus dashboards and alerts | One JSON log line per request since D-059 (latency, role, refused, not found, sources, error; no question text) |
 | **Accuracy in CI** | The scorer, retrieval, reworded, guardrail, robustness and calculator sets run on every pull request, and a drop blocks the merge | Run by hand on each change |
 | **Rate limiting and abuse protection** | Limits per user and IP; caps on question length and requests | Only the 60 s function limit |
 | **Cost control** | Rupees per thousand questions tracked, with a budget alert; cache shared across instances | LLM cache in a file and in memory; most answers use no LLM |

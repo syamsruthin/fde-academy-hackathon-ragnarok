@@ -100,6 +100,7 @@ text-embedding-3-large has the best balance (+4 points recall@1, +2 recall@5 ove
 | One SQLite connection per thread instead of one shared (D-044) | 110; load test 227 errors, 309 wrong-claim replies | 110; load test 0, 0 | Yes |
 | No-LLM / failed-LLM fallback returns not_found for uncovered questions (D-045) | 108 with a failing chain (F4), guardrails 42 of 44 | 110, guardrails 44 of 44 | Yes |
 | Routing, guard and answer fixes from the robustness set (D-046 to D-048) | 110, robustness 55 of 75 | 110, robustness 95 of 95 | Yes |
+| Smart routing fallback: LLM picks the intent when keywords find none on a claim question (D-060) | 110; unseen phrasings such as "sign off" fell to the status answer | 110, guardrails 44/44, reworded 33/33, robustness 95/95 | Yes |
 | Dense ranking counted twice in RRF (D-058) | 110, recall@1 57%, @5 89% | 110, recall@1 64%, @5 89% | Yes |
 
 ## Anything else you measured
