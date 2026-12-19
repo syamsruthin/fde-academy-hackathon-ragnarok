@@ -2,6 +2,46 @@
 
 What we would build next, in priority order. It starts with what is weak today, then covers what running this for a real insurer would need. Every "today" line describes the code on `main`.
 
+
+## Future architecture
+
+![Future architecture](architecture/future-architecture.svg)
+
+Blue boxes exist today; green boxes are new. Full size: [architecture/future-architecture.svg](architecture/future-architecture.svg). Same diagram as Mermaid:
+
+```mermaid
+flowchart TD
+    U(["Customer, executive or manager<br/>web, WhatsApp, phone"]):::today
+    U --> AUTH["Sign-in: SSO for staff, OTP for customers<br/>the server decides the role"]:::new
+    AUTH --> RL["Rate limit + abuse checks, per user and IP"]:::new
+    RL --> GUARD["Guard + scope check"]:::today
+    GUARD --> MEMR["Memory: last turns of this conversation,<br/>consented long-term preferences"]:::new
+    MEM[("Memory store<br/>Redis or Postgres, TTL,<br/>user can view and delete")]:::new
+    MEMR <--> MEM
+    MEMR --> ROUTE["Router: LLM intent classifier,<br/>keyword patterns as a check"]:::new
+    ROUTE --> TOOLS["Claim tools, calculator,<br/>rules + circular chain"]:::today
+    ROUTE --> RET["Hybrid retrieval<br/>+ cross-encoder reranker"]:::new
+    TOOLS --> DB[("Claims DB, read-only")]:::today
+    RET --> IDX[("Chunk index + vectors")]:::today
+    RET --> LLM["LLM chain via OpenRouter<br/>+ shared cache"]:::today
+    LLM --> VER["Answer verification:<br/>every number and clause<br/>checked against the cited chunk"]:::new
+    TOOLS --> SCRUB["Scrub: masking by role"]:::today
+    VER --> SCRUB
+    SCRUB --> OUT(["Answer, value, sources"]):::today
+    SCRUB -. "declined, complaint, any amount" .-> HAND["Human handoff + review<br/>a person confirms every amount"]:::new
+    SCRUB -.-> LOG["Per-request JSON logs, no question text<br/>dashboards + alerts: latency, refusals,<br/>fallbacks, cost per answer"]:::new
+    SCRUB -.-> AUD[("Audit trail: who saw which claim")]:::new
+    NEW["New circular, scan, recording, rate card"]:::new --> PARSE["Parsers: OCR, Whisper, Word, Excel"]:::today
+    PARSE --> REVQ{"Low confidence?"}:::new
+    REVQ -- yes --> HQ["Review queue: a person approves"]:::new
+    REVQ -- no --> EMB["Chunk + embed changed files only"]:::new
+    HQ --> EMB
+    EMB --> IDX
+    FB["Feedback on answers"]:::new -.-> CI["CI: scorer + all test sets on every PR,<br/>a drop blocks the merge"]:::new
+    classDef today fill:#e7f0ff,stroke:#4a6fb5,color:#111
+    classDef new fill:#e6f7e9,stroke:#2f8a46,color:#111,stroke-width:2px
+```
+
 ## 1. Memory
 
 **Short-term memory (one conversation)**
