@@ -8,7 +8,7 @@ The full script for the 8 to 10 minute walkthrough that `hackathon/VIDEO.md` ask
 | [02_repository.md](02_repository.md) | 2. Your repository | 1:45 | 2:00 to 3:45 |
 | [03_solution_live.md](03_solution_live.md) | 3. Your solution, live | 3:45 | 3:45 to 7:30 |
 | [04_remarks.md](04_remarks.md) | 4. Your own remarks | 1:45 | 7:30 to 9:15 |
-| [architecture.excalidraw](architecture.excalidraw) | Diagram for part 3 | | |
+| [architecture.svg](architecture.svg) | Diagram for part 3 | | |
 
 That leaves 45 seconds of slack before the hard stop at 10:00. If you run long, cut in part 3 first (drop the second guardrail demo), never in part 4.
 
@@ -24,7 +24,7 @@ Each part file has three sections:
 3. **Open the browser tabs in this order:**
    1. `https://github.com/syamsruthin/fde-academy-hackathon-ragnarok/commits/main` (part 1)
    2. `https://github.com/syamsruthin/fde-academy-hackathon-ragnarok` (part 2)
-   3. `https://excalidraw.com`, with `video/architecture.excalidraw` opened through Menu > Open (part 3)
+   3. `video/architecture.svg` on GitHub, or opened in the browser (part 3)
    4. `https://fde-academy-hackathon-ragnarok-five.vercel.app/`, signed out (part 3)
    5. `https://fde-academy-hackathon-ragnarok-five.vercel.app/voice` in **Chrome or Edge** (part 3, D9). Allow the microphone once before recording.
    6. `EVALUATION.md` on GitHub (part 3, retrieval numbers)

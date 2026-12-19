@@ -6,9 +6,13 @@
 - the LLM is only one node near the end (document questions), so a graph framework would add dependencies to the Vercel function without removing any code;
 - with no LLM at all the same graph still scores 110 of 110.
 
+**Clear view as images:** each graph below is also an SVG in [graphs/](graphs/) (rendered from the same Mermaid with mermaid-cli): [1-request](graphs/1-request.svg), [2-document-qa](graphs/2-document-qa.svg), [3-retrieval](graphs/3-retrieval.svg), [4-llm-chain](graphs/4-llm-chain.svg), [5-sign-in](graphs/5-sign-in.svg), [6-ingestion](graphs/6-ingestion.svg), [7-deployment](graphs/7-deployment.svg).
+
 If we moved to LangGraph later, each node here would map one-to-one onto a LangGraph node and each `if` onto a conditional edge; the state would be `{question, user, role, claim_no, intent, memory}`.
 
 ## 1. Whole request, `POST /ask`
+
+Full-size image: [graphs/1-request.svg](graphs/1-request.svg)
 
 ```mermaid
 flowchart TD
@@ -53,6 +57,8 @@ Data the handlers read: SQLite (read-only, one connection per thread, `app/rag/d
 
 ## 2. Document questions, `docqa.answer()`
 
+Full-size image: [graphs/2-document-qa.svg](graphs/2-document-qa.svg)
+
 ```mermaid
 flowchart TD
     Q(["question, user, role"]) --> RULES{"Rule tools, in order<br/>intimation time limit, depreciation,<br/>grievance, deductible, towing,<br/>consumables, NCB, engine protect,<br/>photo limit, update interval"}
@@ -74,6 +80,8 @@ flowchart TD
 
 ## 3. Retrieval, `retrieve.search()`
 
+Full-size image: [graphs/3-retrieval.svg](graphs/3-retrieval.svg)
+
 ```mermaid
 flowchart LR
     Q(["query, role"]) --> F["visible()<br/>drop draft, withdrawn, lapsed,<br/>superseded, other-insurer, archive,<br/>restricted for this role"]
@@ -86,6 +94,8 @@ flowchart LR
 ```
 
 ## 4. LLM chain, `llm.complete()`
+
+Full-size image: [graphs/4-llm-chain.svg](graphs/4-llm-chain.svg)
 
 ```mermaid
 flowchart LR
@@ -102,6 +112,8 @@ flowchart LR
 Each model gets 12 s, the whole chain 20 s, no SDK retries. Reasoning is turned off where the model allows it, or set to "low" where it is mandatory (DecisionLog D-032, D-036, D-038). `LLM_CHAIN` in the environment overrides the chain.
 
 ## 5. Sign-in, `POST /signin` (chat page only)
+
+Full-size image: [graphs/5-sign-in.svg](graphs/5-sign-in.svg)
 
 ```mermaid
 sequenceDiagram
@@ -124,6 +136,8 @@ sequenceDiagram
 
 ## 6. Offline ingestion, `python -m app.ingest`
 
+Full-size image: [graphs/6-ingestion.svg](graphs/6-ingestion.svg)
+
 ```mermaid
 flowchart LR
     D[("data/: 107 files")] --> T{"file type"}
@@ -140,6 +154,8 @@ flowchart LR
 ```
 
 ## 7. Deployment
+
+Full-size image: [graphs/7-deployment.svg](graphs/7-deployment.svg)
 
 ```mermaid
 flowchart LR

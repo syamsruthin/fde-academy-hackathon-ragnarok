@@ -7,7 +7,7 @@ A claims desk assistant for LaneSure's customers, claims executives and claims m
 | | |
 |---|---|
 | Live assistant | **[https://fde-academy-hackathon-ragnarok-five.vercel.app](https://fde-academy-hackathon-ragnarok-five.vercel.app/)**: chat UI (sign in with a role and an id) · API: `POST https://fde-academy-hackathon-ragnarok-five.vercel.app/ask` · [API docs](https://fde-academy-hackathon-ragnarok-five.vercel.app/docs) · [voice page](https://fde-academy-hackathon-ragnarok-five.vercel.app/voice) · [health](https://fde-academy-hackathon-ragnarok-five.vercel.app/health) |
-| Video walkthrough | [link, 8 to 10 minutes] |
+| Video walkthrough | Recording to follow. The full four-part walkthrough script, with what is shown on screen and the expected live answers, is in [video/](video/00_README.md); system diagram: [docs/architecture/architecture.svg](docs/architecture/architecture.svg) |
 | Team | syamsruthin ([@syamsruthin](https://github.com/syamsruthin)) |
 
 ## What it does
