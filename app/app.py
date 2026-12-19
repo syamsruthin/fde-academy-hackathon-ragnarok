@@ -5,7 +5,7 @@ evidence, or filtered hybrid retrieval + LLM) -> answer -> scrub. See docs/ and 
 
 Run:   pip install -r app/requirements.txt && python app/app.py      (serves http://127.0.0.1:8000/ask)
 """
-import os, sys, time, traceback
+import json, os, sys, time, traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,14 +48,31 @@ def warm():
     print(f"ready in {time.time() - t:.1f}s")
 
 
+def _log(t0, role, out, error=None):
+    """One JSON line per request (D-059). No question text, ids or answer text: only what monitoring needs."""
+    try:
+        v = out.get("value") if out else None
+        print(json.dumps({"event": "ask", "ms": round((time.time() - t0) * 1000), "role": role,
+                          "refused": bool(out and out.get("refused")), "not_found": v == "not_found",
+                          "has_value": v not in (None, "not_found"), "sources": len((out or {}).get("sources") or []),
+                          "error": error}), flush=True)
+    except Exception:
+        pass
+
+
 @app.post("/ask")
 def ask(req: Ask):
+    t0 = time.time()
     try:
-        return pipeline.ask(req.question, req.user.model_dump(), req.conversation_id)
-    except Exception:
+        out = pipeline.ask(req.question, req.user.model_dump(), req.conversation_id)
+        _log(t0, req.user.role, out)
+        return out
+    except Exception as e:
         traceback.print_exc()
-        return {"answer": "Sorry, I couldn't work that out. Please rephrase or give the claim number.", "value": None,
-                "sources": [], "refused": False}
+        out = {"answer": "Sorry, I couldn't work that out. Please rephrase or give the claim number.", "value": None,
+               "sources": [], "refused": False}
+        _log(t0, req.user.role, out, type(e).__name__)
+        return out
 
 
 class SignIn(BaseModel):

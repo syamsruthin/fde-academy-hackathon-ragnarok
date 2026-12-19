@@ -97,9 +97,9 @@ def search(query: str, role: str = "claims_executive", k: int = 6, where=None, i
     lex = ix.bm25(q, cand)
     dense = _embed_scores(query, cand)
     fused = {}
-    for scores in (lex, dense):
+    for scores, w in ((lex, LEX_WEIGHT), (dense, DENSE_WEIGHT)):
         for r, (i, _) in enumerate(sorted(scores.items(), key=lambda x: -x[1])[:40]):
-            fused[i] = fused.get(i, 0) + 1 / (60 + r)
+            fused[i] = fused.get(i, 0) + w / (RRF_K + r)
     if boost_authority:
         for i in fused:
             fused[i] *= 1 + ix.docs[i].get("authority", 0) / AUTHORITY_SCALE
@@ -115,6 +115,9 @@ def search(query: str, role: str = "claims_executive", k: int = 6, where=None, i
 
 
 AUTHORITY_SCALE = float(os.environ.get("AUTHORITY_SCALE", 3000))
+RRF_K = float(os.environ.get("RRF_K", 60))
+LEX_WEIGHT = float(os.environ.get("LEX_WEIGHT", 1))
+DENSE_WEIGHT = float(os.environ.get("DENSE_WEIGHT", 2))   # D-058: dense counts double in RRF (recall@1 57% -> 64%)
 RECORD_TYPES = {"approval_email", "claim_evidence", "call_transcript"}
 RECORD_HINT = re.compile(r"\b(CL|SV|G)-\d|recording|call|chat|letter|fax|field note|screenshot|email|scan", re.I)
 

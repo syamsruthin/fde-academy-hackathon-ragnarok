@@ -44,6 +44,8 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 3:40 AM | Claude | Audited DecisionLog and WorkLog against PRs 1-9, deploys and scorer runs: moved two rows that sat in the scorer table, put scorer runs in time order, corrected times that ran ahead of the commits, updated superseded statuses, filled the Deploys and Pull requests tables, closed the paid-models blocker; fixed `app/.env.example` | This entry | D-056 |
 | 19 Dec 4:15 AM | Claude | Created `docs/architecture/`: request graph (7 Mermaid diagrams from the code: request, document Q&A, retrieval, LLM chain, sign-in, ingestion, deployment), the Excalidraw diagram (planted circular string removed from its text), decisions by area; linked from README, DECISIONS, PLAN, HANDOFF; README results updated to the live 110/110 and recall@5 89% | All 8 Mermaid diagrams render (mermaid-cli). The app uses no LangGraph or LangChain | D-057 |
 | 19 Dec 8:55 AM | Claude (Mac session) | Added the written video walkthrough script (`video/`, PR 10); replaced both `.excalidraw` diagram files with `architecture.svg` (rendered from the same elements) and updated links; README video row points to `video/` until a recording exists | `video/architecture.svg`, `docs/architecture/architecture.svg` | Record the video |
+| 19 Dec 9:15 AM | Claude (Mac session) | Ranking: dense weight in RRF tuned on the retrieval test (D-058); request logging (D-059). LLM intent routing not attempted before the 9:30 deadline | recall@1 57% → 64%, recall@5 89%; scorer 110/110, guardrails 44/44, reworded 33/33 locally with the LLM | |
+| 19 Dec 9:25 AM | Claude (Mac session) | Smart routing fallback with the LLM (D-060) | Scorer 110/110, guardrails 44/44, reworded 33/33, robustness 95/95 locally with the LLM | |
 
 ## Scorer runs
 
@@ -59,6 +61,8 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 2:48 AM | local, scenario validation (LLM on and off) | 110 of 110 | Reworded 33/33, guardrails 44/44, robustness 95/95, calculator 48/48, retrieval recall@5 89% |
 | 19 Dec 3:00 AM | local, after ingestion fixes (LLM on and off) | 110 of 110 | Reworded 33/33, guardrails 44/44, robustness 95/95, calculator 48/48, recall@1 57% |
 | 19 Dec 3:11 AM | live, https://fde-academy-hackathon-ragnarok-five.vercel.app | 110 of 110 | Level 1 7/7, Level 2 28/28, Level 3 51/51, Level 4 24/24; 53 answered in 28 s, slowest about 2 s (run from the Mac) |
+| 19 Dec 9:16 AM | local, after D-058 and D-059 (LLM on) | 110 of 110 | Guardrails 44/44, reworded 33/33 |
+| 19 Dec 9:25 AM | local, after D-058 to D-060 (LLM on) | 110 of 110 | Guardrails 44/44, reworded 33/33, robustness 95/95 |
 
 ## Deploys
 

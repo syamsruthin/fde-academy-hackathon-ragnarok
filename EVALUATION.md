@@ -43,6 +43,8 @@ No scenario fails. The last one to pass was E5 (complaint on a recorded call): i
 
 **The change we measured and kept:** adding dense embeddings (BGE-small) to BM25 with reciprocal rank fusion lifted **recall@5 from 72% to 87%** and **recall@1 from 46% to 51%**. Domain synonyms add 5 points of recall@5.
 
+**Fusion weights (D-058, 19 Dec 9:15 AM):** counting the dense ranking twice in RRF lifted **recall@1 from 57% to 64%** with recall@5 unchanged at 89% (text-embedding-3-large, after the ingestion fixes). Other settings tried: dense x1.5 62/89, x2.5 62/89, x3 62/89, x4 67/90, BM25 x1.5 57/87, RRF k=20 57/89, k=10 56/90. x2 is kept; x4 scored higher but almost removes BM25, and with 61 questions the gap is within noise. Scorer 110/110, guardrails 44/44 and reworded 33/33 after the change.
+
 **Changes we measured and did not keep:**
 - The authority prior at its first strength (÷400) cost 10 points of recall@1 (41% vs 51%), because wordings and the manual outranked the specific clause; we kept it only as a tie-breaker (÷3000). Precedence between documents is decided by code in the rules layer, not by ranking.
 - Collapsing near-identical clauses across wording versions v3/v4/v5 raised recall@1 by 1 point but lost 2 points of recall@5 (a question about an older policy needs the older version), so it is off.
@@ -98,6 +100,8 @@ text-embedding-3-large has the best balance (+4 points recall@1, +2 recall@5 ove
 | One SQLite connection per thread instead of one shared (D-044) | 110; load test 227 errors, 309 wrong-claim replies | 110; load test 0, 0 | Yes |
 | No-LLM / failed-LLM fallback returns not_found for uncovered questions (D-045) | 108 with a failing chain (F4), guardrails 42 of 44 | 110, guardrails 44 of 44 | Yes |
 | Routing, guard and answer fixes from the robustness set (D-046 to D-048) | 110, robustness 55 of 75 | 110, robustness 95 of 95 | Yes |
+| Smart routing fallback: LLM picks the intent when keywords find none on a claim question (D-060) | 110; unseen phrasings such as "sign off" fell to the status answer | 110, guardrails 44/44, reworded 33/33, robustness 95/95 | Yes |
+| Dense ranking counted twice in RRF (D-058) | 110, recall@1 57%, @5 89% | 110, recall@1 64%, @5 89% | Yes |
 
 ## Anything else you measured
 
