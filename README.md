@@ -60,6 +60,22 @@ Deploy: Vercel (`vercel.json`, `api/index.py`) or Google Cloud Run (`Dockerfile`
 
 The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md](PRD.md) and the key decisions in [DECISIONS.md](DECISIONS.md) (full log: [DecisionLog.md](DecisionLog.md), progress: [WorkLog.md](WorkLog.md)).
 
+## Future scope
+
+The full list, with what exists today for each item, is in [docs/FUTURE_SCOPE.md](docs/FUTURE_SCOPE.md). The essentials:
+
+- **Memory.** Short-term: follow-ups already work (`_memory()` keeps the last claim per conversation), but they live in server memory and are lost on a cold start, so we would move them to a small store with a time-to-live and a scope re-check on every turn. Long-term, with consent: language preference, claims followed and past-conversation summaries, deletable and never used to widen access.
+- **Retrieval.** A cross-encoder reranker (recall@1 57% against recall@5 89%), LLM intent routing with today's patterns as a check, and a verification pass on every number and clause in an LLM answer.
+- **Before production:**
+  - real sign-in (SSO for staff, OTP for customers) and an audit trail of who saw which claim;
+  - per-request JSON logs and dashboards;
+  - every test set running in CI;
+  - rate limiting and cost tracking;
+  - a DPDP data-retention review;
+  - handoff to a person;
+  - human review of every amount.
+- **Ingestion.** A review queue for new scans and recordings, and ingestion as a pipeline, so a new circular goes live without a redeploy.
+
 ## Built with
 
 - **Models (all through OpenRouter, nothing bundled):** answers `anthropic/claude-sonnet-5.5` → `anthropic/claude-haiku-5.5` → free Nvidia and Gemma models as a last resort; embeddings `openai/text-embedding-3-large` (chosen over 4 others on the retrieval test); BGE-small (fastembed) offline only; faster-whisper `medium` for the call recording; Tesseract for scans. The LLM only phrases fallback answers: with no LLM at all the assistant still scores 110 of 110.

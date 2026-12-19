@@ -6,6 +6,7 @@ Everything about how the LaneSure claims desk assistant is built, in one place.
 |---|---|
 | [request-graph.md](request-graph.md) | The full graph of one request, node by node from the code: identity, guard, router, claim handlers, document Q&A, retrieval, LLM chain, scrub. Also sign-in, offline ingestion and deployment. All diagrams are Mermaid and render on GitHub. |
 | [architecture.svg](architecture.svg) | The one-page system diagram used in the video (SVG, renders on GitHub). |
+| [future-architecture.svg](future-architecture.svg) | The target architecture with the future-scope items (green = new, blue = today); explained in [docs/FUTURE_SCOPE.md](../FUTURE_SCOPE.md). |
 | [decisions.md](decisions.md) | The architecture decisions from [DecisionLog.md](../../DecisionLog.md), grouped by area, with what is current and what was replaced. |
 
 Related:
