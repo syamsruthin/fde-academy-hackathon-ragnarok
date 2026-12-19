@@ -1,6 +1,6 @@
 # Part 4. My own remarks (7:30 to 9:15)
 
-Goal: speak for yourself, not from slides. Look at the camera, or at nothing in particular. A plain screen is fine: keep `DECISIONS.md` or the Excalidraw diagram open in the background.
+Goal: speak for yourself, not from slides. Look at the camera, or at nothing in particular. A plain screen is fine: keep `DECISIONS.md` or the architecture diagram (`video/architecture.svg`) open in the background.
 
 The points are drawn from DecisionLog entries, so every claim can be checked. Pick the wording that sounds like you; you don't need to read this word for word.
 

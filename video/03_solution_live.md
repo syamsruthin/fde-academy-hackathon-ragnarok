@@ -14,7 +14,7 @@ The expected answers below are what the live app returned on 19 Dec. IDs are the
 
 ## 3:45 to 4:25 | Architecture in one diagram
 
-**On screen:** `video/architecture.excalidraw` opened at excalidraw.com (Menu > Open). Zoom so the whole diagram fits. Move the cursor along the flow as you talk.
+**On screen:** `video/architecture.svg` (on GitHub, or opened in the browser). Zoom so the whole diagram fits. Move the cursor along the flow as you talk.
 
 **Script:**
 > "Left side, offline. Ingestion reads all 107 files in the data room with one parser per type: OCR for scans from the image and not the text layer, vision for images, Whisper for the call, Word with tracked changes kept apart, and Excel with hidden sheets. It writes 753 chunks. Each chunk carries its exact citation, file and clause, plus metadata: document type, status, version, effective dates, region and which roles may see it. The chunk vectors are pre-built with text-embedding-3-large.

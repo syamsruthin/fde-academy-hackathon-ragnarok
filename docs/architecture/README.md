@@ -5,7 +5,7 @@ Everything about how the LaneSure claims desk assistant is built, in one place.
 | File | What it shows |
 |---|---|
 | [request-graph.md](request-graph.md) | The full graph of one request, node by node from the code: identity, guard, router, claim handlers, document Q&A, retrieval, LLM chain, scrub. Also sign-in, offline ingestion and deployment. All diagrams are Mermaid and render on GitHub. |
-| [architecture.excalidraw](architecture.excalidraw) | The one-page system diagram used in the video. Open it at [excalidraw.com](https://excalidraw.com) (menu → Open) or with the VS Code Excalidraw extension. |
+| [architecture.svg](architecture.svg) | The one-page system diagram used in the video (SVG, renders on GitHub). |
 | [decisions.md](decisions.md) | The architecture decisions from [DecisionLog.md](../../DecisionLog.md), grouped by area, with what is current and what was replaced. |
 
 Related:

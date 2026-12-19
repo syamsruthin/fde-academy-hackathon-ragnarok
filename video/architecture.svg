@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 1231 910" width="1231" height="910" font-family="Helvetica, Arial, sans-serif">
+<rect x="-20" y="-20" width="1231" height="910" fill="#ffffff"/>
+<defs>
+<marker id="ah0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1e1e1e"/></marker>
+<marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ef4444"/></marker>
+</defs>
+<rect x="0.0" y="50.0" width="345.0" height="745.0" rx="16.0" fill="#d3f9d8" stroke="#22c55e" stroke-width="1" opacity="0.4"/>
+<rect x="20.0" y="95.0" width="305.0" height="95.0" rx="11.4" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2" opacity="1.0"/>
+<polyline points="172.0,190.0 172.0,230.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<rect x="20.0" y="230.0" width="305.0" height="250.0" rx="16.0" fill="#fff3bf" stroke="#f59e0b" stroke-width="2" opacity="1.0"/>
+<polyline points="172.0,480.0 172.0,510.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<rect x="20.0" y="510.0" width="305.0" height="70.0" rx="8.4" fill="#fff3bf" stroke="#f59e0b" stroke-width="2" opacity="1.0"/>
+<polyline points="172.0,580.0 172.0,620.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<rect x="20.0" y="620.0" width="305.0" height="150.0" rx="16.0" fill="#c3fae8" stroke="#06b6d4" stroke-width="2" opacity="1.0"/>
+<rect x="380.0" y="50.0" width="800.0" height="745.0" rx="16.0" fill="#dbe4ff" stroke="#4a9eed" stroke-width="1" opacity="0.4"/>
+<rect x="400.0" y="95.0" width="220.0" height="85.0" rx="10.2" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2" opacity="1.0"/>
+<polyline points="620.0,137.0 660.0,137.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<rect x="660.0" y="95.0" width="220.0" height="85.0" rx="10.2" fill="#ffffff" stroke="#1e1e1e" stroke-width="2" opacity="1.0"/>
+<polyline points="880.0,137.0 920.0,137.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<rect x="920.0" y="95.0" width="230.0" height="120.0" rx="14.4" fill="#ffc9c9" stroke="#ef4444" stroke-width="2" opacity="1.0"/>
+<polyline points="1035.0,215.0 885.0,285.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<rect x="660.0" y="250.0" width="225.0" height="85.0" rx="10.2" fill="#fff3bf" stroke="#f59e0b" stroke-width="2" opacity="1.0"/>
+<rect x="400.0" y="385.0" width="175.0" height="105.0" rx="12.6" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2" opacity="1.0"/>
+<rect x="590.0" y="385.0" width="175.0" height="105.0" rx="12.6" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2" opacity="1.0"/>
+<rect x="780.0" y="385.0" width="175.0" height="105.0" rx="12.6" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2" opacity="1.0"/>
+<rect x="970.0" y="385.0" width="180.0" height="105.0" rx="12.6" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2" opacity="1.0"/>
+<polyline points="772.0,335.0 487.0,385.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<polyline points="772.0,335.0 677.0,385.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<polyline points="772.0,335.0 867.0,385.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<polyline points="772.0,335.0 1060.0,385.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<polyline points="487.0,490.0 487.0,530.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<rect x="400.0" y="530.0" width="360.0" height="105.0" rx="12.6" fill="#e5dbff" stroke="#8b5cf6" stroke-width="2" opacity="1.0"/>
+<polyline points="580.0,635.0 580.0,665.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<rect x="400.0" y="665.0" width="360.0" height="105.0" rx="12.6" fill="#ffd8a8" stroke="#f59e0b" stroke-width="2" opacity="1.0"/>
+<polyline points="320.0,650.0 400.0,590.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<polyline points="677.0,490.0 820.0,530.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<polyline points="867.0,490.0 867.0,530.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<polyline points="1060.0,490.0 1060.0,530.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<polyline points="760.0,715.0 800.0,615.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<rect x="800.0" y="530.0" width="350.0" height="105.0" rx="12.6" fill="#ffc9c9" stroke="#ef4444" stroke-width="2" opacity="1.0"/>
+<polyline points="1150.0,155.0 1170.0,155.0 1170.0,580.0 1150.0,580.0" fill="none" stroke="#ef4444" stroke-width="2" opacity="1.0" stroke-dasharray="8 6" marker-end="url(#ah1)"/>
+<polyline points="975.0,635.0 975.0,670.0" fill="none" stroke="#1e1e1e" stroke-width="2" opacity="1.0" marker-end="url(#ah0)"/>
+<rect x="800.0" y="670.0" width="350.0" height="100.0" rx="12.0" fill="#b2f2bb" stroke="#22c55e" stroke-width="2" opacity="1.0"/>
+<rect x="0.0" y="815.0" width="1180.0" height="55.0" rx="6.6" fill="#f1f3f5" stroke="#757575" stroke-width="2" opacity="1.0"/>
+<text font-size="28" fill="#1e1e1e" text-anchor="start"><tspan x="250.0" y="23.8">LaneSure claims desk assistant: architecture</tspan></text>
+<text font-size="18" fill="#1e1e1e" text-anchor="start"><tspan x="14.0" y="73.3">Offline: python -m app.ingest</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="172.5" y="126.1">data/: 107 files</tspan><tspan x="172.5" y="146.1">PDFs, scans, Word, Excel,</tspan><tspan x="172.5" y="166.1">images, a call recording, SQLite</tspan></text>
+<text font-size="15" fill="#1e1e1e" text-anchor="middle"><tspan x="172.5" y="283.4">app/ingest: one parser per file type</tspan><tspan x="172.5" y="302.1">pdf.py: text PDFs, clause split</tspan><tspan x="172.5" y="320.9">media.py: scans read from the image,</tspan><tspan x="172.5" y="339.6">not the text layer; OCR conf &lt; 45 =</tspan><tspan x="172.5" y="358.4">unreadable; vision for images;</tspan><tspan x="172.5" y="377.1">faster-whisper for the call</tspan><tspan x="172.5" y="395.9">office.py: Word, Excel + hidden</tspan><tspan x="172.5" y="414.6">sheets; SIU PDF opened with the</tspan><tspan x="172.5" y="433.4">password from the IT export</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="172.5" y="538.6">corpus/reviewed: checked</tspan><tspan x="172.5" y="558.6">transcripts win over OCR</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="172.5" y="658.6">corpus/: 753 chunks</tspan><tspan x="172.5" y="678.6">each with its exact citation</tspan><tspan x="172.5" y="698.6">(file, clause) + doc type, status,</tspan><tspan x="172.5" y="718.6">version, dates, region, role</tspan><tspan x="172.5" y="738.6">+ text-embedding-3-large vectors</tspan></text>
+<text font-size="18" fill="#1e1e1e" text-anchor="start"><tspan x="394.0" y="73.3">Runtime: Vercel Python function (api/index.py, FastAPI, 60 s cap)</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="510.0" y="131.1">Chat UI and /voice</tspan><tspan x="510.0" y="151.1">sign in: role + id</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="770.0" y="131.1">POST /signin</tspan><tspan x="770.0" y="151.1">POST /ask</tspan></text>
+<text font-size="15" fill="#1e1e1e" text-anchor="middle"><tspan x="1035.0" y="130.2">Guard</tspan><tspan x="1035.0" y="149.0">role checked against staff table;</tspan><tspan x="1035.0" y="167.8">injection, promises, legal,</tspan><tspan x="1035.0" y="186.5">passwords, off-topic: decline</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="772.5" y="286.1">Router: kind of question</tspan><tspan x="772.5" y="306.1">+ claim scope check</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="487.5" y="431.1">Document Q&amp;A</tspan><tspan x="487.5" y="451.1">(docqa.py)</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="677.5" y="421.1">Rules + circular</tspan><tspan x="677.5" y="441.1">chain, parsed</tspan><tspan x="677.5" y="461.1">from the corpus</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="867.5" y="421.1">Calculator</tspan><tspan x="867.5" y="441.1">clause C8 in code</tspan><tspan x="867.5" y="461.1">815 of 815 match</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="1060.0" y="421.1">SQLite read-only,</tspan><tspan x="1060.0" y="441.1">one per thread,</tspan><tspan x="1060.0" y="461.1">scoped to the user</tspan></text>
+<text font-size="15" fill="#1e1e1e" text-anchor="middle"><tspan x="580.0" y="557.8">Hybrid retrieval (retrieve.py, dense.py)</tspan><tspan x="580.0" y="576.5">filter: status, dates, region, role</tspan><tspan x="580.0" y="595.2">BM25 + embeddings fused (RRF)</tspan><tspan x="580.0" y="614.0">authority tie-break, x-ref hop</tspan></text>
+<text font-size="15" fill="#1e1e1e" text-anchor="middle"><tspan x="580.0" y="692.8">LLM chain via OpenRouter (llm.py)</tspan><tspan x="580.0" y="711.5">Sonnet 5.5 &gt; Haiku 5.5 &gt; free models</tspan><tspan x="580.0" y="730.2">answers only from the sources,</tspan><tspan x="580.0" y="749.0">replies NOT_FOUND otherwise; cached</tspan></text>
+<rect x="332.9" y="609.2" width="54.2" height="21.5" fill="#ffffff"/>
+<text font-size="14" fill="#1e1e1e" text-anchor="middle"><tspan x="360.0" y="623.1">chunks</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="975.0" y="566.1">Scrub (scrub.py)</tspan><tspan x="975.0" y="586.1">mask phone, email, Aadhaar by role</tspan><tspan x="975.0" y="606.1">drop planted circular references</tspan></text>
+<rect x="1125.2" y="356.8" width="69.6" height="21.5" fill="#ffffff"/>
+<text font-size="14" fill="#1e1e1e" text-anchor="middle"><tspan x="1160.0" y="370.6">declines</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="975.0" y="713.6">Reply: answer, value,</tspan><tspan x="975.0" y="733.6">sources (file + clause), refused</tspan></text>
+<text font-size="16" fill="#1e1e1e" text-anchor="middle"><tspan x="590.0" y="846.1">Vercel: corpus and vectors bundled, OPENROUTER_API_KEY only in env vars, every push to main deploys</tspan></text>
+</svg>

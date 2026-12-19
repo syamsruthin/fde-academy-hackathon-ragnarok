@@ -21,7 +21,7 @@
 - 3:00 AM: ingestion issues list validated and fixed ([INGESTION_AUDIT.md](INGESTION_AUDIT.md), D-052, D-053).
 - 3:10 AM: live on Vercel at https://fde-academy-hackathon-ragnarok-five.vercel.app; live scorecard 110 of 110 ([SCORECARD.md](../SCORECARD.md)). Pushes to main now deploy automatically.
 - 3:35 AM: chat page opens on a sign-in step (role + id, `POST /signin`, D-055).
-- 4:15 AM: architecture docs organised in [docs/architecture/](architecture/README.md): full request graph from the code (plain Python, not LangGraph), Excalidraw diagram, decisions by area.
+- 4:15 AM: architecture docs organised in [docs/architecture/](architecture/README.md): full request graph from the code (plain Python, not LangGraph), system diagram (`architecture.svg`), decisions by area.
 
 ## Next
 1. Record the video ([VIDEO_SCRIPT.md](VIDEO_SCRIPT.md)).
