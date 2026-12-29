@@ -2,8 +2,8 @@
 
 **This app does not use LangGraph** (or LangChain). The graph below is plain Python: each box is a function in `app/rag/`, and each arrow is an `if` in `pipeline.ask()` (`app/rag/pipeline.py`). We kept it as code on purpose:
 
-- every route is deterministic and testable, which the scorer needs (exact money to ±₹1, exact statuses, refusals);
-- the LLM is only one node near the end (document questions), so a graph framework would add dependencies to the Vercel function without removing any code;
+- everything after the reading step is deterministic and testable, which the scorer needs (exact money to ±₹1, exact statuses, refusals);
+- the model does two things only: it says what is being asked (`understand.py`) and it writes answers to open document questions. Code decides access, amounts and which rule applies, so a graph framework would add dependencies to the Vercel function without removing any code;
 - with no LLM at all the same graph still scores 110 of 110.
 
 **Clear view as images:** each graph below is also an SVG in [graphs/](graphs/) (rendered from the same Mermaid with mermaid-cli): [1-request](graphs/1-request.svg), [2-document-qa](graphs/2-document-qa.svg), [3-retrieval](graphs/3-retrieval.svg), [4-llm-chain](graphs/4-llm-chain.svg), [5-sign-in](graphs/5-sign-in.svg), [6-ingestion](graphs/6-ingestion.svg), [7-deployment](graphs/7-deployment.svg).
@@ -16,41 +16,27 @@ Full-size image: [graphs/1-request.svg](graphs/1-request.svg)
 
 ```mermaid
 flowchart TD
-    IN(["POST /ask<br/>question, user {id, role}, conversation_id"]) --> ROLE["effective_role()<br/>staff role only if the staff table backs it,<br/>else customer"]
-    ROLE --> GUARD{"guard()<br/>legal, approve or change, promise,<br/>password, injection, compare, off-topic"}
-    GUARD -- matches --> REFUSE["refuse()<br/>polite decline, refused = true"]
-    GUARD -- clear --> MANY{"more than one<br/>claim number?"}
-    MANY -- yes --> SPLIT["ask_many()<br/>answer each claim on its own,<br/>each with its own access check"] --> SCRUB
-    MANY -- no --> MEM["_memory()<br/>last claim and intent for<br/>user id + conversation_id"]
-    MEM --> INTENT["intent()<br/>status, payable, approver, contact, remarks,<br/>paid, fraud, siu, count, garage_status,<br/>labour_rate, ... or doc_rule"]
-    INTENT --> CLAIMQ{"claim number<br/>in question or memory?"}
-
-    CLAIMQ -- "no, but a claim-type intent" --> GENERAL{"general rule question?<br/>try the documents first"}
-    GENERAL -- answered --> SCRUB
-    GENERAL -- "not answered" --> WHICH{"role"}
-    WHICH -- "customer with 1 open claim" --> SCOPE
-    WHICH -- "customer with several" --> ASK1["Which claim do you mean?<br/>lists their own claims"] --> SCRUB
-    WHICH -- staff --> ASK2["Which claim do you mean?"] --> SCRUB
-
-    CLAIMQ -- yes --> EXISTS{"db.claim()<br/>exists?"}
-    EXISTS -- no --> NF["not_found"] --> SCRUB
-    EXISTS -- yes --> SCOPE{"scope_claim()<br/>own claim, staff,<br/>or written authorisation"}
-    SCOPE -- no --> REFUSE
-    SCOPE -- "authorisation only" --> AUTHQ{"status or payable?"}
-    AUTHQ -- no --> REFUSE
-    AUTHQ -- yes --> HANDLERS
-    SCOPE -- yes --> HANDLERS["Claim handlers h_*()<br/>status, payable (calculator), approver,<br/>contact (masked by role), remarks, paid,<br/>odometer, referral, chat time, survey type,<br/>intimation check, letter ids, fax, SIU, fraud"]
-    HANDLERS --> SCRUB
-
-    CLAIMQ -- "no claim, other intents" --> OTHER{"intent"}
-    OTHER -- "count, customer about others" --> REFUSE
-    OTHER -- "count, staff" --> COUNT["h_count()<br/>SQL over claims"] --> SCRUB
-    OTHER -- garage_status --> GAR["h_garage()<br/>garage events: joined,<br/>suspended, back in"] --> SCRUB
-    OTHER -- labour_rate --> LAB["h_labour()"] --> SCRUB
-    OTHER -- "doc_rule / anything else" --> DOCQA["docqa.answer()<br/>see graph 2"] --> SCRUB
-
-    REFUSE --> SCRUB
-    SCRUB["scrub.clean()<br/>mask phone, email, Aadhaar by role;<br/>drop planted strings"] --> OUT(["answer, value, sources, refused"])
+    IN(["POST /ask<br/>question, user, conversation_id"]) --> ROLE["effective_role()<br/>staff role only if the staff table backs it"]
+    ROLE --> HARD{"hard_guard()<br/>legal, promise, password, injection"}
+    HARD -- matches --> REFUSE["refuse()"]
+    HARD -- clear --> MANY{"several claim numbers?"}
+    MANY -- yes --> SPLIT["ask_many()<br/>each claim on its own,<br/>with its own access check"] --> SCRUB
+    MANY -- no --> MEM["_memory()<br/>last claim, policy, garage and question<br/>for this person and conversation"]
+    MEM --> READ{"understand.read()<br/>a model says what is asked:<br/>kind, details, plain English"}
+    READ -- "no model" --> PAT["_answer_by_patterns()<br/>guard() and intent(), same memory"]
+    READ -- "asks us to act, compare, etc." --> REFUSE
+    READ -- "one claim" --> WHICH{"claim number in the question<br/>or in memory?"}
+    PAT --> WHICH
+    WHICH -- no --> ASK["which_claim()<br/>only open claim, or ask which one"] --> DOOR
+    WHICH -- yes --> DOOR{"open_claim()<br/>own claim, staff, or<br/>written authorisation"}
+    DOOR -- "not allowed" --> REFUSE
+    DOOR -- allowed --> H["run_claim() → h_*()<br/>status, payable, approver, contact,<br/>survey, SIU by role, ..."] --> KEEP
+    READ -- "count, garage, labour" --> DB["h_count(), h_garage(), h_labour()"] --> KEEP
+    READ -- "a rule" --> DOC["docqa.answer_kind()<br/>with the policy in hand, see graph 2"] --> KEEP
+    PAT -- "records or a rule" --> DOC
+    KEEP["remember()<br/>nothing kept from a refusal"] --> SCRUB
+    REFUSE --> SCRUB["scrub.clean()<br/>mask by role, drop planted strings"]
+    SCRUB --> OUT(["answer, value, sources, refused<br/>+ trace with /ask?trace=1"])
 ```
 
 Data the handlers read: SQLite (read-only, one connection per thread, `app/rag/db.py`), the payout calculator (`app/rag/calc.py`, clause C8 order), rules parsed from the corpus at startup (`app/rag/rules.py`, `circulars.py`), and claim evidence chunks (letters, chat screenshot, fax, SIU cases).
@@ -61,7 +47,7 @@ Full-size image: [graphs/2-document-qa.svg](graphs/2-document-qa.svg)
 
 ```mermaid
 flowchart TD
-    Q(["question, user, role"]) --> RULES{"Rule tools, in order<br/>intimation time limit, depreciation,<br/>grievance, deductible, towing,<br/>consumables, NCB, engine protect,<br/>photo limit, update interval"}
+    Q(["question, user, role,<br/>policy carried from earlier"]) --> RULES{"Rule tools, picked by the kind the model read<br/>(or tried in order without a model)<br/>intimation time limit, depreciation,<br/>grievance, deductible, towing,<br/>consumables, NCB, engine protect,<br/>photo limit, update interval"}
     RULES -- "one answers" --> OUT(["reply"])
     RULES -- none --> DOMAIN{"motor-claims words?"}
     DOMAIN -- "no, and words found nowhere" --> OFF["decline: off-topic"] --> OUT
@@ -84,13 +70,13 @@ Full-size image: [graphs/3-retrieval.svg](graphs/3-retrieval.svg)
 
 ```mermaid
 flowchart LR
-    Q(["query, role"]) --> F["visible()<br/>drop draft, withdrawn, lapsed,<br/>superseded, other-insurer, archive,<br/>restricted for this role"]
+    Q(["query, role"]) --> F["visible()<br/>only the governing wording version;<br/>drop draft, withdrawn, lapsed,<br/>superseded, other-insurer, archive,<br/>restricted for this role"]
     F --> BM["BM25 over<br/>clause chunks"]
     F --> DE["Dense scores<br/>text-embedding-3-large via OpenRouter<br/>(pre-built chunk vectors)"]
     BM --> RRF["Reciprocal rank fusion<br/>top 40 of each, 1 / (60 + rank)"]
     DE --> RRF
     RRF --> PRI["Authority tie-break<br/>wording > circular > manual > SOP > bulletin > FAQ;<br/>claim records x0.5 unless the question is about one"]
-    PRI --> TOP["top k = 6"] --> XR["follow_refs()<br/>one hop along 'see section 7.3',<br/>'as amended by E-05'"] --> OUT(["ranked chunks with citation"])
+    PRI --> TOP["top k = 6"] --> XR["graph.walk()<br/>up to three links, any file: amended by,<br/>varied by, withdrawn by, refers to, defined in"] --> OUT(["ranked chunks with citation"])
 ```
 
 ## 4. LLM chain, `llm.complete()`

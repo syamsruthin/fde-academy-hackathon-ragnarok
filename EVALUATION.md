@@ -103,6 +103,27 @@ text-embedding-3-large has the best balance (+4 points recall@1, +2 recall@5 ove
 | Smart routing fallback: LLM picks the intent when keywords find none on a claim question (D-060) | 110; unseen phrasings such as "sign off" fell to the status answer | 110, guardrails 44/44, reworded 33/33, robustness 95/95 | Yes |
 | Dense ranking counted twice in RRF (D-058) | 110, recall@1 57%, @5 89% | 110, recall@1 64%, @5 89% | Yes |
 
+### 29 December: model-first reading, policy memory, rule graph (D-061 to D-064)
+
+Two question sets were committed before any of this code, with the old build's scores. The dev set was used while building. The unseen set was run once when the code was finished; those are the figures to quote.
+
+| Test | Before | After | After, no model |
+|---|---|---|---|
+| Unseen, 50 questions, first run | 25 | **45** | 26 (16 before) |
+| of which follow-ups, 13 | 6 | 13 | 10 |
+| Dev, 40 questions (tuned against) | 13 | 40 | 25 (9 before) |
+| Linked rules: every needed passage found, 15 questions | 7 | 14 | |
+| RAGnarök scenarios | 110 | 110 | 110 |
+| Guardrails, 44 | 44 | 44 | 44 |
+| Robustness, 95 | 95 | 95 | 95 |
+| Reworded, 33 | 33 | 33 | 30 (30 before) |
+
+The first unseen run found five faults, listed in [eval/UNSEEN_first_run.md](eval/UNSEEN_first_run.md). One mattered: "Can we skip the physical survey?" got a "Yes" that its own explanation contradicted. All five are fixed and the set now passes 50 of 50, but it is no longer unseen, so that figure proves nothing new. The 90 questions were written by the same author as the code, after reading the comparison with the winning entries.
+
+The rule graph hands the model about 13 passages a question instead of 7. Reading a question adds about 1 second and about $0.0003 when it is not cached.
+
+Run them: `python tools/understanding_eval.py --file eval/unseen.jsonl`, `python tools/links_eval.py`, `python tools/path_test.py`.
+
 ## Anything else you measured
 
 - **Answer time:** all 53 scenario questions in about 1 second in total locally (deterministic paths); with the LLM and OpenRouter embeddings on, median 1 ms and slowest 2.4 s (first run, before the cache). The LLM fallback is capped at 12 s per model and 20 s overall, well inside the 60 s limit.

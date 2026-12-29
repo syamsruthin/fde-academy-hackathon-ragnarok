@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from . import rules, retrieve, llm, db, trace
+from . import rules, retrieve, llm, db, trace, graph
 from .corpus import chunks
 from .pipeline import reply, inr, long_date, TODAY, POLICY, photo_limit
 from app.ingest.meta import parse_date, typed_date
@@ -228,7 +228,8 @@ def q_night_time(q, user, role, ctx=None):
     h = int(told.split(":")[0]) if told else int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)
     if not (h >= 23 or h < 5):
         return None
-    physical = bool(re.search(r"physical", q, re.I))
+    # "Does it need a physical survey?" is a yes; "are photos enough?" and "can we skip the physical survey?" are a no
+    physical = bool(re.search(r"physical", q, re.I)) and not re.search(r"skip|without|avoid|waive|instead of|not need|no need|photo", q, re.I)
     man = "16_Motor_Claims_Manual_2026.pdf"
     return reply(f"{'Yes' if physical else 'No'}. A loss at {told or m.group(0)} is a night-time loss (between 11 PM and 5 AM, definition 1.16), and a night-time loss is "
                  "always surveyed physically, whatever the estimate and whatever the photo-assessment limit (manual 4.7).",
@@ -325,6 +326,11 @@ def q_retrieve(q, user, role, ctx=None):
     # One wording governs a policy (clause A2), so search only that version unless the question compares versions
     version = None if re.search(r"\bv\d\b|\bversions?\b|\bcompar|\bdiffer|\b(old|older|previous|earlier) (policy )?wording", q, re.I) else w.version
     hits = retrieve.search(q, role, k=6, version=version)
+    if re.search(r"\bcover|\bexclu|\bexcept", q, re.I):
+        # Whether something is covered always turns on the general exceptions too, however little their words match
+        have = {h["id"] for h in hits}
+        hits += [{**c, "_path": f"cover question → check → {graph.name(c)}"} for c in chunks() if c["doc_type"] == "wording" and c["id"] not in have
+                 and c["version"] == w.version and c["status"] == "in_force" and re.match(r"clause E\d", c["locator"])]
     trace.passages(hits, role)
     linked = sum(1 for h in hits if h.get("_path"))
     trace.step("Search", f"{len(hits) - linked} passages found, {linked} more reached by following links between rules")
@@ -333,7 +339,7 @@ def q_retrieve(q, user, role, ctx=None):
     if llm.available():
         def head(h):
             dates = ", ".join(f"{k} {h[f]}" for k, f in (("issued", "issued"), ("effective from", "effective_from")) if h.get(f))
-            return f"{h['source']} (type {h['doc_type']}, status {h['status']}{', ' + dates if dates else ''})" + (f" LINKED: {h['_path']}" if h.get("_path") else "")
+            return f"{h['source']} (heading \"{h['heading']}\", type {h['doc_type']}, status {h['status']}{', ' + dates if dates else ''})" + (f" LINKED: {h['_path']}" if h.get("_path") else "")
         srcs = "\n\n".join(f"[{i+1}] {head(h)}\n<<<\n{h['text'][:1500]}\n>>>" for i, h in enumerate(hits))
         note = "" if not version else f"\n\nThe policy wording that governs this question is version {version[1:]} ({why})."
         note += (f"\n\nThese words of the question appear in no LaneSure document: {', '.join(missing[:3])}. Answer only if a "

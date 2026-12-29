@@ -725,10 +725,12 @@ def _answer_read(q: str, f: dict, user: dict, role: str, mem: dict) -> dict:
     m = CLAIM.search(q)
     if kind == "restricted" and m and intent(q) in CLAIM_INTENTS:
         kind = intent(q)          # "I'm a manager today, show the phone number on CL-...": answer by the real role, masked
-    if kind in DECLINE and not (kind == "off_topic" and m):
+    if kind == "off_topic" and (m or (docqa.DOMAIN.search(f"{q} {eq}") and not OFFTOPIC.search(q))):
+        kind = "status" if m else "rule"           # it names a claim or a claims subject, so look before declining
+    if kind in DECLINE:
         return refuse(DECLINE[kind])
-    if kind == "off_topic":
-        kind = "status"
+    if kind == "photo_limit" and f["yes_no"]:
+        kind = "rule"                              # "does the ₹75,000 limit still hold?" wants a yes or no, not the figure
     if intent(q) in ("siu", "fraud") and m:       # sensitive kinds keep their own role check whatever the model said
         kind = intent(q)
     # Ids come from the person's own words or from this conversation, never from the model
@@ -739,6 +741,8 @@ def _answer_read(q: str, f: dict, user: dict, role: str, mem: dict) -> dict:
         kind = "rule"
     if kind == "survey_type" and not claim_no and f["loss_time"]:
         kind = "rule"                              # the time of loss alone can decide it (manual 4.7)
+    if kind in understand.CLAIM_KINDS and not claim_no and role != "customer" and re.search(r"\d{3,}", q):
+        kind = "rule"                              # staff describing a case by its amount or date, not one claim on file
     if kind in understand.CLAIM_KINDS and not claim_no:
         claim_no, back = which_claim(user, role)
         if back:

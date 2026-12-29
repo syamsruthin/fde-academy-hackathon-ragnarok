@@ -45,6 +45,10 @@ Status: **current** = in force now; *replaced* = superseded, kept for the histor
 
 | Decision | Summary | Status |
 |---|---|---|
+| D-061 | A model reads every question first; code answers; patterns are the fallback | current (replaces D-060) |
+| D-062 | Conversation memory keeps policy, garage and last question | current |
+| D-063 | Rule graph walked from the search hits, any file, up to three links | current |
+| D-064 | Answer path on the chat page and with `/ask?trace=1` | current |
 | D-036 | Answer chain: Claude Sonnet 5.5 → Haiku 5.5 → free models | current |
 | D-038 | Reasoning off where allowed, "low" where mandatory | current |
 | D-032 | Free Nvidia, Gemma and GLM models, 12 s each, 20 s total, no retries | current (as fallback) |

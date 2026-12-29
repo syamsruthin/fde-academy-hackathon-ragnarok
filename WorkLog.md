@@ -46,6 +46,7 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 19 Dec 8:55 AM | Claude (Mac session) | Added the written video walkthrough script (`video/`, PR 10); replaced both `.excalidraw` diagram files with `architecture.svg` (rendered from the same elements) and updated links; README video row points to `video/` until a recording exists | `video/architecture.svg`, `docs/architecture/architecture.svg` | Record the video |
 | 19 Dec 9:15 AM | Claude (Mac session) | Ranking: dense weight in RRF tuned on the retrieval test (D-058); request logging (D-059). LLM intent routing not attempted before the 9:30 deadline | recall@1 57% → 64%, recall@5 89%; scorer 110/110, guardrails 44/44, reworded 33/33 locally with the LLM | |
 | 19 Dec 9:25 AM | Claude (Mac session) | Smart routing fallback with the LLM (D-060) | Scorer 110/110, guardrails 44/44, reworded 33/33, robustness 95/95 locally with the LLM | |
+| 29 Dec 10:30 PM | Claude (cloud) | Design changes after the comparison with the top three: model-first reading (D-061), policy memory (D-062), rule graph (D-063), answer path (D-064); dates like "20 Aug 2026" are read | Scorer 110/110 with and without a model, unseen set 45/50 on its first run (25 before) | |
 
 ## Scorer runs
 

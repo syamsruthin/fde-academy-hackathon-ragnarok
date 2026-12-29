@@ -18,7 +18,7 @@ flowchart TD
     GUARD --> MEMR["Memory: last turns of this conversation,<br/>consented long-term preferences"]:::new
     MEM[("Memory store<br/>Redis or Postgres, TTL,<br/>user can view and delete")]:::new
     MEMR <--> MEM
-    MEMR --> ROUTE["Router: LLM intent classifier,<br/>keyword patterns as a check"]:::new
+    MEMR --> ROUTE["Router: a model reads every question,<br/>keyword patterns as the fallback"]
     ROUTE --> TOOLS["Claim tools, calculator,<br/>rules + circular chain"]:::today
     ROUTE --> RET["Hybrid retrieval<br/>+ cross-encoder reranker"]:::new
     TOOLS --> DB[("Claims DB, read-only")]:::today
@@ -67,7 +67,7 @@ flowchart TD
 ## 2. Retrieval and answers
 
 - **Cross-encoder reranker** on the top 20. Recall@1 is 57% while recall@5 is 89%, so the right clause is usually found but not always first. The misses are listed in EVALUATION.md.
-- **Intent routing with an LLM classifier, everywhere.** Since D-060 the LLM already picks the intent when the keyword router finds none on a claim question; next is using it for every question, with the keyword patterns as a check. Today an unseen phrasing can route wrongly: the reworded set found 6 such misses, all fixed.
+- **Intent routing with a model, everywhere:** done on 29 December (D-061).
 - **Answer verification:** a second pass that checks every number and clause in an LLM answer against the cited chunk, and drops the answer if they don't match.
 - **More languages** beyond English and Hinglish (Marathi and Tamil for the regional offices), in both questions and answers.
 
