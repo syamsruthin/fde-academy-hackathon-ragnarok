@@ -43,30 +43,33 @@ class Ask(BaseModel):
 def warm():
     t = time.time()
     chunks()
-    from app.rag import retrieve, rules
-    retrieve.index(); rules.wordings()
+    from app.rag import graph, retrieve, rules
+    retrieve.index(); rules.wordings(); graph.edges()
     print(f"ready in {time.time() - t:.1f}s")
 
 
-def _log(t0, role, out, error=None):
+def _log(t0, role, out, error=None, path=None):
     """One JSON line per request (D-059). No question text, ids or answer text: only what monitoring needs."""
     try:
         v = out.get("value") if out else None
         print(json.dumps({"event": "ask", "ms": round((time.time() - t0) * 1000), "role": role,
                           "refused": bool(out and out.get("refused")), "not_found": v == "not_found",
                           "has_value": v not in (None, "not_found"), "sources": len((out or {}).get("sources") or []),
-                          "error": error}), flush=True)
+                          "route": (path or {}).get("route"), "read_by": (path or {}).get("read_by"),
+                          "steps": {s["name"]: s["ms"] for s in (path or {}).get("steps", [])}, "error": error}), flush=True)
     except Exception:
         pass
 
 
 @app.post("/ask")
-def ask(req: Ask):
+def ask(req: Ask, trace: bool = False):
+    """The contract in hackathon/API.md. /ask?trace=1 adds a "trace" field with the path of the answer (D-064)."""
     t0 = time.time()
     try:
-        out = pipeline.ask(req.question, req.user.model_dump(), req.conversation_id)
-        _log(t0, req.user.role, out)
-        return out
+        out = pipeline.ask(req.question, req.user.model_dump(), req.conversation_id, with_trace=True)
+        path = out.pop("trace")
+        _log(t0, req.user.role, out, path=path)
+        return {**out, "trace": path} if trace else out
     except Exception as e:
         traceback.print_exc()
         out = {"answer": "Sorry, I couldn't work that out. Please rephrase or give the claim number.", "value": None,

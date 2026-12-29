@@ -90,9 +90,10 @@ def _embed_scores(query: str, cand: list[int]) -> dict[int, float]:
 
 
 def search(query: str, role: str = "claims_executive", k: int = 6, where=None, include_inactive=False,
-           boost_authority=True) -> list[dict]:
+           boost_authority=True, version: str | None = None) -> list[dict]:
     ix = index()
-    cand = [i for i, d in enumerate(ix.docs) if visible(d, role, include_inactive) and (where is None or where(d))]
+    cand = [i for i, d in enumerate(ix.docs) if visible(d, role, include_inactive) and (where is None or where(d))
+            and not (version and d["doc_type"] == "wording" and d.get("version") != version)]
     q = tokens(query)
     lex = ix.bm25(q, cand)
     dense = _embed_scores(query, cand)
@@ -111,7 +112,16 @@ def search(query: str, role: str = "claims_executive", k: int = 6, where=None, i
     if os.environ.get("DEDUP_VERSIONS", "0") == "1":
         order = dedup_versions(order, ix)
     ranked = [ix.docs[i] for i, _ in order[:k]]
-    return follow_refs(ranked, role)
+    return follow_rules(ranked, query, role, version)
+
+
+def follow_rules(ranked: list[dict], query: str, role: str, version: str | None = None) -> list[dict]:
+    """Add the passages that decide the ones found: amendments, circulars, cited clauses and definitions, up to three
+    links away and in any file (graph.py, D-063). RULE_GRAPH=0 goes back to one step within the same file."""
+    if os.environ.get("RULE_GRAPH", "1") != "1":
+        return follow_refs(ranked, role)
+    from . import graph
+    return ranked + graph.walk(ranked, query, lambda c: visible(c, role), version)
 
 
 AUTHORITY_SCALE = float(os.environ.get("AUTHORITY_SCALE", 3000))
@@ -140,7 +150,7 @@ REF = re.compile(r"(?:see|under|in|per|as per)\s+(?:section\s+)?(\d{1,2}\.\d{1,2
 
 
 def follow_refs(ranked: list[dict], role: str) -> list[dict]:
-    """One hop: a chunk that points to a section, annexure or endorsement pulls that chunk in, from the same file."""
+    """The earlier version, kept for comparison. One hop: a chunk that points to a section, annexure or endorsement pulls that chunk in, from the same file."""
     out, seen = list(ranked), {d["id"] for d in ranked}
     ix = index()
     for d in ranked[:3]:

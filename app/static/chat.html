@@ -32,6 +32,12 @@ footer .row{max-width:880px;margin:0 auto;display:flex;gap:8px;align-items:cente
 .small{font-size:12px;color:var(--muted);max-width:880px;margin:6px auto 0}
 label.tog{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center}
 
+details.path{margin-top:8px}details.path summary{cursor:pointer;color:var(--brand);font-size:13px}
+details.path h4{margin:12px 0 4px;font-size:12.5px;color:var(--ink)}
+.steps{list-style:none;margin:8px 0 0;padding:0}.steps li{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:5px 0;border-bottom:1px solid var(--line)}
+.steps b{color:var(--ink);font-weight:600}.steps .ms{font-variant-numeric:tabular-nums;white-space:nowrap}.steps .d{grid-column:1/-1;overflow-wrap:anywhere}
+.path ul.plain{margin:0;padding-left:18px}.path ul.plain li{margin:3px 0;overflow-wrap:anywhere}.path .txt{display:block;color:var(--muted)}
+
 /* sign-in */
 #signin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;max-width:560px;width:100%;box-shadow:0 4px 18px rgba(20,30,40,.06)}
@@ -144,13 +150,21 @@ function signout(){cur=null;sessionStorage.removeItem('ls_user');if(window.speec
 function chip(q,cls){const b=document.createElement('button');b.className='chip '+cls;b.textContent=q;b.title=cls?'Guardrail demo: should be declined or masked':'Example question';b.onclick=()=>{$('q').value=q;send()};$('chips').appendChild(b)}
 function reset(){conv=newId();$('log').replaceChildren()}
 function add(cls,node){const m=document.createElement('div');m.className='msg '+cls;m.appendChild(node);$('log').appendChild(m);m.scrollIntoView({block:'end'})}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+const secs=ms=>ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s';
+function pathOf(t){const d=el('details','path');d.appendChild(el('summary','','How this answer was reached'));
+ const ol=el('ol','steps');for(const s of t.steps){const li=el('li');li.append(el('b','',s.name),el('span','ms',secs(s.ms)));if(s.detail)li.appendChild(el('span','d',s.detail));ol.appendChild(li)}d.appendChild(ol);
+ if(t.links.length){d.appendChild(el('h4','','How the rules connect'));const ul=el('ul','plain');for(const l of t.links)ul.appendChild(el('li','',l));d.appendChild(ul)}
+ if(t.passages.length){d.appendChild(el('h4','',`Passages considered (${t.passages.length})`));const ul=el('ul','plain');
+  for(const p of t.passages){const li=el('li','',p.source+(p.path?' (reached by a link)':''));if(p.text)li.appendChild(el('span','txt',p.text+(p.text.length>=240?'…':'')));ul.appendChild(li)}d.appendChild(ul)}
+ return d}
 async function send(){
  const q=$('q').value.trim();if(!q)return;$('q').value='';
  const ub=document.createElement('div');ub.className='bubble';ub.textContent=q;add('u',ub);
  const b=document.createElement('div');b.className='bubble';b.textContent='…';add('a',b);
  const t0=performance.now();
  try{
-  const r=await fetch('/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,user:user(),conversation_id:conv})});
+  const r=await fetch('/ask?trace=1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,user:user(),conversation_id:conv})});
   const a=await r.json();b.textContent=a.answer;
   const m=document.createElement('div');m.className='meta';
   const tags=document.createElement('div');
@@ -158,6 +172,7 @@ async function send(){
   if(a.value!==null&&a.value!==undefined){const t=document.createElement('span');t.className='tag val';t.textContent='value: '+a.value;tags.appendChild(t)}
   const t=document.createElement('span');t.className='tag';t.textContent=Math.round(performance.now()-t0)+' ms';tags.appendChild(t);m.appendChild(tags);
   if((a.sources||[]).length){const ul=document.createElement('ul');for(const s of a.sources){const li=document.createElement('li');li.textContent=s;ul.appendChild(li)}m.appendChild(ul)}
+  if(a.trace)m.appendChild(pathOf(a.trace));
   b.appendChild(m);
   if($('speak').checked&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(a.answer.replace(/₹/g,'rupees '));u.lang='en-IN';speechSynthesis.speak(u)}
  }catch(e){b.textContent='Could not reach the assistant: '+e}

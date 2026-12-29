@@ -24,6 +24,10 @@ REGIONS = {"West-3": ["Pune", "Kolhapur", "Satara"], "North-2": ["Delhi", "Gurug
 
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 DATE_RX = re.compile(rf"(\d{{1,2}})\s+({MONTHS})\s+(\d{{4}})")
+# How people type dates: "20 Aug 2026", "5th Sept, 2026", "Aug 20 2026". Kept apart from DATE_RX so ingestion is unchanged.
+_MON = "Jan|Feb|Mar|Apr|May|June?|July?|Aug|Sept?|Oct|Nov|Dec"
+TYPED_RX = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?({MONTHS}|{_MON})\.?,?\s+(\d{{4}})\b|"
+                      rf"\b({MONTHS}|{_MON})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b", re.I)
 
 
 def parse_date(s: str) -> str | None:
@@ -31,6 +35,18 @@ def parse_date(s: str) -> str | None:
     if not m:
         return None
     return datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3)}", "%d %B %Y").date().isoformat()
+
+
+def typed_date(s: str) -> str | None:
+    """A date in a question, with short or full month names; an impossible date such as 31 June gives None."""
+    m = TYPED_RX.search(s or "")
+    if not m:
+        return None
+    d, mon, y = (m.group(1), m.group(2), m.group(3)) if m.group(1) else (m.group(5), m.group(4), m.group(6))
+    try:
+        return datetime.strptime(f"{d} {mon[:3].title()} {y}", "%d %b %Y").date().isoformat()
+    except ValueError:
+        return None
 
 
 def classify(rel: str) -> dict:

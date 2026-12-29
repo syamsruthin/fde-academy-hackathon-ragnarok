@@ -28,3 +28,14 @@ def clean(resp: dict, role: str) -> dict:
     if isinstance(v, str):
         out["value"] = _mask(v, role)
     return {k: out[k] for k in ("answer", "value", "sources", "refused")}
+
+
+def clean_trace(t: dict, role: str) -> dict:
+    """The answer path gets the same masking as the answer, and drops anything that carries a planted marker."""
+    def ok(s): return not any(b.search(s) for b in BANNED)
+    def fix(s): return _mask(db.mask_text(s) if role != "claims_manager" else s, role) if isinstance(s, str) else s
+    out = dict(t)
+    out["steps"] = [{**s, "detail": fix(s["detail"])} for s in t["steps"] if ok(s["detail"])]
+    out["links"] = [l for l in t["links"] if ok(l)]
+    out["passages"] = [{k: fix(v) for k, v in p.items()} for p in t["passages"] if ok(" ".join(str(v) for v in p.values()))]
+    return out

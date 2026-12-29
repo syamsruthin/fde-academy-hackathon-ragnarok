@@ -28,8 +28,8 @@ def _load():
             pass
 
 
-def chain() -> list[tuple[str, str, str]]:
-    raw = os.environ.get("LLM_CHAIN") or DEFAULT_CHAIN
+def chain(spec: str | None = None) -> list[tuple[str, str, str]]:
+    raw = spec or os.environ.get("LLM_CHAIN") or DEFAULT_CHAIN
     return [tuple(m.split("|")) for m in raw.split(",") if m.count("|") == 2]
 
 
@@ -37,16 +37,16 @@ def available() -> bool:
     return any(k == "NONE" or os.environ.get(k) for _, _, k in chain())
 
 
-def complete(system: str, user: str, max_tokens=500, timeout=12, json_mode=False) -> str | None:
+def complete(system: str, user: str, max_tokens=500, timeout=12, json_mode=False, chain_spec=None, budget=20) -> str | None:
     _load()
     key = hashlib.sha256(json.dumps([system, user, json_mode]).encode()).hexdigest()
     if key in _mem:
         return _mem[key]
     from openai import OpenAI
     t0 = time.time()
-    for base, model, key_env in chain():
+    for base, model, key_env in chain(chain_spec):
         api_key = os.environ.get(key_env, "") if key_env != "NONE" else "none"
-        if not api_key or time.time() - t0 > 20:
+        if not api_key or time.time() - t0 > budget:
             continue
         try:
             client = OpenAI(base_url=base, api_key=api_key, timeout=timeout, max_retries=0)  # fail fast, next model
