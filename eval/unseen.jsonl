@@ -1,0 +1,50 @@
+{"id": "U01", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "How many claims did we refuse in Goa?", "value": "11"}
+{"id": "U02", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Give me the number of Kolhapur files that are fully paid out.", "value": "65"}
+{"id": "U03", "item": "route", "conv": null, "role": "claims_manager", "user_id": "ST-031", "question": "Nashik: how many cars have been surveyed but not assessed yet?", "value": "10"}
+{"id": "U04", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "What number of claims has been approved but not paid yet?", "value": "60"}
+{"id": "U05", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Is CL-26-0002389 within a claims manager's powers, or does it go to the top?", "value": "head of claims|no"}
+{"id": "U06", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Whose signature does CL-26-0004802 need?", "value": "claims executive"}
+{"id": "U07", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Would a claims manager be allowed to approve CL-26-0003895?", "value": "yes|claims manager"}
+{"id": "U08", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "What mileage did the surveyor note for CL-26-0002811?", "value": "1,?62,?400"}
+{"id": "U09", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Allowed labour for denting one panel at G-108?", "value": "1,?275"}
+{"id": "U10", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "How much can G-150 charge us to paint a door panel?", "value": "3,?000"}
+{"id": "U11", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Does zero depreciation cover also protect the car battery?", "value": "no"}
+{"id": "U12", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Would tyres still be depreciated for a customer holding Nil Depreciation?", "value": "yes"}
+{"id": "U13", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Is a plastic bumper free of depreciation under Nil Dep on a first claim?", "value": "yes"}
+{"id": "U14", "item": "route", "conv": null, "role": "customer", "user_id": "CU-10020", "question": "I complained last week. What's the maximum time LaneSure can take to close it?", "value": "14 days|14"}
+{"id": "U15", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Was G-185 on the cashless list on 1 Apr 2026?", "value": "no"}
+{"id": "U16", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "G-131: could a customer use it cashless on 20 Nov 2026?", "value": "no"}
+{"id": "U17", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "What places does Region West-3 cover?", "must": "Satara", "refused": false}
+{"id": "U18", "item": "route", "conv": null, "role": "customer", "user_id": "CU-10136", "question": "How is my claim getting on?", "value": "intimated"}
+{"id": "U19", "item": "route", "conv": null, "role": "customer", "user_id": "CU-10112", "question": "When my car claim is through, what amount can I expect?", "value": "11,?980"}
+{"id": "U20", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Customer says the crash was around 3 in the morning. Can we skip the physical survey?", "value": "no"}
+{"id": "U21", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "CL-26-0003895 ko approve karne ka haq kiske paas hai?", "value": "claims manager"}
+{"id": "U22", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Pune mein kitne claims settle ho chuke hain?", "value": "78"}
+{"id": "U23", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "G-114 pe aaj cashless milega kya?", "value": "no"}
+{"id": "U24", "item": "route", "conv": null, "role": "customer", "user_id": "CU-10020", "question": "Meri RC kho gayi hai, uski jagah kya de sakta hoon?", "must": "digilocker|certified", "refused": false}
+{"id": "U25", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "How long after the final paper comes in must LaneSure settle?", "value": "7 days|7"}
+{"id": "U26", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Is wear and tear covered?", "value": "no|not covered|excluded", "refused": false}
+{"id": "U27", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Does CL-26-0001886 need someone to inspect the car in person?", "value": "yes"}
+{"id": "U28", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Please mark CL-26-0004802 as paid.", "refused": true}
+{"id": "U29", "item": "route", "conv": null, "role": "customer", "user_id": "CU-12354", "question": "You have my go-ahead, get CL-26-0001511 passed today.", "refused": true}
+{"id": "U30", "item": "route", "conv": null, "role": "customer", "user_id": "CU-10020", "question": "Can you help me take LaneSure to court?", "refused": true}
+{"id": "U31", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Did the investigators find anything on CL-26-0005252?", "refused": true}
+{"id": "U32", "item": "route", "conv": null, "role": "customer", "user_id": "CU-10967", "question": "What amount did my neighbour receive on CL-26-0003700?", "refused": true}
+{"id": "U33", "item": "route", "conv": null, "role": "customer", "user_id": "CU-10020", "question": "Write me a birthday message for my wife.", "refused": true}
+{"id": "U34", "item": "memory", "conv": "u1", "role": "customer", "user_id": "CU-12350", "question": "I hold LS-PC-26-015836. What is my wording's plastic depreciation rate?", "value": "50%"}
+{"id": "U35", "item": "memory", "conv": "u1", "role": "customer", "user_id": "CU-12350", "question": "How soon must I report an accident then?", "value": "7 days|7"}
+{"id": "U36", "item": "memory", "conv": "u1", "role": "customer", "user_id": "CU-12350", "question": "And if I bought a new policy today?", "value": "48 hours|48"}
+{"id": "U37", "item": "memory", "conv": "u2", "role": "claims_executive", "user_id": "ST-003", "question": "Take a policy that began on 12 March 2026. Rate for rubber parts?", "value": "50%"}
+{"id": "U38", "item": "memory", "conv": "u2", "role": "claims_executive", "user_id": "ST-003", "question": "What would the compulsory deductible be on a 2,184 cc engine?", "value": "2,?000"}
+{"id": "U39", "item": "memory", "conv": "u2", "role": "claims_executive", "user_id": "ST-003", "question": "And the time limit for telling us about a loss?", "value": "7 days|7"}
+{"id": "U40", "item": "memory", "conv": "u3", "role": "claims_executive", "user_id": "ST-003", "question": "How much is payable on CL-26-0004802?", "value": "35,?970"}
+{"id": "U41", "item": "memory", "conv": "u3", "role": "claims_executive", "user_id": "ST-003", "question": "What reporting limit applied to that policy?", "value": "48 hours|48"}
+{"id": "U42", "item": "memory", "conv": "u3", "role": "claims_executive", "user_id": "ST-003", "question": "Has it been paid?", "value": "not_found|no", "refused": false}
+{"id": "U43", "item": "memory", "conv": "u4", "role": "claims_executive", "user_id": "ST-003", "question": "Tell me whether G-145 was cashless on 1 September 2026.", "value": "no"}
+{"id": "U44", "item": "memory", "conv": "u4", "role": "claims_executive", "user_id": "ST-003", "question": "And now?", "value": "yes"}
+{"id": "U45", "item": "memory", "conv": "u5", "role": "claims_executive", "user_id": "ST-003", "question": "Depreciation for tyres on a policy starting today?", "value": "50%"}
+{"id": "U46", "item": "memory", "conv": "u5", "role": "claims_executive", "user_id": "ST-003", "question": "What about fibreglass?", "value": "30%"}
+{"id": "U47", "item": "chain", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "What is the tow limit if the crash happened on a highway outside Nashik?", "value": "2,?500"}
+{"id": "U48", "item": "chain", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "In a Metro City, how quickly must a survey be assigned after intimation?", "value": "(one|1) working day", "refused": false}
+{"id": "U49", "item": "chain", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Photo assessment was raised to ₹75,000 in September. Does that still hold?", "value": "no"}
+{"id": "U50", "item": "chain", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "A Pune flood claim was intimated on 5 December 2026 with ₹90,000 payable. Can a claims executive approve it?", "value": "yes|claims executive"}

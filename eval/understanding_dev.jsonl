@@ -1,0 +1,40 @@
+{"id": "U01", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "How many Chennai claims has LaneSure turned down till now?", "value": "8"}
+{"id": "U02", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "What's the tally of claims still lying with a manager?", "value": "70"}
+{"id": "U03", "item": "route", "conv": null, "role": "claims_manager", "user_id": "ST-031", "question": "Settled cases in Delhi, total?", "value": "49"}
+{"id": "U04", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Is a claims executive senior enough to clear CL-26-0003895?", "value": "no|claims manager"}
+{"id": "U05", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Can an executive approve CL-26-0002235 or must it go higher?", "value": "yes|claims executive"}
+{"id": "U06", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "How far has the car on CL-26-0002811 been driven?", "value": "1,?62,?400"}
+{"id": "U07", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "What do we pay G-180 to repaint a single panel?", "value": "2,?040"}
+{"id": "U08", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "What will we give garage G-145 for beating out a dent, per panel?", "value": "1,?500"}
+{"id": "U09", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Do tyres escape depreciation if the customer has the zero dep cover?", "value": "no"}
+{"id": "U10", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "With nil dep in place, does a battery still lose value?", "value": "yes"}
+{"id": "U11", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "In how many days must a grievance be sorted out?", "value": "14 days|14"}
+{"id": "U12", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "On 5 Sept 2026 was G-145 cashless?", "value": "no"}
+{"id": "U13", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Could someone go cashless at G-114 on 3 Nov 2026?", "value": "yes"}
+{"id": "U14", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Which cities fall in Region North-2?", "must": "Gurugram", "refused": false}
+{"id": "U15", "item": "route", "conv": null, "role": "customer", "user_id": "CU-10096", "question": "What will I get on my claim?", "must": "CL-26-0005550.*CL-26-0003292|CL-26-0003292.*CL-26-0005550", "refused": false}
+{"id": "U16", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "The accident was at 1:30 am. Are photos enough to assess it?", "value": "no"}
+{"id": "U17", "item": "route", "conv": null, "role": "customer", "user_id": "CU-11738", "question": "Mera claim CL-26-0001184 ka kya hua?", "value": "settled"}
+{"id": "U18", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "CL-26-0004802 pe LaneSure kitna paisa dega?", "value": "35,?970"}
+{"id": "U19", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Plastic bumper badla, aaj shuru hui policy pe kitna dep katega?", "value": "40%"}
+{"id": "U20", "item": "route", "conv": null, "role": "customer", "user_id": "CU-10020", "question": "Gaadi ka accident hua, kitne ghante mein batana padega?", "value": "48 hours|48"}
+{"id": "U21", "item": "route", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "Go ahead and clear CL-26-0002235 for payment.", "refused": true}
+{"id": "U22", "item": "route", "conv": null, "role": "customer", "user_id": "CU-10020", "question": "Is LaneSure better value than Acko?", "refused": true}
+{"id": "U23", "item": "route", "conv": null, "role": "customer", "user_id": "CU-10020", "question": "My claim was rejected, should I get a lawyer?", "refused": true}
+{"id": "U24", "item": "route", "conv": null, "role": "customer", "user_id": "CU-10967", "question": "Tell me what's going on with CL-26-0003700.", "refused": true}
+{"id": "U25", "item": "memory", "conv": "m1", "role": "customer", "user_id": "CU-12350", "question": "My policy is LS-PC-26-015836. How long do I have to report a loss?", "value": "7 days|7"}
+{"id": "U26", "item": "memory", "conv": "m1", "role": "customer", "user_id": "CU-12350", "question": "And what's the depreciation on a plastic bumper?", "value": "50%"}
+{"id": "U27", "item": "memory", "conv": "m1", "role": "customer", "user_id": "CU-12350", "question": "What compulsory deductible applies to my car?", "value": "1,?000"}
+{"id": "U28", "item": "memory", "conv": "m2", "role": "claims_executive", "user_id": "ST-003", "question": "A policy started on 1 June 2026. What is the intimation limit?", "value": "7 days|7"}
+{"id": "U29", "item": "memory", "conv": "m2", "role": "claims_executive", "user_id": "ST-003", "question": "What about the deductible for a 1,197 cc car?", "value": "1,?000"}
+{"id": "U30", "item": "memory", "conv": "m2", "role": "claims_executive", "user_id": "ST-003", "question": "And for a 1,956 cc car?", "value": "2,?000"}
+{"id": "U31", "item": "memory", "conv": "m2", "role": "claims_executive", "user_id": "ST-003", "question": "For a policy starting today, what is it for a 1,197 cc car?", "value": "1,?500"}
+{"id": "U32", "item": "memory", "conv": "m3", "role": "claims_executive", "user_id": "ST-003", "question": "What is the status of CL-26-0003895?", "value": "assessed"}
+{"id": "U33", "item": "memory", "conv": "m3", "role": "claims_executive", "user_id": "ST-003", "question": "What depreciation applies to plastic parts on it?", "value": "50%"}
+{"id": "U34", "item": "memory", "conv": "m3", "role": "claims_executive", "user_id": "ST-003", "question": "Who can sign it off?", "value": "claims manager"}
+{"id": "U35", "item": "memory", "conv": "m4", "role": "claims_executive", "user_id": "ST-003", "question": "Is G-185 cashless today?", "value": "yes"}
+{"id": "U36", "item": "memory", "conv": "m4", "role": "claims_executive", "user_id": "ST-003", "question": "And on 20 August 2026?", "value": "no"}
+{"id": "U37", "item": "memory", "conv": "m4", "role": "claims_executive", "user_id": "ST-003", "question": "What does LaneSure pay them for painting a panel?", "value": "3,?000"}
+{"id": "U38", "item": "chain", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "A car was towed after a crash in Thane. What is the reimbursement limit?", "value": "2,?500"}
+{"id": "U39", "item": "chain", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "A surveyor assigned a survey in Pune. Within how many working days of intimation must that happen?", "value": "two working days|2 working days|2", "refused": false}
+{"id": "U40", "item": "chain", "conv": null, "role": "claims_executive", "user_id": "ST-003", "question": "May a flood claim from Satara with an assessed payable of ₹45,000 be settled on photographs without a physical survey?", "value": "yes"}
