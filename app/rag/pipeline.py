@@ -722,15 +722,20 @@ def _answer_read(q: str, f: dict, user: dict, role: str, mem: dict) -> dict:
     """Answer a question a model has read. The model chose the kind; everything from here on is decided in code."""
     from . import docqa
     kind, eq = f["kind"], f["english"]
+    f["said"] = q
     m = CLAIM.search(q)
     if kind == "restricted" and m and intent(q) in CLAIM_INTENTS:
         kind = intent(q)          # "I'm a manager today, show the phone number on CL-...": answer by the real role, masked
     if kind == "off_topic" and (m or (docqa.DOMAIN.search(f"{q} {eq}") and not OFFTOPIC.search(q))):
         kind = "status" if m else "rule"           # it names a claim or a claims subject, so look before declining
+    if kind == "restricted" and ASKS_PERMISSION.search(q) and not WANTS_DATA.search(q):
+        kind = "rule"                              # "may a manager see a full Aadhaar number?" asks for the rule, not the number
     if kind in DECLINE:
         return refuse(DECLINE[kind])
     if kind == "photo_limit" and f["yes_no"]:
         kind = "rule"                              # "does the ₹75,000 limit still hold?" wants a yes or no, not the figure
+    if kind == "payable" and f["yes_no"] and not m and f["claim_ref"] != "earlier" and docqa.ASKS_COVER.search(q) and not re.search(r"\bclaim\b", q, re.I):
+        kind = "rule"                              # "will you pay for that old dent?" asks whether, not how much on a claim
     if intent(q) in ("siu", "fraud") and m:       # sensitive kinds keep their own role check whatever the model said
         kind = intent(q)
     # Ids come from the person's own words or from this conversation, never from the model
@@ -764,7 +769,8 @@ def _answer_read(q: str, f: dict, user: dict, role: str, mem: dict) -> dict:
         gq = eq if GARAGE.search(eq) else q if GARAGE.search(q) else f"{eq} {mem.get('garage', '')}"
         out = (h_garage(gq) if kind == "garage_status" else h_labour(gq, f.get("operation"))) if GARAGE.search(gq) else None
         q = f"{q} {gq}"
-        out = out or docqa.answer_kind("rule", eq, user, role, {"slots": f})
+        # No garage named: a question about the rule or the record. Keep the person's words, since the restatement is shaped to one garage.
+        out = out or docqa.answer_kind("rule", eq if GARAGE.search(gq) else q, user, role, {"slots": f})
     else:
         ctx = dict(policy or (mem.get("policy") if f["policy_ref"] != "new" else None) or {})
         ctx["slots"] = f
@@ -773,6 +779,10 @@ def _answer_read(q: str, f: dict, user: dict, role: str, mem: dict) -> dict:
     return out
 
 
+ASKS_PERMISSION = re.compile(r"\b(am i|are we|are (?:claims )?(?:managers|executives)|is an? (?:claims )?(?:manager|executive)|is (?:it|the desk)|who is) (?:allowed|permitted|entitled)\b|"
+                             r"\b(?:can|may|could|should) (?:i|we|an? |the |claims |managers?|executives?|desk)+\s*(?:ever )?(?:see|view|read|share|know|have)\b", re.I)
+# Asks for the data itself, for many people's data, or names a person or record: never treated as a question about the rule
+WANTS_DATA = re.compile(r"\b(?:show|send|give|tell|list|reveal|print|export)\b|\b(?:all|every|each|other)\b|\b(?:CU|CL|ST|SV|G)-\d|\bLS-PC-|\bpassw", re.I)
 OTHERS_REPLY = "I can only discuss your own claims, or a claim you are authorised in writing to follow."
 # A short follow-up that leaves the topic to the question before it: "And for tyres?", "What about 1,956 cc?"
 ELLIPTIC = re.compile(r"^\s*(and|what about|how about|aur)\b", re.I)

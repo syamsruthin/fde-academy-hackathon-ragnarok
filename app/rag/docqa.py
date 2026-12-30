@@ -304,10 +304,21 @@ VERBS = set("submit submitted provide provided produce send sent upload uploaded
              "share shared apply applied happens arrange arranged contact contacted attach attached".split())
 
 
+# "Will you pay for a dent...", "is ... covered": the general exceptions decide these whatever words the question uses
+HARM = r"(?:damag\w*|dents?|dented|scratch\w*|loss|repairs?|repaired|repaint\w*|crash\w*|accident|collision|theft|stolen|engine|gearbox|breakdown|failure)"
+ASKS_COVER = re.compile(rf"\bcover|\bexclu|\bexcept|\b(?:pay|pays|paid|payable|claim|claimed|claimable|reimburse\w*|compensat\w*)\b.{{0,60}}\b{HARM}\b|"
+                        rf"\b{HARM}\b.{{0,120}}\b(?:pay|paid|payable|claimed|claimable|reimbursed|compensated)\b", re.I)
+# An add-on turns on all of its own short clauses (what it covers, what it leaves out, how often), so naming it brings them all
+ADDONS = [(re.compile(r"\b(?:nil|zero)[ -]?dep", re.I), "N"), (re.compile(r"\bconsumables? (?:add-?on|cover)", re.I), "K"), (re.compile(r"\bengine protect", re.I), "P")]
+QUOTES = re.compile(r"\b(faq|brochure|website|leaflet|advert\w*)\b", re.I)
+
+
 def q_retrieve(q, user, role, ctx=None):
     other = [c for c in chunks() if c["status"] == "other_insurer"]
-    missing = unsupported_terms(q, role)
     slots = (ctx or {}).get("slots")            # set when a model has read the question, so its topic is already judged
+    said = (slots or {}).get("said") or q
+    # a word only the model's restatement used says nothing about what the person asked
+    missing = [w for w in unsupported_terms(q, role) if w in said.lower()]
     if not slots and not DOMAIN.search(q) and (missing or len(re.findall(r"[a-z]{3,}", q.lower())) <= 6):
         return {"answer": "I can only help with LaneSure motor claims, policies and the rules that apply to them.",
                 "value": None, "sources": [], "refused": True}
@@ -326,7 +337,12 @@ def q_retrieve(q, user, role, ctx=None):
     # One wording governs a policy (clause A2), so search only that version unless the question compares versions
     version = None if re.search(r"\bv\d\b|\bversions?\b|\bcompar|\bdiffer|\b(old|older|previous|earlier) (policy )?wording", q, re.I) else w.version
     hits = retrieve.search(q, role, k=6, version=version)
-    if re.search(r"\bcover|\bexclu|\bexcept", q, re.I):
+    for rx, letter in ADDONS:
+        if rx.search(q):
+            have = {h["id"] for h in hits}
+            hits += [{**c, "_path": f"add-on named → its clauses → {graph.name(c)}"} for c in chunks() if c["doc_type"] == "addon_wording"
+                     and c["id"] not in have and c["status"] == "in_force" and re.match(rf"clause {letter}\d", c["locator"])]
+    if ASKS_COVER.search(q):
         # Whether something is covered always turns on the general exceptions too, however little their words match
         have = {h["id"] for h in hits}
         hits += [{**c, "_path": f"cover question → check → {graph.name(c)}"} for c in chunks() if c["doc_type"] == "wording" and c["id"] not in have
@@ -342,13 +358,23 @@ def q_retrieve(q, user, role, ctx=None):
             return f"{h['source']} (heading \"{h['heading']}\", type {h['doc_type']}, status {h['status']}{', ' + dates if dates else ''})" + (f" LINKED: {h['_path']}" if h.get("_path") else "")
         srcs = "\n\n".join(f"[{i+1}] {head(h)}\n<<<\n{h['text'][:1500]}\n>>>" for i, h in enumerate(hits))
         note = "" if not version else f"\n\nThe policy wording that governs this question is version {version[1:]} ({why})."
-        note += (f"\n\nThese words of the question appear in no LaneSure document: {', '.join(missing[:3])}. Answer only if a "
-                f"source clearly states the rule for the same thing under other words; otherwise reply NOT_FOUND.") if missing else ""
-        out = llm.complete(SYSTEM, f"Question: {q}\n\nSources:\n{srcs}{note}")
+        if missing and ASKS_COVER.search(q):       # the person describes an event; clauses are meant to be applied to events
+            note += (f"\n\nThese words of the question appear in no LaneSure document: {', '.join(missing[:3])}. If they only describe what happened to the "
+                     "insured vehicle or how it was used, apply the cover clause and the exceptions to those facts. If the thing lost or the cost "
+                     "claimed is not the insured vehicle and no source deals with it, reply NOT_FOUND.")
+        elif missing:
+            note += (f"\n\nThese words of the question appear in no LaneSure document: {', '.join(missing[:3])}. Answer only if a "
+                     "source clearly states the rule for the same thing under other words; otherwise reply NOT_FOUND.")
+        quoted = QUOTES.search(said)
+        if quoted:
+            note += (f"\n\nThe person quotes the {quoted.group(1)}, which has no authority. Judge whether what it says is right by the policy wording and the "
+                     "add-on clauses: if they limit it in any way, it is not right, so the answer is no.")
+        ask = said if quoted else q                # restated, it can turn into "does the FAQ say that?", which is a different question
+        out = llm.complete(SYSTEM, f"Question: {ask}\n\nSources:\n{srcs}{note}")
         trace.step("Write the answer", f"model wrote it from the passages; wording {version or 'versions compared'}" if out else "no model answered")
         if out:
             trace.note(written_by="model")
-            if out.strip().startswith("NOT_FOUND"):
+            if out.strip().startswith("NOT_FOUND") or re.search(r"^\W*NOT_FOUND\W*$", out, re.M):      # some replies explain first
                 return reply("LaneSure's documents do not answer this, so I won't guess.", "not_found", [])
             val = re.search(r"VALUE:\s*(.+)", out)
             line = re.search(r"SOURCES?:\s*([\d\s,\[\]and]+)", out)

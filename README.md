@@ -61,7 +61,7 @@ Deploy: Vercel (`vercel.json`, `api/index.py`) or Google Cloud Run (`Dockerfile`
 | RAGnarök scenarios, from [SCORECARD.md](SCORECARD.md) | 110 of 110 on the live Vercel URL; also 110 locally with no LLM ([eval/SCORECARD_local_no_llm.md](eval/SCORECARD_local_no_llm.md)); voice (D9) in the video |
 | Retrieval test set, 61 questions (`python tools/retrieval_eval.py`) | recall@5 89%, recall@1 57% (BM25 alone: 72% / 46%) |
 | Unseen questions, 50, written before the code ([eval/UNSEEN_first_run.md](eval/UNSEEN_first_run.md)) | 45 of 50 on the first run; 25 before the 29 December changes |
-| Ragas, 30 questions, checked before every production deploy ([eval/ragas/REPORT.md](eval/ragas/REPORT.md)) | faithfulness 0.80, context recall 0.82, answer correctness 0.56 |
+| Ragas, 30 questions, checked before every production deploy ([eval/ragas/REPORT.md](eval/ragas/REPORT.md)) | faithfulness 0.78, context recall 0.96, answer correctness 0.63 |
 | Linked rules, 15 questions ([eval/LINKS.md](eval/LINKS.md)) | every passage needed is found for 14, against 7 before |
 
 The details are in [EVALUATION.md](EVALUATION.md), the product brief in [PRD.md](PRD.md) and the key decisions in [DECISIONS.md](DECISIONS.md) (full log: [DecisionLog.md](DecisionLog.md), progress: [WorkLog.md](WorkLog.md)).

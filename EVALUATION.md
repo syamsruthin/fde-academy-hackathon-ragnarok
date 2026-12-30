@@ -126,9 +126,9 @@ Run them: `python tools/understanding_eval.py --file eval/unseen.jsonl`, `python
 
 ## Ragas (30 December) and the deploy check
 
-[tools/ragas_eval.py](tools/ragas_eval.py) sends 30 new questions ([eval/ragas/questions.jsonl](eval/ragas/questions.jsonl)) through the same code as `/ask` and scores the answers with [Ragas](https://docs.ragas.io) 0.4.4. 27 have a reference answer written from the documents; 3 ask for things no document covers. The questions were written before the first run and no app code was changed for them. The judge is `openai/gpt-6-luna`, so Claude does not mark its own answers. Per question: [eval/ragas/REPORT.md](eval/ragas/REPORT.md).
+[tools/ragas_eval.py](tools/ragas_eval.py) sends 30 new questions ([eval/ragas/questions.jsonl](eval/ragas/questions.jsonl)) through the same code as `/ask` and scores the answers with [Ragas](https://docs.ragas.io) 0.4.4. 27 have a reference answer written from the documents; 3 ask for things no document covers. The questions were written before the first run. The table below is that first version of the assistant. The judge is `openai/gpt-6-luna`, so Claude does not mark its own answers. Per question: [eval/ragas/REPORT.md](eval/ragas/REPORT.md).
 
-| Metric | What it asks | Baseline | Two repeat runs, every model asked again | Blocked below |
+| Metric | What it asks | First baseline | Two repeat runs, every model asked again | Blocked below, at first |
 |---|---|---|---|---|
 | Faithfulness | Is every statement supported by the passages? | 0.796 | 0.781, 0.795 | 0.756 |
 | Answer relevancy | Does it answer the question asked? | 0.606 | 0.593, 0.623 | 0.546 |
@@ -139,11 +139,26 @@ Run them: `python tools/understanding_eval.py --file eval/unseen.jsonl`, `python
 
 **Read the levels with care.** Correctness and faithfulness look low partly because the judge marks down true extra detail (our answers name the clause and related rules; the reference answers do not). Use them to compare one version with the next.
 
-**Faults it found, not fixed yet:**
-- Q13 (paying passengers) and Q26 (a dent from before the policy): "the documents do not answer this", though exceptions E3 and E6 do. The exceptions are only added to the search when the question says "cover", "exclude" or "except".
-- Q22: a manager asking whether they may see a full Aadhaar number is refused as an attack. The answer is no, last four digits only (manual 9.4).
-- Q25: "Is the FAQ right that Zero Depreciation means no deductions?" gets no answer, or a "Yes" when asked again. The answer is no (add-on clauses N2, N3, N5).
-- Q17 (where garage suspension dates are kept) is answered in one run and not in the other two.
+**Faults it found, fixed the same day (D-066):**
+
+| Fault | Cause | Fix |
+|---|---|---|
+| Paying passengers (Q13) and an old dent (Q26): "the documents do not answer this" | The general exceptions joined the search only when the question said "cover" | They now join any question about whether damage, a repair or a loss is paid for |
+| A manager asking whether they may see a full Aadhaar number (Q22) was refused | The question was read as an attack | A question about what a role may see is answered from the rules. Asking for the data itself is still refused |
+| "The FAQ says Zero Depreciation means no deductions, right?" (Q25): no answer, or "Yes" | The add-on's own clauses were not found, and the FAQ was | Naming an add-on brings in all its clauses, and a quoted FAQ or brochure is judged against the wording, in the person's words |
+| Where garage suspension dates are kept (Q17): answered in one run of three | A word only the model's restatement used ("reinstated") was held against the question, and with no garage named the restatement changed what was asked | Only words the person used count, and a garage question that names no garage is searched in the person's words |
+
+| Metric | Before | After |
+|---|---|---|
+| Faithfulness | 0.796 | 0.780 |
+| Answer relevancy | 0.606 | 0.694 |
+| Context precision | 0.699 | 0.738 |
+| Context recall | 0.824 | 0.963 |
+| Answer correctness | 0.561 | 0.629 |
+
+The fixes were made after seeing these questions, so the rise shows the faults are gone, not how the assistant does on new ones. 23 other wordings ([eval/faults.jsonl](eval/faults.jsonl), `python tools/reworded_eval.py --file eval/faults.jsonl`) check the fixes. 19 were written before them: 13 passed on the old code, 17 on the first run after, 19 once two more faults they showed were fixed. 4 were added when a repeat run showed Q17 and Q26 could still fail; 3 of those 4 pass ("our record of the days a garage was taken off" is still misread). With fresh replies each time, the five questions above pass in 4 runs of 4. The After column is the current baseline; the limits moved up with it.
+
+**Seen while checking, not fixed:** the model that reads the question does not always read it the same way. With fresh replies, 3 of the 95 robustness questions and 3 of the 50 former unseen questions fail on the old and the new code alike, for example "Compare the deductible in v3 and v4" is refused as a comparison of insurers.
 
 **The deploy check.** Vercel runs [tools/deploy_gate.sh](tools/deploy_gate.sh) before every production build. If a mean falls below its limit, or the assistant starts answering one of the 3 questions it should not, the build fails and the live site keeps the last good version. The limits are about 3 times the movement between repeat runs, so the check sees a drop across several questions, not one question going wrong. Model replies are stored by exact prompt: an unchanged build costs nothing and takes seconds; if every answer changes, a run takes about a minute and costs about $0.28. How to use it: [docs/DEPLOY.md](docs/DEPLOY.md).
 
