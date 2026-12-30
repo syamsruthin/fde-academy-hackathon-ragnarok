@@ -49,6 +49,7 @@ Note: entries stamped 19 Dec 12:20 AM to 1:40 AM by the first build session ran 
 | 29 Dec 10:30 PM | Claude (cloud) | Design changes after the comparison with the top three: model-first reading (D-061), policy memory (D-062), rule graph (D-063), answer path (D-064); dates like "20 Aug 2026" are read | Scorer 110/110 with and without a model, unseen set 45/50 on its first run (25 before) | |
 | 30 Dec | Claude (cloud) | Ragas evaluation (30 questions) and the check before each production deploy (D-065) | Baseline and 2 repeat runs in [EVALUATION.md](EVALUATION.md). Tested on Vercel previews: an untagged preview deploys, a check that cannot pass fails the build. Four faults and one unsteady answer found in the assistant, not fixed | Fix them, then raise the baseline |
 | 30 Dec | Claude (cloud) | Fixed the faults Ragas found (D-066) and raised the baseline | Context recall 0.82 to 0.96, correctness 0.56 to 0.63; scenarios 110/110, guardrails 44/44, new wordings 22/23 | The reader is unsteady on a few questions (EVALUATION.md) |
+| 30 Dec | Claude (cloud) | Reranker and shorter document answers, approved by the user (D-067); new baseline for the deploy check | Faithfulness 0.78 to 0.89, context precision 0.74 to 0.88, correctness 0.63 to 0.74; scenarios 110/110, guardrails 44/44, robustness 93/95 | OpenRouter key nearly out of credit; the question reader still varies between runs |
 
 ## Scorer runs
 

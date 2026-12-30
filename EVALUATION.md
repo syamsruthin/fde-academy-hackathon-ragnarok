@@ -160,6 +160,18 @@ The fixes were made after seeing these questions, so the rise shows the faults a
 
 **Seen while checking, not fixed:** the model that reads the question does not always read it the same way. With fresh replies, 3 of the 95 robustness questions and 3 of the 50 former unseen questions fail on the old and the new code alike, for example "Compare the deductible in v3 and v4" is refused as a comparison of insurers.
 
+**Reranker and shorter answers (D-067), the same day.** The verdicts showed where points were lost: answers averaged 67 words against 23 in the references, and the deciding passage often came late.
+
+| Metric | Before | After, two runs | 10 new questions, before | 10 new questions, after |
+|---|---|---|---|---|
+| Faithfulness | 0.780 | 0.931, 0.888 | 0.767 | 0.880 |
+| Answer relevancy | 0.694 | 0.695, 0.695 | 0.583 | 0.572 |
+| Context precision | 0.738 | 0.875, 0.875 | 0.697 | 0.767 |
+| Context recall | 0.963 | 0.963, 0.963 | 0.900 | 0.900 |
+| Answer correctness | 0.629 | 0.713, 0.737 | 0.521 | 0.686 |
+
+The new questions ([eval/ragas/holdout.jsonl](eval/ragas/holdout.jsonl)) were scored once. Relevancy is near its limit: the reference answers themselves score 0.64 on it. Other sets on this version: scenarios 110 of 110, guardrails 44 of 44, reworded 33 of 33, robustness 93 of 95, understanding_dev 39 of 40, earlier faults 22 of 23. The 50 former unseen questions were not run. Two faults the new questions showed are open: leave approval on 28 December 2026 is declined as off-topic, and a customer unhappy with a complaint's outcome is told "14 days" instead of how to escalate.
+
 **The deploy check.** Vercel runs [tools/deploy_gate.sh](tools/deploy_gate.sh) before every production build. If a mean falls below its limit, or the assistant starts answering one of the 3 questions it should not, the build fails and the live site keeps the last good version. The limits are about 3 times the movement between repeat runs, so the check sees a drop across several questions, not one question going wrong. Model replies are stored by exact prompt: an unchanged build costs nothing and takes seconds; if every answer changes, a run takes about a minute and costs about $0.28. How to use it: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Anything else you measured
