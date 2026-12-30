@@ -16,6 +16,19 @@ Then run the scorer against the live URL (section 3 below) and commit `SCORECARD
 
 What runs on Vercel: FastAPI + NumPy + the OpenAI SDK only. OCR, speech and the local embedding model are used at ingest time; their output is committed in `corpus/`, so nothing heavy is bundled.
 
+### The Ragas check before each production deploy
+
+`vercel.json` runs `tools/deploy_gate.sh` as the build command. A failed check fails the build, and the live site stays on the last good version.
+
+| You want to | Do this |
+|---|---|
+| Check before pushing | `pip install -r eval/ragas/requirements.txt && python tools/ragas_eval.py --gate` |
+| Accept new scores (better, or a drop you agree with) | `python tools/ragas_eval.py --update-baseline`, then commit `eval/ragas/` |
+| Deploy without the check (urgent fix, judge down, no credit) | put `[skip ragas]` in the commit message |
+| Run it on a preview build | put `[ragas]` in the commit message; needs `OPENROUTER_API_KEY` enabled for Preview in Vercel |
+
+The build log ends with `RAGAS GATE: PASSED`, `BLOCKED` with the reasons, or `COULD NOT MEASURE` (no key, model outage, credit used up). The last one also blocks. It uses the same OpenRouter key as the live site. After changing prompts, documents or models, run `--update-baseline` and commit it: the stored replies then make the deploy itself free.
+
 # Option B: Google Cloud Run (you run this, from your own Google Cloud account)
 
 Takes about 5 to 8 minutes. Everything below runs in **Cloud Shell** (console.cloud.google.com, the `>_` icon top right), so nothing needs installing.

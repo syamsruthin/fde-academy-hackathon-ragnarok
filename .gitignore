@@ -13,3 +13,6 @@ venv/
 .DS_Store
 answers.jsonl
 .models/
+
+# Made by tools/deploy_gate.sh
+public/

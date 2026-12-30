@@ -1,0 +1,4 @@
+ragas==0.4.4
+instructor==1.18.0
+openai==3.76.1
+numpy

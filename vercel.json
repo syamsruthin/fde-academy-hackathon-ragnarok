@@ -1,5 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "bash tools/deploy_gate.sh",
+  "outputDirectory": "public",
   "functions": {
     "api/index.py": {
       "maxDuration": 60,
@@ -7,5 +9,10 @@
       "includeFiles": "{app,corpus,data}/**"
     }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ]
 }

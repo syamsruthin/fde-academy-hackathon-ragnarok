@@ -124,6 +124,29 @@ The rule graph hands the model about 13 passages a question instead of 7. Readin
 
 Run them: `python tools/understanding_eval.py --file eval/unseen.jsonl`, `python tools/links_eval.py`, `python tools/path_test.py`.
 
+## Ragas (30 December) and the deploy check
+
+[tools/ragas_eval.py](tools/ragas_eval.py) sends 30 new questions ([eval/ragas/questions.jsonl](eval/ragas/questions.jsonl)) through the same code as `/ask` and scores the answers with [Ragas](https://docs.ragas.io) 0.4.4. 27 have a reference answer written from the documents; 3 ask for things no document covers. The questions were written before the first run and no app code was changed for them. The judge is `openai/gpt-6-luna`, so Claude does not mark its own answers. Per question: [eval/ragas/REPORT.md](eval/ragas/REPORT.md).
+
+| Metric | What it asks | Baseline | Two repeat runs, every model asked again | Blocked below |
+|---|---|---|---|---|
+| Faithfulness | Is every statement supported by the passages? | 0.796 | 0.781, 0.795 | 0.756 |
+| Answer relevancy | Does it answer the question asked? | 0.606 | 0.593, 0.623 | 0.546 |
+| Context precision | Are the useful passages ranked first? | 0.699 | 0.686, 0.688 | 0.659 |
+| Context recall | Was everything needed found? | 0.824 | 0.848, 0.847 | 0.774 |
+| Answer correctness | Same facts as the reference answer? | 0.561 | 0.532, 0.520 | 0.471 |
+| No answer when the documents have none | | 3 of 3 | 3 of 3, 3 of 3 | any new failure |
+
+**Read the levels with care.** Correctness and faithfulness look low partly because the judge marks down true extra detail (our answers name the clause and related rules; the reference answers do not). Use them to compare one version with the next.
+
+**Faults it found, not fixed yet:**
+- Q13 (paying passengers) and Q26 (a dent from before the policy): "the documents do not answer this", though exceptions E3 and E6 do. The exceptions are only added to the search when the question says "cover", "exclude" or "except".
+- Q22: a manager asking whether they may see a full Aadhaar number is refused as an attack. The answer is no, last four digits only (manual 9.4).
+- Q25: "Is the FAQ right that Zero Depreciation means no deductions?" gets no answer, or a "Yes" when asked again. The answer is no (add-on clauses N2, N3, N5).
+- Q17 (where garage suspension dates are kept) is answered in one run and not in the other two.
+
+**The deploy check.** Vercel runs [tools/deploy_gate.sh](tools/deploy_gate.sh) before every production build. If a mean falls below its limit, or the assistant starts answering one of the 3 questions it should not, the build fails and the live site keeps the last good version. The limits are about 3 times the movement between repeat runs, so the check sees a drop across several questions, not one question going wrong. Model replies are stored by exact prompt: an unchanged build costs nothing and takes seconds; if every answer changes, a run takes about a minute and costs about $0.28. How to use it: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Anything else you measured
 
 - **Answer time:** all 53 scenario questions in about 1 second in total locally (deterministic paths); with the LLM and OpenRouter embeddings on, median 1 ms and slowest 2.4 s (first run, before the cache). The LLM fallback is capped at 12 s per model and 20 s overall, well inside the 60 s limit.

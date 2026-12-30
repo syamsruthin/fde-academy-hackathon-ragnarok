@@ -1,7 +1,10 @@
 hackathon/
 screenshots/
 docs/
-eval/
+eval/*
+!eval/ragas
 scenarios/
-tools/
+tools/*
+!tools/ragas_eval.py
+!tools/deploy_gate.sh
 Dockerfile
