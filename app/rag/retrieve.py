@@ -4,6 +4,8 @@ from __future__ import annotations
 import math, os, re
 from functools import lru_cache
 
+import httpx
+
 from .corpus import chunks
 
 STOP = set("a an the of to in on for and or is are was were be by with at from as that this it its what which who how "
@@ -124,6 +126,33 @@ def follow_rules(ranked: list[dict], query: str, role: str, version: str | None 
     return ranked + graph.walk(ranked, query, lambda c: visible(c, role), version)
 
 
+RERANK_MODEL = os.environ.get("RERANK_MODEL", "cohere/rerank-5-fast")
+
+
+def rerank(query: str, hits: list[dict]) -> list[dict]:
+    """Put the passages that answer the question first. The rule graph and the cover and add-on rules add passages at the
+    end of the list, where the deciding one was often last. Order only: nothing is dropped, because cutting the list to 8
+    lost linked rules on 3 of 15 questions. Any failure keeps the order as it was. RERANK=0 turns it off."""
+    key = os.environ.get("OPENROUTER_API_KEY")
+    if os.environ.get("RERANK", "1") != "1" or not key or len(hits) < 2:
+        return hits
+    k = (query, tuple(h["id"] for h in hits))
+    if k not in _ranked:
+        try:
+            docs = [f"{h['source']} (heading \"{h['heading']}\")\n{h['text'][:1500]}" for h in hits]
+            r = httpx.post("https://openrouter.ai/api/v1/rerank", timeout=3, headers={"Authorization": f"Bearer {key}"},
+                           json={"model": RERANK_MODEL, "query": query, "documents": docs})
+            order = [x["index"] for x in r.raise_for_status().json()["results"]]
+            if sorted(order) != list(range(len(hits))):
+                raise ValueError("incomplete ranking")
+            _ranked[k] = order
+        except Exception as e:
+            print(f"rerank off for this question: {type(e).__name__} {str(e)[:120]}")
+            return hits
+    return [hits[i] for i in _ranked[k]]
+
+
+_ranked: dict[tuple, list[int]] = {}
 AUTHORITY_SCALE = float(os.environ.get("AUTHORITY_SCALE", 3000))
 RRF_K = float(os.environ.get("RRF_K", 60))
 LEX_WEIGHT = float(os.environ.get("LEX_WEIGHT", 1))
