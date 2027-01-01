@@ -6,29 +6,44 @@ on:
     paths-ignore: ["docs/**", "**.md"]
 permissions:
   contents: read
+  actions: read
   id-token: write          # lets the job prove to AWS which repository and branch it runs for
 concurrency: {group: aws-release, cancel-in-progress: false}
 env:
   AWS_REGION: ap-south-1
 jobs:
-  staging:
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    outputs: {ready: "${{ steps.account.outputs.ready }}"}
+    timeout-minutes: 10
+    outputs: {account: "${{ steps.setup.outputs.account }}", approval: "${{ steps.setup.outputs.approval }}"}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: {python-version: "3.13"}
       - name: Test without AWS
         run: |
           pip install -q -r app/cloud/requirements.txt boto3 cfn-lint
           cfn-lint -r ap-south-1 -t infra/*.yaml
           for t in aws/api_test calc_test guardrail_eval robustness_eval; do python tools/$t.py > /tmp/log 2>&1 || { tail -30 /tmp/log; echo "::error title=Tests::$t failed"; exit 1; }; tail -1 /tmp/log; done
-      - name: Check that the AWS account is set
-        id: account
+      - name: Check the one-time setup
+        id: setup
+        env: {GH_TOKEN: "${{ github.token }}", ACCOUNT: "${{ vars.AWS_ACCOUNT_ID }}"}
         run: |
-          if [ -n "${{ vars.AWS_ACCOUNT_ID }}" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"; else echo "::error title=Setup::Add the repository variable AWS_ACCOUNT_ID"; exit 1; fi
-      - uses: aws-actions/configure-aws-credentials@v4
+          if [ -n "$ACCOUNT" ]; then echo "account=yes" >> "$GITHUB_OUTPUT"; else echo "::warning title=Setup::Nothing was deployed. Add the repository variable AWS_ACCOUNT_ID"; fi
+          # Without a reviewer GitHub would run the production job straight away, so no reviewer means no production release
+          if gh api "repos/$GITHUB_REPOSITORY/environments/production" --jq '.protection_rules[].type' 2>/dev/null | grep -q required_reviewers
+          then echo "approval=yes" >> "$GITHUB_OUTPUT"; else echo "::warning title=Setup::Production is off until the production environment has a required reviewer"; fi
+  staging:
+    needs: checks
+    if: needs.checks.outputs.account == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13"}
+      - run: pip install -q -r app/cloud/requirements.txt boto3
+      - uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/claims-assistant-github-deploy
           aws-region: ap-south-1
@@ -42,13 +57,14 @@ jobs:
       - name: Test staging
         run: python tools/aws/staging_test.py --stack claims-assistant-staging
   production:
-    needs: staging
+    needs: [checks, staging]
+    if: needs.checks.outputs.approval == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production          # GitHub holds the job here until a reviewer approves it
     steps:
-      - uses: actions/checkout@v4
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: actions/checkout@v5
+      - uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/claims-assistant-github-deploy
           aws-region: ap-south-1
