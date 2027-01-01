@@ -15,7 +15,7 @@ What to do when an alarm email arrives. Everything is in the **Mumbai** region (
 | `answer-failures` | The code raised an error and apologised | Same log, search `"error": "` | Fix forward. People can still ask other questions |
 | `slow` | A model provider is slow | `"steps"` in the log lines: which step grew? | Usually passes. Nova takes over when Claude times out |
 | `throttles` | More than 10 requests at once on this account | Dashboard, *Failures* | Ask AWS for a higher Lambda limit (Service Quotas) |
-| `model-failures` | The model key ran out of credit or was withdrawn. It belongs to someone else, so this can come without warning | `key_missing` or `model_failed` in the log | Replace the key (below). Nova answers meanwhile |
+| `model-failures` | The key's $5 monthly limit or the account's credit is used up, or the key was removed | OpenRouter's activity page; `model_failed` or `key_missing` in the log | Add credit, or replace the key (below). Nova answers meanwhile |
 | Budget email | Usage grew | Billing → Cost Explorer, by service | Find the service, then decide |
 
 ## Roll back

@@ -88,7 +88,7 @@ Ask yourself what an attacker with this role *could* still do. They could deploy
 <details>
 <summary>Hints</summary>
 
-1. Budgets notify, and the cost data arrives hours late. In this design the real limits are the daily question limit and the API rate limit. A monthly cap on the model key would be a third, but the key we use belongs to someone else.
+1. Budgets notify, and the cost data arrives hours late. In this design the real limits are the daily question limit, the API rate limit and the monthly cap on the model key.
 2. Signed token, trust rule on repository and branch, credentials that expire. Say what happens if the `sub` check is missing.
 3. Privilege escalation through role creation. A boundary never grants anything. The role gets only what its policy *and* the boundary both allow.
 

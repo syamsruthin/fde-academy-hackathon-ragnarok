@@ -222,7 +222,7 @@ If you used every daily allowance all month, OpenRouter would cost about $4.65 a
 | **AWS total** | **Under $3** | Paid from credits until 1 July 2027 |
 | Written answers | $4.20 | About $0.007 each, measured on the current app |
 | Reading questions | $0.45 | About $0.0003 each |
-| **OpenRouter total** | **$4.65** | Held by the daily limits. The key itself has no limit of ours |
+| **OpenRouter total** | **$4.65** | Held by the daily limits, shared by production and staging. Hard stop at $5 on the key |
 
 Rewrites count towards the 20 written answers a day, so a retry cannot push the total past the limit.
 

@@ -26,7 +26,7 @@ It is not "several models". Two models in a fixed line is a pipeline. And it is 
 |---|---|---|
 | Steps | One retry | The two models argue for ever |
 | Time | 24 seconds for everything, and no retry if under 5 remain | The browser gives up first |
-| Money | Each rewrite counts towards 20 written answers a day | One odd question empties the budget |
+| Money | Each rewrite counts towards the 16 written answers a day | One odd question empties the budget |
 | Failure | Checker down: send the answer, marked "not checked" | A helper's outage becomes your outage |
 
 ### Choices worth defending
