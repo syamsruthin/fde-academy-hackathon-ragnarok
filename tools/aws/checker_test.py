@@ -21,7 +21,7 @@ def run(name, drafts, verdicts, want_state, want_value, deadline=None):
         v = verdicts.pop(0)
         if v is None:
             raise TimeoutError
-        return json.dumps({"errors": [] if v == "supported" else ["clause E2 says no"], "verdict": v, "search": "alcohol exclusion" if v == "search" else ""})
+        return json.dumps({"errors": [] if v in ("supported", "vague") else ["clause E2 says no"], "verdict": "search" if v == "vague" else v, "search": "alcohol exclusion" if v == "search" else ""})
     llm.bedrock = fake; llm._mem.clear()
     t = llm.DEADLINE.set(time.time() + deadline) if deadline else None
     r = pipeline.ask(Q, USER, None, with_trace=True)
@@ -40,6 +40,7 @@ ok = len(seen[1]) > len(seen[0]) and any(s["name"] == "Search again" for s in r[
 r, _ = run("two different answers, neither confirmed: no answer", [WRONG, GOOD], ["rewrite", "rewrite"], "not_confirmed", None)
 ok = "couldn't confirm" in r["answer"] and r["sources"]; print("PASS" if ok else "FAIL", "it says so and gives the closest sources"); ok or bad.append("withheld")
 run("same answer twice, checker still objects: marked", [GOOD, GOOD], ["rewrite", "rewrite"], "unsure", "no")
+run("checker has doubts but names no error: marked", [WRONG, GOOD], ["rewrite", "vague"], "unsure", "no")
 run("checker down: marked as not checked", [GOOD], [None], "not_checked", "no")
 run("no time left: no second round", [GOOD], ["rewrite"], "unsure", "no", deadline=4)
 os.environ["CHECKER"] = "0"

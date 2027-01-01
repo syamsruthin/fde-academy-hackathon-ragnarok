@@ -24,6 +24,7 @@ This repository is public: no keys, account numbers, email addresses or credit b
 | 1 Jan 2027, 5:11 PM | Claude | Second staging release failed: API Gateway wants a request id in its log format | Fixed, and the empty stack removed | Release again |
 | 1 Jan 2027, 5:12 PM | syamsruthin | Created an own OpenRouter key with a $5 monthly limit and put it in Parameter Store | | |
 | 1 Jan 2027, 5:20 PM | Claude | **Staging is live** at https://d35hz42hp2abd9.cloudfront.net | All release tests pass: sign-in checks, memory through the real address, 110 of 110 scenario points, 44 of 44 access cases, checker thresholds. Middle answer time 0.9 s | Create the three accounts; production |
+| 1 Jan 2027, 5:25 PM | Claude | Asked 21 rule questions on staging to measure the whole loop | 20 right, 1 correct answer withheld, fixed in A-025. Written answers took 4 to 9 seconds | |
 
 ## Blockers
 
@@ -31,3 +32,4 @@ This repository is public: no keys, account numbers, email addresses or credit b
 |---|---|---|---|
 | 1 Jan 2027 | Approval to start phase 0 | syamsruthin | 1 Jan, 4:39 PM |
 | 1 Jan 2027 | Alert subscription, model key in Parameter Store, `AWS_ACCOUNT_ID` variable and the `production` reviewer in GitHub | syamsruthin | 1 Jan, 5:06 PM |
+| 1 Jan 2027 | The `production` environment in GitHub has a branch rule but no required reviewer yet, so the pipeline stops after staging | syamsruthin | |

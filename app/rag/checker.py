@@ -91,6 +91,8 @@ def review(prompt: str, draft: str, write, widen) -> str | None:
         return _done("not_checked", "the checker did not answer the second time", second)
     if again["verdict"] == "supported":
         return _done("corrected" if _value(second) != _value(draft) else "confirmed", "the second version was compared with the passages and agreed", second)
-    if _value(second) and _value(second) == _value(draft):       # the writer saw the objection and came to the same answer
+    # Withhold only for a named error in a changed answer. The checker also says "search" with nothing wrong in the draft, and
+    # the writer sometimes keeps its answer after seeing the objection: both were mostly correct answers when measured.
+    if not again["errors"] or (_value(second) and _value(second) == _value(draft)):
         return _done("unsure", "the two models still disagree, so the answer is marked", second)
     return _done("not_confirmed", "no version could be confirmed, so no answer is given", None)

@@ -51,7 +51,7 @@ Version C sounds clever and is the worst at the job: asked "are you sure?", the 
 
 Two words for interviews. **Recall** is the share of faulty answers caught (49 of 53, 92%). The **false alarm rate** is the share of correct answers questioned (5 of 27, 19%). Moving one usually moves the other.
 
-**Be honest about the limits.** I wrote the faults, and real mistakes are subtler. 80 answers is a small set. And this measures the checker alone, not the whole loop.
+**Be honest about the limits.** I wrote the faults, and real mistakes are subtler. 80 answers is a small set. And this measures the checker alone. So we then asked 21 rule questions of the whole loop on staging: 20 right, in 4 to 9 seconds. The one miss was a *correct* answer that was withheld, on an objection that named no error. We changed the rule: no named error, no withholding.
 
 ## 3. See it
 
