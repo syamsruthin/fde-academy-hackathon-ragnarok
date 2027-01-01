@@ -2,6 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "bash tools/deploy_gate.sh",
   "outputDirectory": "public",
+  "git": {
+    "deploymentEnabled": {
+      "main-aws": false
+    }
+  },
   "functions": {
     "api/index.py": {
       "maxDuration": 60,

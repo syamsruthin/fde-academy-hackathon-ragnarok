@@ -1,0 +1,19 @@
+# Lessons
+
+One lesson per phase, written while the phase is built. Each has the same five parts:
+
+1. **Why:** the problem, the options and the reason for our choice
+2. **Build:** the real template or code, part by part
+3. **See it:** where to look in the AWS console
+4. **Break it:** one small experiment
+5. **Explain it back:** three questions to answer from memory
+
+| Lesson | Phase | Status |
+|---|---|---|
+| [0. Architecture and trade-offs](00-architecture.md) | Before building | Ready |
+| 1. Account, cost and infrastructure as code | 0 | Written during the phase |
+| 2. Hosting and sign-in | 1 | Written during the phase |
+| 3. Memory | 2 | Written during the phase |
+| 4. Agentic RAG | 3 | Written during the phase |
+| 5. Release and recovery | 4 | Written during the phase |
+| 6. Background agents | 5 | Written during the phase |

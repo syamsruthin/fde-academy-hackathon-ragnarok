@@ -2,6 +2,8 @@
 
 **Built at FDE Academy Hackathon RAGnarök** · FDE Academy Founding Summit, Goa · 18 to 19 December 2026 · Hiring partner: Algoleap
 
+> This branch, `main-aws`, is the AWS production version, still being planned and built. Start at [docs/aws](docs/aws/README.md). The live links below are the hackathon version on Vercel.
+
 A claims desk assistant for LaneSure's customers, claims executives and claims managers: it answers motor-claim questions from LaneSure's documents and claims database with exact amounts and clause-level sources, and refuses what each role may not see or do.
 
 | | |

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 712" role="img" aria-label="Every question passes sign-in before it reaches the assistant" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a8a80"/></marker></defs><rect width="760" height="712" fill="#ffffff"/>
+<text x="24" y="28" fill="#1a1a19" text-anchor="start" font-size="15" font-weight="600">Every question passes sign-in before it reaches the assistant</text>
+<rect x="24" y="120" width="712" height="480" rx="8" fill="#f1f1ee" stroke="#8a8a80"/>
+<text x="520" y="142" fill="#55554f" text-anchor="start" font-size="13" font-weight="600">AWS account, Mumbai</text>
+<g fill="none" stroke="#8a8a80" stroke-width="1.25"><path d="M380 92V156" marker-end="url(#a)"/><path d="M280 70H140V156" marker-end="url(#a)"/><path d="M480 192H520" marker-end="url(#a)"/><path d="M380 228V268" marker-end="url(#a)"/><path d="M140 228V304H280" marker-end="url(#a)"/><path d="M380 340V380" marker-end="url(#a)"/><path d="M480 410H520" marker-end="url(#a)"/><path d="M480 392H500V304H520" marker-end="url(#a)"/><path d="M480 436H506V544H520" marker-end="url(#a)"/><path d="M480 456H492V660H520" marker-end="url(#a)"/><path d="M380 468V508" marker-end="url(#a)"/><path d="M280 544H240" marker-end="url(#a)"/><path d="M140 508V468" marker-end="url(#a)"/><path d="M140 632V600" marker-end="url(#a)"/><path d="M280 424H240" marker-start="url(#a)" marker-end="url(#a)"/></g>
+<rect x="280" y="48" width="200" height="44" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="380" y="75" fill="#1a1a19" text-anchor="middle" font-size="13" font-weight="600">Person in a browser</text>
+<text x="210" y="62" fill="#55554f" text-anchor="middle" font-size="11.5">signs in</text>
+<text x="390" y="110" fill="#55554f" text-anchor="start" font-size="11.5">asks a question</text>
+<text x="150" y="296" fill="#55554f" text-anchor="start" font-size="11.5">signed token</text>
+<text x="150" y="620" fill="#55554f" text-anchor="start" font-size="11.5">deploys</text>
+<rect x="40" y="156" width="200" height="72" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="52" y="180" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">Cognito</text>
+<text x="52" y="196" fill="#55554f" text-anchor="start" font-size="11.5">Accounts and passwords,</text>
+<text x="52" y="212" fill="#55554f" text-anchor="start" font-size="11.5">invited people only</text>
+<rect x="280" y="156" width="200" height="72" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="292" y="180" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">CloudFront</text>
+<text x="292" y="196" fill="#55554f" text-anchor="start" font-size="11.5">One https address for</text>
+<text x="292" y="212" fill="#55554f" text-anchor="start" font-size="11.5">the page and the API</text>
+<rect x="520" y="156" width="200" height="72" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="532" y="180" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">S3</text>
+<text x="532" y="196" fill="#55554f" text-anchor="start" font-size="11.5">Private bucket with</text>
+<text x="532" y="212" fill="#55554f" text-anchor="start" font-size="11.5">the chat page</text>
+<rect x="280" y="268" width="200" height="72" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="292" y="292" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">API Gateway</text>
+<text x="292" y="308" fill="#55554f" text-anchor="start" font-size="11.5">Checks the token and</text>
+<text x="292" y="324" fill="#55554f" text-anchor="start" font-size="11.5">limits the request rate</text>
+<rect x="520" y="268" width="200" height="72" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="532" y="292" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">Bedrock: Nova 2 Lite</text>
+<text x="532" y="308" fill="#55554f" text-anchor="start" font-size="11.5">Checks each written</text>
+<text x="532" y="324" fill="#55554f" text-anchor="start" font-size="11.5">answer, backup writer</text>
+<rect x="280" y="380" width="200" height="88" rx="8" fill="#dce8f7" stroke="#2a78d6" stroke-width="2"/>
+<text x="292" y="404" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">Lambda: assistant</text>
+<text x="292" y="420" fill="#1a1a19" text-anchor="start" font-size="11.5">Access rules, search,</text>
+<text x="292" y="436" fill="#1a1a19" text-anchor="start" font-size="11.5">payouts, answer, checker,</text>
+<text x="292" y="452" fill="#1a1a19" text-anchor="start" font-size="11.5">claims data (read-only)</text>
+<rect x="40" y="380" width="200" height="88" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="52" y="404" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">DynamoDB</text>
+<text x="52" y="420" fill="#55554f" text-anchor="start" font-size="11.5">Conversations, recent</text>
+<text x="52" y="436" fill="#55554f" text-anchor="start" font-size="11.5">claims, user roles,</text>
+<text x="52" y="452" fill="#55554f" text-anchor="start" font-size="11.5">daily limits, reviews</text>
+<rect x="520" y="380" width="200" height="72" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="532" y="404" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">Parameter Store</text>
+<text x="532" y="420" fill="#55554f" text-anchor="start" font-size="11.5">OpenRouter key,</text>
+<text x="532" y="436" fill="#55554f" text-anchor="start" font-size="11.5">encrypted</text>
+<rect x="40" y="508" width="200" height="72" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="52" y="532" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">Lambda: file reviewer</text>
+<text x="52" y="548" fill="#55554f" text-anchor="start" font-size="11.5">Phase 5. Missing and</text>
+<text x="52" y="564" fill="#55554f" text-anchor="start" font-size="11.5">conflicting documents</text>
+<rect x="280" y="508" width="200" height="72" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="292" y="532" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">SQS queue</text>
+<text x="292" y="548" fill="#55554f" text-anchor="start" font-size="11.5">Phase 5. Claim files</text>
+<text x="292" y="564" fill="#55554f" text-anchor="start" font-size="11.5">waiting for review</text>
+<rect x="520" y="508" width="200" height="72" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="532" y="532" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">CloudWatch</text>
+<text x="532" y="548" fill="#55554f" text-anchor="start" font-size="11.5">Logs, alarms and</text>
+<text x="532" y="564" fill="#55554f" text-anchor="start" font-size="11.5">a dashboard</text>
+<rect x="40" y="632" width="200" height="56" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="52" y="656" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">GitHub Actions</text>
+<text x="52" y="672" fill="#55554f" text-anchor="start" font-size="11.5">Tests every release first</text>
+<rect x="520" y="632" width="200" height="56" rx="8" fill="#ffffff" stroke="#8a8a80" stroke-width="1.25"/>
+<text x="532" y="656" fill="#1a1a19" text-anchor="start" font-size="13" font-weight="600">OpenRouter</text>
+<text x="532" y="672" fill="#55554f" text-anchor="start" font-size="11.5">Claude, search, reranking</text>
+</svg>

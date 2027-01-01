@@ -1,0 +1,20 @@
+# Work log: AWS version
+
+What was done, when, and what came out of it. Newest at the bottom, times in IST. Updated in the same commit as the work.
+This repository is public: no keys, account numbers, email addresses or credit balances here.
+
+| Time (IST) | Who | What was done | Result or evidence | Next |
+|---|---|---|---|---|
+| 1 Jan 2027, 3:50 PM | Claude | Read-only check of the AWS account, and short test prompts to Bedrock | Mumbai works. Lambda limit is 10 at once. Bedrock refuses Claude Haiku 5.5, Sonnet 5.5 and Sonnet 5.6, and answers with Nova and Titan | Design around these |
+| 1 Jan 2027, 3:51 PM | Claude | Measured the app as a Lambda package, on a laptop-class machine and not in Lambda | About 38 MB zipped in two parts. Loads in 0.8 s with about 90 MB of memory | Measure again in Lambda |
+| 1 Jan 2027, 3:55 PM | Claude | Wrote the architecture and plan | [PLAN.md](PLAN.md) | Review by syamsruthin |
+| 1 Jan 2027, 4:12 PM | syamsruthin | Set the goal (learn production deployment), a same-day finish, $5 a month for models, and the CloudFront address | Plan reworked | |
+| 1 Jan 2027, 4:15 PM | Claude | Tried Nova 2 Lite as an answer checker on 5 made-up drafts | Passed the 1 correct draft, caught 3 of 4 faulty ones, 1.4 to 2.1 s each. Missed a "Yes" above an explanation that meant "No" | Tune on a larger set in phase 3 |
+| 1 Jan 2027, 4:34 PM | syamsruthin | Asked for the `main-aws` branch, logs, the plan in the repository, and teaching at every step | A-010, A-011 | |
+| 1 Jan 2027, evening | Claude | Created `main-aws` with the plan, both logs, the diagram and lesson 0. Told Vercel to ignore the branch | This commit. Nothing created in AWS | Approval to start phase 0 |
+
+## Blockers
+
+| Since | Blocker | Owner | Resolved |
+|---|---|---|---|
+| 1 Jan 2027 | Approval to start phase 0 | syamsruthin | |
