@@ -28,6 +28,7 @@ This repository is public: no keys, account numbers, email addresses or credit b
 | 1 Jan 2027, 5:30 PM | Claude | The next staging release failed three memory tests | The tests had used up the daily allowance of 10 questions. The test account is now exempt, on staging only | Load test |
 | 1 Jan 2027, 5:39 PM | syamsruthin | Signed in on staging as the customer and the claims executive | Works | |
 | 1 Jan 2027, 5:48 PM | syamsruthin, Claude | **Production is live** at https://d1888israxklwk.cloudfront.net, commit aa04ffa, approved by syamsruthin | Answers questions, refuses requests without a sign-in, has no test door. Authenticator codes and deletion protection are on, and all ten alarms read OK | Load test, rollback rehearsal |
+| 1 Jan 2027, 5:50 PM | Claude | Load test on staging, run by the release pipeline | 8 people at once, 40 of 40 claim status questions answered. Half within 1.5 s, slowest 3.9 s | Rollback rehearsal by syamsruthin |
 
 ## Blockers
 
