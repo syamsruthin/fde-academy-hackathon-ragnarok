@@ -35,6 +35,8 @@ with ThreadPoolExecutor(a.people) as pool:
     rows = [r for rs in pool.map(person, range(a.people)) for r in rs]
 ok = sorted(s for k, s in rows if k == "ok")
 kinds = {k: sum(x == k for x, _ in rows) for k, _ in rows}
-print(f"{a.people} people, {len(rows)} questions in {time.time() - t0:.0f} s: {kinds}")
+text = f"{a.people} people at once, {len(rows)} questions in {time.time() - t0:.0f} s: {kinds}"
 if ok:
-    print(f"half within {ok[len(ok) // 2]:.1f} s, 95 in 100 within {ok[int(len(ok) * .95)]:.1f} s, slowest {ok[-1]:.1f} s")
+    text += f"; half within {ok[len(ok) // 2]:.1f} s, 95 in 100 within {ok[int(len(ok) * .95)]:.1f} s, slowest {ok[-1]:.1f} s"
+print(f"::notice title=Load test::{text}")
+raise SystemExit(len(ok) < len(rows))

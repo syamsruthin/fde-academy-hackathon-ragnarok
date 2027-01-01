@@ -59,6 +59,8 @@ jobs:
         run: tools/aws/deploy.sh staging "$GITHUB_SHA"
       - name: Test staging
         run: python tools/aws/staging_test.py --stack claims-assistant-staging
+      - name: Eight people at once          # the account allows ten
+        run: python tools/aws/load_test.py --people 8 --each 5
   production:
     needs: [checks, staging]
     if: needs.checks.outputs.approval == 'yes'
