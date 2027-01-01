@@ -11,7 +11,7 @@ One lesson per phase, written while the phase is built. Each has the same five p
 | Lesson | Phase | Status |
 |---|---|---|
 | [0. Architecture and trade-offs](00-architecture.md) | Before building | Ready |
-| 1. Account, cost and infrastructure as code | 0 | Written during the phase |
+| [1. Account, cost and infrastructure as code](01-account-and-foundation.md) | 0 | Ready |
 | 2. Hosting and sign-in | 1 | Written during the phase |
 | 3. Memory | 2 | Written during the phase |
 | 4. Agentic RAG | 3 | Written during the phase |

@@ -12,9 +12,12 @@ This repository is public: no keys, account numbers, email addresses or credit b
 | 1 Jan 2027, 4:15 PM | Claude | Tried Nova 2 Lite as an answer checker on 5 made-up drafts | Passed the 1 correct draft, caught 3 of 4 faulty ones, 1.4 to 2.1 s each. Missed a "Yes" above an explanation that meant "No" | Tune on a larger set in phase 3 |
 | 1 Jan 2027, 4:34 PM | syamsruthin | Asked for the `main-aws` branch, logs, the plan in the repository, and teaching at every step | A-010, A-011 | |
 | 1 Jan 2027, evening | Claude | Created `main-aws` with the plan, both logs, the diagram and lesson 0. Told Vercel to ignore the branch | This commit. Nothing created in AWS | Approval to start phase 0 |
+| 1 Jan 2027, 4:39 PM | syamsruthin | Approved the plan | Phase 0 started | |
+| 1 Jan 2027, 4:45 PM | Claude | Created the stack `claims-assistant-foundation` from [infra/foundation.yaml](../../infra/foundation.yaml) | CREATE_COMPLETE. Two budgets, alert topic, release bucket, GitHub sign-in, deploy roles and the permissions boundary | syamsruthin: subscribe to alerts, store the model key, set the GitHub approval |
+| 1 Jan 2027, 4:50 PM | Claude | Wrote lesson 1 | [01-account-and-foundation.md](learn/01-account-and-foundation.md) | Phase 1 |
 
 ## Blockers
 
 | Since | Blocker | Owner | Resolved |
 |---|---|---|---|
-| 1 Jan 2027 | Approval to start phase 0 | syamsruthin | |
+| 1 Jan 2027 | Approval to start phase 0 | syamsruthin | 1 Jan, 4:39 PM |
