@@ -144,8 +144,8 @@ Resources:
           RELEASE: !Ref Release
           TABLE: !Ref Table
           KEY_PARAMETER: /claims-assistant/openrouter-key
-          QUESTIONS_A_DAY: "50"
-          WRITTEN_A_DAY: "20"
+          QUESTIONS_A_DAY: !If [Production, "50", "20"]
+          WRITTEN_A_DAY: !If [Production, "20", "5"]
           CHECKER: "1"
           # Who answers, in order. Nova runs inside AWS and needs no key, so it still works when OpenRouter does not.
           UNDERSTAND_CHAIN: "https://openrouter.ai/api/v1|anthropic/claude-haiku-5.5|OPENROUTER_API_KEY,bedrock|global.amazon.nova-2-lite-v1:0|NONE"

@@ -61,7 +61,6 @@ Lambda runs your code in a small instance that it creates when a request arrives
 |---|---|
 | 5 requests a second at API Gateway | A flood |
 | 50 questions and 20 written answers a day | A slow drain on the model budget |
-| $5 on the model key | Anything the others missed |
 | 24 seconds per question, shared by all model calls | A slow model holding the request past API Gateway's 30 seconds |
 
 Look at `store.take`. The check and the count are **one** conditional write. If we read first and wrote after, two requests at the same moment could both see 49 and both pass. That is a **race condition**.

@@ -18,11 +18,13 @@ This repository is public: no keys, account numbers, email addresses or credit b
 | 1 Jan 2027, 4:52 PM | Claude | Wrote the AWS entry point, sign-in page, application stack and release pipeline | 15 entry-point checks, 44 access cases, 95 robustness cases and 48 calculator checks pass without AWS | First staging release, once the repository variable is set |
 | 1 Jan 2027, 4:56 PM | Claude | Wrote saved memory: history, recent claims, delete | 19 memory checks pass against a stand-in database | Try it on staging |
 | 1 Jan 2027, 4:57 PM | Claude | Wrote lessons 2 and 3 | [learn/](learn/README.md) | Phase 3 |
-| 1 Jan 2027, 5:10 PM | Claude | Built and measured the answer checker | On 80 answers: 49 of 53 faulty caught, 22 of 27 correct accepted, 0.8 s. Three versions compared (A-020, A-021). 11 loop checks pass with stand-in models | Measure the whole loop on staging |
+| 1 Jan 2027, 5:02 PM | Claude | Built and measured the answer checker | On 80 answers: 49 of 53 faulty caught, 22 of 27 correct accepted, 0.8 s. Three versions compared (A-020, A-021). 11 loop checks pass with stand-in models | Measure the whole loop on staging |
+| 1 Jan 2027, 5:06 PM | syamsruthin | Confirmed the alert email, stored the model key, set the GitHub variable and the production reviewer | Checked in AWS: subscription confirmed, parameter is a SecureString | |
+| 1 Jan 2027, 5:07 PM | Claude | First staging release failed at the AWS sign-in | CloudTrail showed that GitHub sends the owner and repository with their ids. Trust rule corrected | Release again |
 
 ## Blockers
 
 | Since | Blocker | Owner | Resolved |
 |---|---|---|---|
 | 1 Jan 2027 | Approval to start phase 0 | syamsruthin | 1 Jan, 4:39 PM |
-| 1 Jan 2027 | Alert subscription, model key in Parameter Store, `AWS_ACCOUNT_ID` variable and the `production` reviewer in GitHub | syamsruthin | |
+| 1 Jan 2027 | Alert subscription, model key in Parameter Store, `AWS_ACCOUNT_ID` variable and the `production` reviewer in GitHub | syamsruthin | 1 Jan, 5:06 PM |

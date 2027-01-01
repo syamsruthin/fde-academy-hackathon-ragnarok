@@ -11,7 +11,8 @@ Parameters:
 
   GitHubRepo:
     Type: String
-    Default: syamsruthin/fde-academy-hackathon-ragnarok
+    Default: syamsruthin@7666471/fde-academy-hackathon-ragnarok@1502347517
+    Description: As GitHub writes it in its token, name@id for the owner and the repository. The ids stay the same for ever, so nobody can take over a freed name.
   GitHubBranch:
     Type: String
     Default: main-aws

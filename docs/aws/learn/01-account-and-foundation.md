@@ -42,6 +42,8 @@ The old way is to create an AWS key and paste it into GitHub. It lives for years
 
 The rule is the `token.actions.githubusercontent.com:sub` condition. Without it, **any** repository on GitHub could take the role.
 
+**This failed on our first release, and it is a good story to tell.** The rule said `repo:owner/name:...`, as most guides do. GitHub now sends `repo:owner@id/name@id:...` for this repository, so AWS refused the job with "Not authorized to perform sts:AssumeRoleWithWebIdentity". The GitHub log did not say why. **CloudTrail**, AWS's record of every API call, showed the exact text GitHub had sent. The ids are safer: if someone deletes an account and another person takes its name, the id does not match.
+
 ### Three layers of permission
 
 | Layer | Who | Can do |
@@ -86,7 +88,7 @@ Ask yourself what an attacker with this role *could* still do. They could deploy
 <details>
 <summary>Hints</summary>
 
-1. Budgets notify, and the cost data arrives hours late. In this design the real limits are the daily question limit, the API rate limit and the monthly cap on the model key.
+1. Budgets notify, and the cost data arrives hours late. In this design the real limits are the daily question limit and the API rate limit. A monthly cap on the model key would be a third, but the key we use belongs to someone else.
 2. Signed token, trust rule on repository and branch, credentials that expire. Say what happens if the `sub` check is missing.
 3. Privilege escalation through role creation. A boundary never grants anything. The role gets only what its policy *and* the boundary both allow.
 

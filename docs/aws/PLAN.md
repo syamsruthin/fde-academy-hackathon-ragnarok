@@ -222,7 +222,7 @@ If you used every daily allowance all month, OpenRouter would cost about $4.65 a
 | **AWS total** | **Under $3** | Paid from credits until 1 July 2027 |
 | Written answers | $4.20 | About $0.007 each, measured on the current app |
 | Reading questions | $0.45 | About $0.0003 each |
-| **OpenRouter total** | **$4.65** | Hard stop at $5 |
+| **OpenRouter total** | **$4.65** | Held by the daily limits. The key itself has no limit of ours |
 
 Rewrites count towards the 20 written answers a day, so a retry cannot push the total past the limit.
 
@@ -277,7 +277,7 @@ This is about 20 minutes in total. I will send exact steps when each one is due.
 
 1. Approve this plan.
 2. Click the confirmation link in the alert email from AWS.
-3. Create a new OpenRouter key with a $5 monthly limit, and paste it into Parameter Store. Please don't send it in chat.
+3. Put the OpenRouter key into Parameter Store. Never send it in chat.
 4. Open the three invitation emails, set your passwords and add the authenticator app for the manager account.
 5. Try staging, then approve each production release.
 
