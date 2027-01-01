@@ -17,7 +17,7 @@ from mangum import Mangum
 from pydantic import BaseModel, Field
 
 from app.cloud import memory, store
-from app.rag import graph, llm, pipeline, retrieve, rules
+from app.rag import checker, graph, llm, pipeline, retrieve, rules
 from app.rag.corpus import chunks
 
 STAGE = os.environ.get("STAGE", "local")
@@ -51,7 +51,7 @@ def log(t0: float, out: dict, path: dict, role: str, **more) -> None:
     """One line per question. Never the question, the answer or an id: only what monitoring needs."""
     print(json.dumps({"event": "ask", "ms": round((time.time() - t0) * 1000), "role": role, "refused": bool(out.get("refused")),
                       "not_found": out.get("value") == "not_found", "route": path.get("route"), "read_by": path.get("read_by"),
-                      "written_by": path.get("written_by"), "release": RELEASE[:7],
+                      "written_by": path.get("written_by"), "checked": path.get("checked"), "release": RELEASE[:7],
                       "steps": {s["name"]: s["ms"] for s in path.get("steps", [])}, **more}), flush=True)
 
 
@@ -79,7 +79,7 @@ def answer(question: str, user: dict, conversation_id: str | None, sub: str, lim
                 pipeline.MEMORY[key] = {}
         out = pipeline.ask(question, user, conversation_id, with_trace=True)
         path = out["trace"]
-        if over["written"]:
+        if over["written"] and path.get("written_by") != "model":
             out = {"answer": "Today's limit for written answers is used up, so I can't explain this rule until tomorrow. "
                              "Claim status, payable amounts and approval questions still work.",
                    "value": None, "sources": [], "refused": False, "trace": path}
@@ -182,4 +182,6 @@ def handler(event, context):
     if STAGE == "staging" and "test_ask" in event:
         t = event["test_ask"]
         return answer(t["question"], t["user"], t.get("conversation_id"), "test-" + t["user"]["id"], limited=False)
+    if STAGE == "staging" and "test_check" in event:
+        return checker.check(event["test_check"]["prompt"], event["test_check"]["draft"])
     raise ValueError("unknown event")

@@ -48,6 +48,21 @@ def available() -> bool:
     return any(k == "NONE" or os.environ.get(k) for _, _, k in chain())
 
 
+_bedrock = None
+
+
+def bedrock(model: str, system: str, user: str, max_tokens: int) -> str:
+    """One call to a model on Amazon Bedrock. Access comes from the function's role, so there is no key."""
+    global _bedrock
+    if _bedrock is None:
+        import boto3
+        from botocore.config import Config
+        _bedrock = boto3.client("bedrock-runtime", config=Config(connect_timeout=2, read_timeout=6, retries={"total_max_attempts": 1}))
+    r = _bedrock.converse(modelId=model, system=[{"text": system}], messages=[{"role": "user", "content": [{"text": user}]}],
+                          inferenceConfig={"maxTokens": max_tokens, "temperature": 0})
+    return "".join(p.get("text", "") for p in r["output"]["message"]["content"]).strip()
+
+
 def complete(system: str, user: str, max_tokens=500, timeout=12, json_mode=False, chain_spec=None, budget=20) -> str | None:
     _load()
     key = hashlib.sha256(json.dumps([system, user, json_mode]).encode()).hexdigest()
@@ -63,6 +78,12 @@ def complete(system: str, user: str, max_tokens=500, timeout=12, json_mode=False
         if not api_key or time.time() - t0 > budget or left(timeout) < 1:
             continue
         try:
+            if base == "bedrock":
+                out = bedrock(model, system, user, max_tokens)
+                if out:
+                    _mem[key] = out
+                    return out
+                continue
             client = OpenAI(base_url=base, api_key=api_key, timeout=left(timeout), max_retries=0)  # fail fast, next model
             kw = {"response_format": {"type": "json_object"}} if json_mode else {}
             # Free Nvidia models are reasoning models: with reasoning on they spend the whole token budget thinking and

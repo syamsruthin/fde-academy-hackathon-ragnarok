@@ -118,11 +118,30 @@ def answer_checks(o):
     check("44 access and guardrail cases", not failed, failed)
 
 
+def checker_checks(o):
+    """80 answers with a known verdict: 27 correct ones written by the assistant, and 53 of them with a fault put in by hand."""
+    lam = boto3.client("lambda", config=Config(read_timeout=40, retries={"max_attempts": 4, "mode": "adaptive"}))
+    d = json.load(open(ROOT / "eval/checker.json", encoding="utf-8"))
+
+    def one(c):
+        r = lam.invoke(FunctionName=o["FunctionName"], Payload=json.dumps({"test_check": {"prompt": d["src"][str(c["src"])], "draft": c["draft"]}}).encode())
+        v = json.loads(r["Payload"].read())
+        return c["kind"], (v or {}).get("verdict")
+
+    with ThreadPoolExecutor(4) as pool:
+        got = list(pool.map(one, d["cases"]))
+    faulty = [v not in ("supported", None) for k, v in got if k != "correct"]
+    fine = [v == "supported" for k, v in got if k == "correct"]
+    check(f"answer checker: caught {sum(faulty)} of {len(faulty)} faulty answers (at least 85%)", sum(faulty) >= 0.85 * len(faulty))
+    check(f"answer checker: accepted {sum(fine)} of {len(fine)} correct answers (at least 75%)", sum(fine) >= 0.75 * len(fine))
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(); p.add_argument("--stack", required=True); a = p.parse_args()
     o = {x["OutputKey"]: x["OutputValue"] for x in boto3.client("cloudformation").describe_stacks(StackName=a.stack)["Stacks"][0]["Outputs"]}
     sign_in_checks(o)
     answer_checks(o)
+    checker_checks(o)
     if problems:
         print(f"::error title=Staging tests::{'; '.join(problems)}")     # shown on the commit in GitHub
     sys.exit(bool(problems))

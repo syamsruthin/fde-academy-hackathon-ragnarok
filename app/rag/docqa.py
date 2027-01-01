@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from datetime import date
 
-from . import rules, retrieve, llm, db, trace, graph
+from . import rules, retrieve, llm, db, trace, graph, checker
 from .corpus import chunks
 from .pipeline import reply, inr, long_date, TODAY, POLICY, photo_limit
 from app.ingest.meta import parse_date, typed_date
@@ -374,8 +374,21 @@ def q_retrieve(q, user, role, ctx=None):
             note += (f"\n\nThe person quotes the {quoted.group(1)}, which has no authority. Judge whether what it says is right by the policy wording and the "
                      "add-on clauses: if they limit it in any way, it is not right, so the answer is no.")
         ask = said if quoted else q                # restated, it can turn into "does the FAQ say that?", which is a different question
-        out = llm.complete(SYSTEM, f"Question: {ask}\n\nSources:\n{srcs}{note}")
+        prompt = f"Question: {ask}\n\nSources:\n{srcs}{note}"
+        out = llm.complete(SYSTEM, prompt)
         trace.step("Write the answer", f"model wrote it from the passages; wording {version or 'versions compared'}" if out else "no model answered")
+        if out and checker.on() and "NOT_FOUND" not in out:
+            def widen(question):
+                have = {h["id"] for h in hits}
+                new = [h for h in retrieve.search(question, role, k=6, version=version) if h["id"] not in have][:4]
+                extra = "\n\n".join(f"[{len(hits) + i + 1}] {head(h)}\n<<<\n{h['text'][:1500]}\n>>>" for i, h in enumerate(new))
+                hits.extend(new)               # added at the end, so the numbers in the first draft still point to the same passages
+                return f"Question: {ask}\n\nSources:\n{srcs}\n\n{extra}{note}" if new else None
+            out = checker.review(prompt, out, lambda text: llm.complete(SYSTEM, text), widen)
+            if out is None:
+                trace.note(written_by="model")
+                return reply("I couldn't confirm an answer to this from LaneSure's documents, so I won't guess. The sources below are the closest ones.",
+                             None, [h["source"] for h in hits[:3]])
         if out:
             trace.note(written_by="model")
             if out.strip().startswith("NOT_FOUND") or re.search(r"^\W*NOT_FOUND\W*$", out, re.M):      # some replies explain first

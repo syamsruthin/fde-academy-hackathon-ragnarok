@@ -86,12 +86,14 @@ function pathOf(t){const d=el('details','path');d.appendChild(el('summary','','H
  if(t.passages.length){d.appendChild(el('h4','',`Passages considered (${t.passages.length})`));const ul=el('ul','plain');
   for(const p of t.passages){const li=el('li','',p.source+(p.path?' (reached by a link)':''));if(p.text)li.appendChild(el('span','txt',p.text+(p.text.length>=240?'…':'')));ul.appendChild(li)}d.appendChild(ul)}
  return d}
+const CHECKED={confirmed:['val','checked against the sources'],corrected:['val','corrected after a check'],unsure:['ref','not confirmed: please read the source'],not_checked:['ref','not checked']};
 function show(b,a,ms){
   b.textContent=a.answer;
   const m=document.createElement('div');m.className='meta';
   const tags=document.createElement('div');
   if(a.refused){const t=document.createElement('span');t.className='tag ref';t.textContent='declined';tags.appendChild(t)}
   if(a.value!==null&&a.value!==undefined){const t=document.createElement('span');t.className='tag val';t.textContent='value: '+a.value;tags.appendChild(t)}
+const c=CHECKED[(a.trace||{}).checked];if(c)tags.appendChild(el('span','tag '+c[0],c[1]));
   if(ms)tags.appendChild(el('span','tag',ms+' ms'));m.appendChild(tags);
   if((a.sources||[]).length){const ul=document.createElement('ul');for(const s of a.sources){const li=document.createElement('li');li.textContent=s;ul.appendChild(li)}m.appendChild(ul)}
   if(a.trace)m.appendChild(pathOf(a.trace));
