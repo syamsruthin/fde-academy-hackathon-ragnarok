@@ -15,5 +15,5 @@ One lesson per phase, written while the phase is built. Each has the same five p
 | [2. Hosting, sign-in and a release pipeline](02-hosting-and-sign-in.md) | 1 | Ready |
 | [3. Memory](03-memory.md) | 2 | Ready |
 | [4. Agentic RAG](04-agentic-rag.md) | 3 | Ready |
-| 5. Release and recovery | 4 | Written during the phase |
+| [5. Release and recovery](05-release-and-recovery.md) | 4 | Ready |
 | 6. Background agents | 5 | Written during the phase |

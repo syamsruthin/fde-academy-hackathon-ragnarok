@@ -11,15 +11,14 @@ import boto3
 from botocore.config import Config
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
-problems = []
+problems, passed = [], []
 RUN = secrets.token_hex(4)          # a fresh set of conversations each run, so an earlier run is not remembered
 from app.rag import db
 
 
 def check(name, ok, got=""):
     print("PASS" if ok else "FAIL", name, "" if ok else str(got)[:300], flush=True)
-    if not ok:
-        problems.append(name)
+    (passed if ok else problems).append(name)
 
 
 def http(method, url, body=None, token=None):
@@ -142,6 +141,7 @@ if __name__ == "__main__":
     sign_in_checks(o)
     answer_checks(o)
     checker_checks(o)
+    print(f"::notice title=Staging tests::{len(passed)} passed: {'; '.join(passed)}")
     if problems:
         print(f"::error title=Staging tests::{'; '.join(problems)}")     # shown on the commit in GitHub
     sys.exit(bool(problems))

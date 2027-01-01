@@ -23,6 +23,7 @@ This repository is public: no keys, account numbers, email addresses or credit b
 | 1 Jan 2027, 5:07 PM | Claude | First staging release failed at the AWS sign-in | CloudTrail showed that GitHub sends the owner and repository with their ids. Trust rule corrected | Release again |
 | 1 Jan 2027, 5:11 PM | Claude | Second staging release failed: API Gateway wants a request id in its log format | Fixed, and the empty stack removed | Release again |
 | 1 Jan 2027, 5:12 PM | syamsruthin | Created an own OpenRouter key with a $5 monthly limit and put it in Parameter Store | | |
+| 1 Jan 2027, 5:20 PM | Claude | **Staging is live** at https://d35hz42hp2abd9.cloudfront.net | All release tests pass: sign-in checks, memory through the real address, 110 of 110 scenario points, 44 of 44 access cases, checker thresholds. Middle answer time 0.9 s | Create the three accounts; production |
 
 ## Blockers
 

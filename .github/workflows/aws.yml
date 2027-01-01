@@ -31,8 +31,11 @@ jobs:
         run: |
           if [ -n "$ACCOUNT" ]; then echo "account=yes" >> "$GITHUB_OUTPUT"; else echo "::warning title=Setup::Nothing was deployed. Add the repository variable AWS_ACCOUNT_ID"; fi
           # Without a reviewer GitHub would run the production job straight away, so no reviewer means no production release
-          if gh api "repos/$GITHUB_REPOSITORY/environments/production" --jq '.protection_rules[].type' 2>/dev/null | grep -q required_reviewers
-          then echo "approval=yes" >> "$GITHUB_OUTPUT"; else echo "::warning title=Setup::Production is off until the production environment has a required reviewer"; fi
+          rules=$(gh api "repos/$GITHUB_REPOSITORY/environments/production" --jq '[.protection_rules[].type]|join(",")' 2>&1 || true)
+          case "$rules" in
+            *required_reviewers*) echo "approval=yes" >> "$GITHUB_OUTPUT";;
+            *) echo "::warning title=Setup::Production is off until the production environment has a required reviewer. GitHub answered: ${rules:0:200}";;
+          esac
   staging:
     needs: checks
     if: needs.checks.outputs.account == 'yes'
