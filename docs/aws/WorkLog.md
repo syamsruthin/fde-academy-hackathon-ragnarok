@@ -15,9 +15,13 @@ This repository is public: no keys, account numbers, email addresses or credit b
 | 1 Jan 2027, 4:39 PM | syamsruthin | Approved the plan | Phase 0 started | |
 | 1 Jan 2027, 4:45 PM | Claude | Created the stack `claims-assistant-foundation` from [infra/foundation.yaml](../../infra/foundation.yaml) | CREATE_COMPLETE. Two budgets, alert topic, release bucket, GitHub sign-in, deploy roles and the permissions boundary | syamsruthin: subscribe to alerts, store the model key, set the GitHub approval |
 | 1 Jan 2027, 4:50 PM | Claude | Wrote lesson 1 | [01-account-and-foundation.md](learn/01-account-and-foundation.md) | Phase 1 |
+| 1 Jan 2027, 5:00 PM | Claude | Wrote the AWS entry point, sign-in page, application stack and release pipeline | 15 entry-point checks, 44 access cases, 95 robustness cases and 48 calculator checks pass without AWS | First staging release, once the repository variable is set |
+| 1 Jan 2027, 5:10 PM | Claude | Wrote saved memory: history, recent claims, delete | 19 memory checks pass against a stand-in database | Try it on staging |
+| 1 Jan 2027, 5:20 PM | Claude | Wrote lessons 2 and 3 | [learn/](learn/README.md) | Phase 3 |
 
 ## Blockers
 
 | Since | Blocker | Owner | Resolved |
 |---|---|---|---|
 | 1 Jan 2027 | Approval to start phase 0 | syamsruthin | 1 Jan, 4:39 PM |
+| 1 Jan 2027 | Alert subscription, model key in Parameter Store, `AWS_ACCOUNT_ID` variable and the `production` reviewer in GitHub | syamsruthin | |
