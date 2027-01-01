@@ -26,6 +26,8 @@ This repository is public: no keys, account numbers, email addresses or credit b
 | 1 Jan 2027, 5:20 PM | Claude | **Staging is live** at https://d35hz42hp2abd9.cloudfront.net | All release tests pass: sign-in checks, memory through the real address, 110 of 110 scenario points, 44 of 44 access cases, checker thresholds. Middle answer time 0.9 s | Create the three accounts; production |
 | 1 Jan 2027, 5:25 PM | Claude | Asked 21 rule questions on staging to measure the whole loop | 20 right, 1 correct answer withheld, fixed in A-025. Written answers took 4 to 9 seconds | |
 | 1 Jan 2027, 5:30 PM | Claude | The next staging release failed three memory tests | The tests had used up the daily allowance of 10 questions. The test account is now exempt, on staging only | Load test |
+| 1 Jan 2027, 5:39 PM | syamsruthin | Signed in on staging as the customer and the claims executive | Works | |
+| 1 Jan 2027, 5:48 PM | syamsruthin, Claude | **Production is live** at https://d1888israxklwk.cloudfront.net, commit aa04ffa, approved by syamsruthin | Answers questions, refuses requests without a sign-in, has no test door. Authenticator codes and deletion protection are on, and all ten alarms read OK | Load test, rollback rehearsal |
 
 ## Blockers
 
@@ -33,4 +35,4 @@ This repository is public: no keys, account numbers, email addresses or credit b
 |---|---|---|---|
 | 1 Jan 2027 | Approval to start phase 0 | syamsruthin | 1 Jan, 4:39 PM |
 | 1 Jan 2027 | Alert subscription, model key in Parameter Store, `AWS_ACCOUNT_ID` variable and the `production` reviewer in GitHub | syamsruthin | 1 Jan, 5:06 PM |
-| 1 Jan 2027 | The `production` environment in GitHub has a branch rule but no required reviewer yet, so the pipeline stops after staging | syamsruthin | |
+| 1 Jan 2027 | The `production` environment in GitHub has a branch rule but no required reviewer yet, so the pipeline stops after staging | syamsruthin | 1 Jan, 5:33 PM |
