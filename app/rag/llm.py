@@ -2,11 +2,22 @@
 The LLM only routes and phrases. It never computes amounts, decides access or chooses the value."""
 from __future__ import annotations
 import hashlib, json, os, time
+from contextvars import ContextVar
 from pathlib import Path
 
 CACHE = Path(os.environ.get("LLM_CACHE", Path(__file__).resolve().parents[2] / "corpus" / "llm_cache.jsonl"))
 _mem: dict[str, str] = {}
 _MANDATORY_REASONING: set[str] = set()
+
+# Set by the AWS handler for each request (docs/aws); unset everywhere else, where nothing changes.
+DEADLINE: ContextVar[float | None] = ContextVar("deadline", default=None)     # when this request must be answered by
+WRITE_GATE: ContextVar = ContextVar("write_gate", default=None)               # asked before each paid written answer
+
+
+def left(most: float) -> float:
+    """Seconds a call may take: its own limit, or what remains of the request's time if that is less."""
+    d = DEADLINE.get()
+    return most if d is None else min(most, d - time.time())
 
 # Paid models allowed (organisers confirmed, D-036). Sonnet 5.5 was best on the LLM-path questions (110/110, reworded
 # 33/33, ~2 s, about $0.007 a call); Haiku 5.5 is the cheap fast backup; the free Nvidia models stay as the last resort.
@@ -42,14 +53,17 @@ def complete(system: str, user: str, max_tokens=500, timeout=12, json_mode=False
     key = hashlib.sha256(json.dumps([system, user, json_mode]).encode()).hexdigest()
     if key in _mem:
         return _mem[key]
+    gate = WRITE_GATE.get()
+    if chain_spec is None and gate and not gate():     # only the answer writer runs on the default chain
+        return None
     from openai import OpenAI
     t0 = time.time()
     for base, model, key_env in chain(chain_spec):
         api_key = os.environ.get(key_env, "") if key_env != "NONE" else "none"
-        if not api_key or time.time() - t0 > budget:
+        if not api_key or time.time() - t0 > budget or left(timeout) < 1:
             continue
         try:
-            client = OpenAI(base_url=base, api_key=api_key, timeout=timeout, max_retries=0)  # fail fast, next model
+            client = OpenAI(base_url=base, api_key=api_key, timeout=left(timeout), max_retries=0)  # fail fast, next model
             kw = {"response_format": {"type": "json_object"}} if json_mode else {}
             # Free Nvidia models are reasoning models: with reasoning on they spend the whole token budget thinking and
             # return empty text after ~14 s. Off, they answer in ~1.3 s (smoke test 19 Dec).
@@ -80,5 +94,6 @@ def complete(system: str, user: str, max_tokens=500, timeout=12, json_mode=False
                 return out
             print(f"LLM {model} returned no text ({r.choices[0].finish_reason})")
         except Exception as e:
+            print(json.dumps({"event": "model_failed", "model": model, "error": type(e).__name__}), flush=True)
             print(f"LLM {model} failed after {time.time()-t0:.1f}s: {type(e).__name__} {str(e)[:120]}")
     return None

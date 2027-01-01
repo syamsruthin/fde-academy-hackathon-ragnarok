@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LaneSure claims desk assistant</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"></head><body>
+<section id="signin" aria-labelledby="siTitle">
+  <div class="card">
+    <h1 id="siTitle">LaneSure claims desk assistant</h1>
+    <p class="sub">What you can see depends on your account.</p>
+    <button class="primary go" id="go" type="button" disabled>Loading…</button>
+    <p class="err" id="siErr" role="alert"></p>
+  </div>
+</section>
+<div id="app" class="hidden">
+<header>
+  <div class="bar">
+    <h1>LaneSure claims desk <span>· assistant</span><span class="stage hidden" id="stage"></span></h1>
+    <div class="persona"><span class="badge" id="badge"></span></div>
+    <button id="reset" title="Start a new conversation">New chat</button>
+    <button id="signout" title="Sign out on this browser">Sign out</button>
+  </div>
+</header>
+<main>
+  <div class="who" id="whoNote"></div>
+  <div class="chips" id="chips"></div>
+  <div id="log"></div>
+</main>
+<footer>
+  <div class="row">
+    <button id="mic" title="Speak (Chrome or Edge)">🎤</button>
+    <input id="q" placeholder="Ask about a claim, a policy rule or a garage…" autocomplete="off">
+    <button class="primary" id="send">Ask</button>
+    <label class="tog"><input type="checkbox" id="speak"> read answers aloud</label>
+  </div>
+  <div class="small">This demo uses fictional records, and its "today" is 18 December 2026. Every reply is checked against what your role may see.</div>
+</footer>
+</div>
+<script src="/app.js"></script>
+</body></html>

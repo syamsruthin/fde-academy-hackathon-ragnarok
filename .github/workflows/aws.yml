@@ -1,0 +1,56 @@
+name: AWS release
+# A push to main-aws goes to staging and is tested there. The same package then waits for a person before production.
+on:
+  push:
+    branches: [main-aws]
+    paths-ignore: ["docs/**", "**.md"]
+permissions:
+  contents: read
+  id-token: write          # lets the job prove to AWS which repository and branch it runs for
+concurrency: {group: aws-release, cancel-in-progress: false}
+env:
+  AWS_REGION: ap-south-1
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs: {ready: "${{ steps.account.outputs.ready }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: Test without AWS
+        run: |
+          pip install -q -r app/cloud/requirements.txt boto3 cfn-lint
+          cfn-lint -r ap-south-1 -t infra/*.yaml
+          for t in aws/api_test calc_test guardrail_eval robustness_eval; do python tools/$t.py > /tmp/log 2>&1 || { tail -30 /tmp/log; echo "::error title=Tests::$t failed"; exit 1; }; tail -1 /tmp/log; done
+      - name: Check that the AWS account is set
+        id: account
+        run: |
+          if [ -n "${{ vars.AWS_ACCOUNT_ID }}" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"; else echo "::error title=Setup::Add the repository variable AWS_ACCOUNT_ID"; exit 1; fi
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/claims-assistant-github-deploy
+          aws-region: ap-south-1
+      - name: Build and upload the package
+        run: |
+          tools/aws/build.sh /tmp/release.zip
+          bucket=$(aws cloudformation describe-stacks --stack-name claims-assistant-foundation --query "Stacks[0].Outputs[?OutputKey=='ReleaseBucketName'].OutputValue" --output text)
+          aws s3 cp --only-show-errors /tmp/release.zip "s3://$bucket/releases/$GITHUB_SHA.zip"
+      - name: Deploy to staging
+        run: tools/aws/deploy.sh staging "$GITHUB_SHA"
+      - name: Test staging
+        run: python tools/aws/staging_test.py --stack claims-assistant-staging
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production          # GitHub holds the job here until a reviewer approves it
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ vars.AWS_ACCOUNT_ID }}:role/claims-assistant-github-deploy
+          aws-region: ap-south-1
+      - name: Deploy the same package to production
+        run: tools/aws/deploy.sh production "$GITHUB_SHA"

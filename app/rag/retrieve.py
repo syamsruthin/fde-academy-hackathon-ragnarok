@@ -6,6 +6,7 @@ from functools import lru_cache
 
 import httpx
 
+from . import llm
 from .corpus import chunks
 
 STOP = set("a an the of to in on for and or is are was were be by with at from as that this it its what which who how "
@@ -140,7 +141,7 @@ def rerank(query: str, hits: list[dict]) -> list[dict]:
     if k not in _ranked:
         try:
             docs = [f"{h['source']} (heading \"{h['heading']}\")\n{h['text'][:1500]}" for h in hits]
-            r = httpx.post("https://openrouter.ai/api/v1/rerank", timeout=3, headers={"Authorization": f"Bearer {key}"},
+            r = httpx.post("https://openrouter.ai/api/v1/rerank", timeout=max(0.5, llm.left(3)), headers={"Authorization": f"Bearer {key}"},
                            json={"model": RERANK_MODEL, "query": query, "documents": docs})
             order = [x["index"] for x in r.raise_for_status().json()["results"]]
             if sorted(order) != list(range(len(hits))):

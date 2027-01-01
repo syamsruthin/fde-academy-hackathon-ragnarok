@@ -39,10 +39,16 @@ def _fe():
 _qcache: dict[str, list[float]] = {}
 
 
+def _limits(query: bool) -> dict:
+    """On AWS a question has a deadline, so its embedding gets 4 seconds and no retry. Elsewhere, and at ingest, as before."""
+    from . import llm
+    return {"timeout": max(0.5, llm.left(4)), "max_retries": 0} if query and llm.DEADLINE.get() else {"timeout": 20}
+
+
 def _embed(texts: list[str], query: bool) -> np.ndarray:
     if backend() == "openrouter":
         from openai import OpenAI
-        client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.environ["OPENROUTER_API_KEY"], timeout=20)
+        client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.environ["OPENROUTER_API_KEY"], **_limits(query))
         out = []
         for i in range(0, len(texts), 64):
             r = client.embeddings.create(model=OR_MODEL, input=texts[i:i + 64])
