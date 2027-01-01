@@ -16,3 +16,5 @@ answers.jsonl
 
 # Made by tools/deploy_gate.sh
 public/
+.vercel
+.env*
