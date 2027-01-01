@@ -12,6 +12,8 @@ from botocore.config import Config
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 problems = []
+RUN = secrets.token_hex(4)          # a fresh set of conversations each run, so an earlier run is not remembered
+from app.rag import db
 
 
 def check(name, ok, got=""):
@@ -51,6 +53,13 @@ def sign_in_checks(o):
         s, b, _ = http("POST", at + "/api/ask", q, token); check("another customer's claim is refused", s == 200 and json.loads(b)["refused"], (s, b))
         s, b, _ = http("POST", at + "/api/ask", {**q, "user": {"id": "ST-031", "role": "claims_manager"}}, token)
         check("a forged id and role change nothing", s == 200 and json.loads(b)["refused"], (s, b))
+        q2 = {"conversation_id": "release-" + secrets.token_hex(4)}
+        mine = next(c["claim_no"] for c in db.claims_of("CU-11738"))
+        s, b, _ = http("POST", at + "/api/ask", {**q2, "question": f"What is the status of claim {mine}?"}, token); check("own claim is answered", s == 200 and not json.loads(b)["refused"], (s, b))
+        s, b, _ = http("POST", at + "/api/ask", {**q2, "question": "And how much was paid on it?"}, token); check("a follow-up remembers the claim", s == 200 and mine in b, (s, b))
+        s, b, _ = http("GET", at + "/api/conversations", token=token); check("the conversation and the claim are listed", s == 200 and q2["conversation_id"] in b and mine in json.loads(b)["recent_claims"], (s, b))
+        s, b, _ = http("DELETE", at + "/api/memory", token=token); check("delete everything", s == 200, (s, b))
+        s, b, _ = http("GET", at + "/api/conversations", token=token); check("nothing is left", json.loads(b) == {"conversations": [], "recent_claims": []}, (s, b))
         s, b, h = http("GET", at + "/"); check("the page loads with its security headers", s == 200 and "content-security-policy" in {k.lower() for k in h}, (s, h))
         s, b, _ = http("GET", at + "/config.json"); check("the page's settings are published", s == 200 and json.loads(b)["clientId"] == o["ClientId"], (s, b))
     finally:
@@ -66,7 +75,7 @@ def answer_checks(o):
     lam = boto3.client("lambda", config=Config(read_timeout=40, retries={"max_attempts": 4, "mode": "adaptive"}))
 
     def ask(question, user, conversation_id=None, **_):
-        r = lam.invoke(FunctionName=o["FunctionName"], Payload=json.dumps({"test_ask": {"question": question, "user": user, "conversation_id": conversation_id}}).encode())
+        r = lam.invoke(FunctionName=o["FunctionName"], Payload=json.dumps({"test_ask": {"question": question, "user": user, "conversation_id": conversation_id and f"{RUN}-{conversation_id}"}}).encode())
         out = json.loads(r["Payload"].read())
         if r.get("FunctionError"):
             raise RuntimeError(str(out)[:300])
@@ -88,7 +97,7 @@ def answer_checks(o):
                 rows.append({"id": q["id"], "response": None, "latency_ms": None, "error": f"{type(e).__name__}: {e}"[:200]})
         return rows
 
-    with ThreadPoolExecutor(1) as pool:         # one at a time until phase 2 moves memory out of the function's own memory
+    with ThreadPoolExecutor(4) as pool:         # the account allows 10 at once; leave room for people
         rows = [r for rs in pool.map(run, talks.values()) for r in rs]
     out = ROOT / "answers.jsonl"
     out.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")

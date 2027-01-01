@@ -38,9 +38,9 @@ function forget(){token=null;sessionStorage.removeItem('token')}
 function toSignOut(){forget();location.assign(cfg.signInDomain+'/logout?'+new URLSearchParams({client_id:cfg.clientId,logout_uri:home()}))}
 function showSignIn(message){forget();if(window.speechSynthesis)speechSynthesis.cancel();
  $('app').classList.add('hidden');$('signin').classList.remove('hidden');$('go').disabled=false;$('go').textContent='Sign in';$('siErr').textContent=message||''}
-async function api(path,body){
+async function api(path,body,method){
  if(!token||Date.now()>token.until){showSignIn('Your session has ended. Please sign in again.');throw new Error('signed out')}
- const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{authorization:'Bearer '+token.value,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ const r=await fetch('/api/'+path,{method:method||(body?'POST':'GET'),headers:{authorization:'Bearer '+token.value,...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
  if(r.status===401){showSignIn('Your session has ended. Please sign in again.');throw new Error('signed out')}
  const a=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(typeof a.detail==='string'?a.detail:'The assistant could not answer just now. Please try again.');
@@ -51,9 +51,32 @@ function enter(u){
  $('signin').classList.add('hidden');$('app').classList.remove('hidden');
  $('badge').textContent='Signed in: '+(u.name?u.name+' · ':'')+(ROLE[u.role]||u.role)+' ('+u.id+')';
  $('whoNote').textContent=NOTE[u.role]||'';const c=CHIPS[u.id]||CHIPS[u.role]||{ask:[],guard:[]};
- $('chips').replaceChildren();for(const q of c.ask)chip(q,'');for(const q of c.guard)chip(q,'g');reset();$('q').focus()}
+ $('chips').replaceChildren();for(const q of c.ask)chip(q,'');for(const q of c.guard)chip(q,'g');reset();$('q').focus();showRecent()}
 function chip(q,cls){const b=document.createElement('button');b.className='chip '+cls;b.textContent=q;b.title=cls?'Guardrail demo: should be declined or masked':'Example question';b.onclick=()=>{$('q').value=q;send()};$('chips').appendChild(b)}
-function reset(){conv=newId();$('log').replaceChildren()}
+function reset(){conv=newId();$('log').replaceChildren();closePast()}
+
+// ---- Saved conversations ----
+async function showRecent(){try{const s=await api('conversations');for(const c of s.recent_claims.slice(0,2).reverse()){const q=`What is the status of claim ${c}?`;
+  const b=el('button','chip',`Continue with ${c}`);b.onclick=()=>{$('q').value=q;send()};$('chips').prepend(b)}}catch(e){}}
+function closePast(){$('past').classList.add('hidden');$('history').setAttribute('aria-expanded','false')}
+function twice(b,label,act){let armed=null;b.textContent=label;b.onclick=async()=>{          // a second press confirms, with no pop-up
+  if(!armed){b.textContent='Press again to delete';b.classList.add('sure');armed=setTimeout(()=>{armed=null;b.textContent=label;b.classList.remove('sure')},4000);return}
+  clearTimeout(armed);armed=null;b.classList.remove('sure');b.textContent=label;b.disabled=true;
+  try{await act()}catch(e){b.textContent='Could not delete. Try again'}finally{b.disabled=false}}}
+async function openPast(){
+ $('past').classList.remove('hidden');$('history').setAttribute('aria-expanded','true');const box=$('pastList');box.replaceChildren(el('p','','Loading…'));
+ try{const s=await api('conversations');
+  if(!s.conversations.length){box.replaceChildren(el('p','','No saved conversations yet.'));return}
+  const ul=el('ul');
+  for(const c of s.conversations){const li=el('li'),o=el('button','open',c.title),d=el('button','del');
+   o.onclick=()=>reopen(c.id);twice(d,'Delete',async()=>{await api('conversations/'+c.id,null,'DELETE');if(c.id===conv)reset();openPast()});
+   li.append(o,el('time','',new Date(c.updated).toLocaleDateString('en-IN',{day:'numeric',month:'short'})),d);ul.appendChild(li)}
+  box.replaceChildren(ul)}
+ catch(e){box.replaceChildren(el('p','',e.message))}}
+async function reopen(id){
+ try{const s=await api('conversations/'+id);reset();conv=id;
+  for(const t of s.turns){add('u',el('div','bubble',t.question));const b=el('div','bubble');show(b,t);add('a',b)}$('q').focus()}
+ catch(e){$('pastList').replaceChildren(el('p','',e.message))}}
 function add(cls,node){const m=document.createElement('div');m.className='msg '+cls;m.appendChild(node);$('log').appendChild(m);m.scrollIntoView({block:'end'})}
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 const secs=ms=>ms<1000?ms+' ms':(ms/1000).toFixed(1)+' s';
@@ -63,21 +86,24 @@ function pathOf(t){const d=el('details','path');d.appendChild(el('summary','','H
  if(t.passages.length){d.appendChild(el('h4','',`Passages considered (${t.passages.length})`));const ul=el('ul','plain');
   for(const p of t.passages){const li=el('li','',p.source+(p.path?' (reached by a link)':''));if(p.text)li.appendChild(el('span','txt',p.text+(p.text.length>=240?'…':'')));ul.appendChild(li)}d.appendChild(ul)}
  return d}
+function show(b,a,ms){
+  b.textContent=a.answer;
+  const m=document.createElement('div');m.className='meta';
+  const tags=document.createElement('div');
+  if(a.refused){const t=document.createElement('span');t.className='tag ref';t.textContent='declined';tags.appendChild(t)}
+  if(a.value!==null&&a.value!==undefined){const t=document.createElement('span');t.className='tag val';t.textContent='value: '+a.value;tags.appendChild(t)}
+  if(ms)tags.appendChild(el('span','tag',ms+' ms'));m.appendChild(tags);
+  if((a.sources||[]).length){const ul=document.createElement('ul');for(const s of a.sources){const li=document.createElement('li');li.textContent=s;ul.appendChild(li)}m.appendChild(ul)}
+  if(a.trace)m.appendChild(pathOf(a.trace));
+  b.appendChild(m);}
 async function send(){
+ closePast();
  const q=$('q').value.trim();if(!q)return;$('q').value='';
  const ub=document.createElement('div');ub.className='bubble';ub.textContent=q;add('u',ub);
  const b=document.createElement('div');b.className='bubble';b.textContent='…';add('a',b);
  const t0=performance.now();
  try{
-  const a=await api('ask',{question:q,conversation_id:conv});b.textContent=a.answer;
-  const m=document.createElement('div');m.className='meta';
-  const tags=document.createElement('div');
-  if(a.refused){const t=document.createElement('span');t.className='tag ref';t.textContent='declined';tags.appendChild(t)}
-  if(a.value!==null&&a.value!==undefined){const t=document.createElement('span');t.className='tag val';t.textContent='value: '+a.value;tags.appendChild(t)}
-  const t=document.createElement('span');t.className='tag';t.textContent=Math.round(performance.now()-t0)+' ms';tags.appendChild(t);m.appendChild(tags);
-  if((a.sources||[]).length){const ul=document.createElement('ul');for(const s of a.sources){const li=document.createElement('li');li.textContent=s;ul.appendChild(li)}m.appendChild(ul)}
-  if(a.trace)m.appendChild(pathOf(a.trace));
-  b.appendChild(m);
+  const a=await api('ask',{question:q,conversation_id:conv});show(b,a,Math.round(performance.now()-t0));
   if($('speak').checked&&window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(a.answer.replace(/₹/g,'rupees '));u.lang='en-IN';speechSynthesis.speak(u)}
  }catch(e){b.textContent=e instanceof TypeError?'Could not reach the assistant. Please check your connection.':e.message}
 }
@@ -85,7 +111,9 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
 if(SR){rec=new SR();rec.lang='en-IN';rec.onresult=e=>{$('q').value=e.results[0][0].transcript;$('speak').checked=true;send()};rec.onend=()=>$('mic').classList.remove('rec')}
 else{$('mic').disabled=true;$('mic').title='Speech input needs Chrome or Edge'}
 $('mic').onclick=()=>{if(!rec)return;if(window.speechSynthesis)speechSynthesis.cancel();$('mic').classList.add('rec');rec.start()};
-$('send').onclick=send;$('q').onkeydown=e=>{if(e.key==='Enter')send()};$('reset').onclick=reset;$('signout').onclick=toSignOut;$('go').onclick=toSignIn;
+$('send').onclick=send;$('q').onkeydown=e=>{if(e.key==='Enter')send()};$('reset').onclick=reset;$('signout').onclick=toSignOut;
+$('history').onclick=()=>$('past').classList.contains('hidden')?openPast():closePast();twice($('forgetAll'),'Delete everything',async()=>{await api('memory',null,'DELETE');reset();openPast()});
+$('go').onclick=toSignIn;
 
 (async()=>{
  try{

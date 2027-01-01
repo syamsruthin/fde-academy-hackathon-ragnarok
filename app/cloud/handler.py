@@ -6,16 +6,17 @@ role. An id or role in the request body is ignored."""
 from __future__ import annotations
 import json, os, sys, time, traceback
 from pathlib import Path
+from typing import Annotated
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 import openai  # noqa: F401  loaded while Lambda starts, because the pipeline imports it only at the first model call
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Path as PathParam, Request
 from mangum import Mangum
 from pydantic import BaseModel, Field
 
-from app.cloud import store
+from app.cloud import memory, store
 from app.rag import graph, llm, pipeline, retrieve, rules
 from app.rag.corpus import chunks
 
@@ -54,7 +55,9 @@ def log(t0: float, out: dict, path: dict, role: str, **more) -> None:
                       "steps": {s["name"]: s["ms"] for s in path.get("steps", [])}, **more}), flush=True)
 
 
-def answer(question: str, user: dict, conversation_id: str | None, limited: bool = True) -> dict:
+def answer(question: str, user: dict, conversation_id: str | None, sub: str, limited: bool = True) -> dict:
+    """Load what this conversation remembers, run the pipeline, save what it learned. The function itself keeps nothing,
+    so it does not matter which instance gets the next question."""
     t0 = time.time()
     load_key()
     over = {"written": False}
@@ -65,13 +68,27 @@ def answer(question: str, user: dict, conversation_id: str | None, limited: bool
         return ok
 
     tokens = [(llm.DEADLINE, llm.DEADLINE.set(t0 + SECONDS)), (llm.WRITE_GATE, llm.WRITE_GATE.set(gate if limited else None))]
+    key, version, remembered = f"{user['id']}|{conversation_id}", 0, False
     try:
+        if conversation_id:
+            try:
+                pipeline.MEMORY[key], version = memory.load(sub, conversation_id)
+                remembered = True
+            except Exception as e:                  # without memory a question can still be answered on its own
+                print(json.dumps({"event": "memory_failed", "step": "load", "error": type(e).__name__}), flush=True)
+                pipeline.MEMORY[key] = {}
         out = pipeline.ask(question, user, conversation_id, with_trace=True)
         path = out["trace"]
         if over["written"]:
             out = {"answer": "Today's limit for written answers is used up, so I can't explain this rule until tomorrow. "
                              "Claim status, payable amounts and approval questions still work.",
                    "value": None, "sources": [], "refused": False, "trace": path}
+        if remembered:
+            try:
+                if not memory.save(sub, conversation_id, version, pipeline.MEMORY.get(key, {}), question, out, user["role"]):
+                    print(json.dumps({"event": "memory_conflict"}), flush=True)
+            except Exception as e:
+                print(json.dumps({"event": "memory_failed", "step": "save", "error": type(e).__name__}), flush=True)
         log(t0, out, path, user["role"], over_limit=over["written"])
         return out
     except Exception as e:
@@ -80,6 +97,7 @@ def answer(question: str, user: dict, conversation_id: str | None, limited: bool
         return {"answer": "Sorry, I couldn't work that out. Please rephrase or give the claim number.", "value": None,
                 "sources": [], "refused": False, "trace": None, "failed": True}
     finally:
+        pipeline.MEMORY.pop(key, None)
         for var, token in tokens:
             var.reset(token)
 
@@ -95,12 +113,15 @@ def signed_in(request: Request) -> dict:
     who = store.profile(sub)
     if not who:
         raise HTTPException(403, "This account is not linked to a LaneSure id yet.")
-    return who
+    return {**who, "sub": sub}
+
+
+CONVERSATION = r"^[A-Za-z0-9-]{8,64}$"
 
 
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
-    conversation_id: str = Field(pattern=r"^[A-Za-z0-9-]{8,64}$")
+    conversation_id: str = Field(pattern=CONVERSATION)
 
 
 @api.get("/api/health")
@@ -110,7 +131,36 @@ def health():
 
 @api.get("/api/me")
 def me(request: Request):
-    return signed_in(request)
+    return {k: v for k, v in signed_in(request).items() if k != "sub"}
+
+
+@api.get("/api/conversations")
+def conversations(request: Request):
+    return memory.conversations(signed_in(request)["sub"])
+
+
+Conversation = Annotated[str, PathParam(pattern=CONVERSATION)]
+
+
+@api.get("/api/conversations/{conv}")
+def conversation(conv: Conversation, request: Request):
+    who = signed_in(request)
+    turns = memory.conversation(who["sub"], conv, who)
+    if not turns:
+        raise HTTPException(404, "That conversation is no longer saved.")
+    return {"id": conv, "turns": turns}
+
+
+@api.delete("/api/conversations/{conv}")
+def forget(conv: Conversation, request: Request):
+    memory.forget(signed_in(request)["sub"], conv)
+    return {"deleted": True}
+
+
+@api.delete("/api/memory")
+def forget_all(request: Request):
+    memory.forget_all(signed_in(request)["sub"])
+    return {"deleted": True}
 
 
 @api.post("/api/ask")
@@ -118,7 +168,7 @@ def ask(body: Question, request: Request):
     who = signed_in(request)
     if not store.take("QUESTIONS", QUESTIONS_A_DAY):
         raise HTTPException(429, f"Today's limit of {QUESTIONS_A_DAY} questions is used up. Please come back tomorrow.")
-    return answer(body.question, {"id": who["id"], "role": who["role"]}, body.conversation_id)
+    return answer(body.question, {"id": who["id"], "role": who["role"]}, body.conversation_id, who["sub"])
 
 
 _http = Mangum(api, lifespan="off")
@@ -131,5 +181,5 @@ def handler(event, context):
         return _http(event, context)
     if STAGE == "staging" and "test_ask" in event:
         t = event["test_ask"]
-        return answer(t["question"], t["user"], t.get("conversation_id"), limited=False)
+        return answer(t["question"], t["user"], t.get("conversation_id"), "test-" + t["user"]["id"], limited=False)
     raise ValueError("unknown event")

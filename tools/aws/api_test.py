@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 os.environ.update(STAGE="staging", LLM_CHAIN="none", MODEL_FIRST="0")
 os.environ.pop("OPENROUTER_API_KEY", None)
-from app.cloud import handler as h, store
+from app.cloud import handler as h, memory, store
 from app.rag import llm
 
 PEOPLE = {"sub-customer": {"id": "CU-11738", "role": "customer", "name": "Meera"}, "sub-exec": {"id": "ST-003", "role": "claims_executive", "name": "Divya"}}
@@ -24,6 +24,7 @@ def take(what, limit):
 
 
 store.take = take
+memory.load, memory.save = (lambda sub, conv: ({}, 0)), (lambda *a: True)          # memory_test.py covers these
 bad = []
 
 

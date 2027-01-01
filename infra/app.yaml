@@ -104,7 +104,7 @@ Resources:
             Version: "2012-10-17"
             Statement:
               - Effect: Allow
-                Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+                Action: [dynamodb:GetItem, dynamodb:UpdateItem, dynamodb:PutItem, dynamodb:DeleteItem, dynamodb:Query, dynamodb:BatchWriteItem]
                 Resource: !GetAtt Table.Arn
               - Effect: Allow
                 Action: ssm:GetParameter
@@ -200,6 +200,18 @@ Resources:
   AskRoute:
     Type: AWS::ApiGatewayV2::Route
     Properties: {ApiId: !Ref Api, RouteKey: POST /api/ask, Target: !Sub "integrations/${ToFunction}", AuthorizationType: JWT, AuthorizerId: !Ref TokenCheck}
+  ConversationsRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: {ApiId: !Ref Api, RouteKey: GET /api/conversations, Target: !Sub "integrations/${ToFunction}", AuthorizationType: JWT, AuthorizerId: !Ref TokenCheck}
+  ConversationRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: {ApiId: !Ref Api, RouteKey: "GET /api/conversations/{conv}", Target: !Sub "integrations/${ToFunction}", AuthorizationType: JWT, AuthorizerId: !Ref TokenCheck}
+  ForgetRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: {ApiId: !Ref Api, RouteKey: "DELETE /api/conversations/{conv}", Target: !Sub "integrations/${ToFunction}", AuthorizationType: JWT, AuthorizerId: !Ref TokenCheck}
+  ForgetAllRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties: {ApiId: !Ref Api, RouteKey: DELETE /api/memory, Target: !Sub "integrations/${ToFunction}", AuthorizationType: JWT, AuthorizerId: !Ref TokenCheck}
 
   # ---------- Web page and the public address ----------
   SiteBucket:

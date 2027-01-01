@@ -15,11 +15,16 @@
   <div class="bar">
     <h1>LaneSure claims desk <span>· assistant</span><span class="stage hidden" id="stage"></span></h1>
     <div class="persona"><span class="badge" id="badge"></span></div>
+    <button id="history" aria-expanded="false" aria-controls="past">History</button>
     <button id="reset" title="Start a new conversation">New chat</button>
     <button id="signout" title="Sign out on this browser">Sign out</button>
   </div>
 </header>
 <main>
+  <section id="past" class="past hidden" aria-label="Saved conversations">
+    <div id="pastList"></div>
+    <div class="pastfoot"><span>Kept for 30 days after the last message. Contact details are saved masked.</span><button id="forgetAll">Delete everything</button></div>
+  </section>
   <div class="who" id="whoNote"></div>
   <div class="chips" id="chips"></div>
   <div id="log"></div>

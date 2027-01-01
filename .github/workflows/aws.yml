@@ -22,9 +22,9 @@ jobs:
         with: {python-version: "3.13"}
       - name: Test without AWS
         run: |
-          pip install -q -r app/cloud/requirements.txt boto3 cfn-lint
+          pip install -q -r app/cloud/requirements.txt boto3 cfn-lint moto
           cfn-lint -r ap-south-1 -t infra/*.yaml
-          for t in aws/api_test calc_test guardrail_eval robustness_eval; do python tools/$t.py > /tmp/log 2>&1 || { tail -30 /tmp/log; echo "::error title=Tests::$t failed"; exit 1; }; tail -1 /tmp/log; done
+          for t in aws/api_test aws/memory_test calc_test guardrail_eval robustness_eval; do python tools/$t.py > /tmp/log 2>&1 || { tail -30 /tmp/log; echo "::error title=Tests::$t failed"; exit 1; }; tail -1 /tmp/log; done
       - name: Check the one-time setup
         id: setup
         env: {GH_TOKEN: "${{ github.token }}", ACCOUNT: "${{ vars.AWS_ACCOUNT_ID }}"}
