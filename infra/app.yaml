@@ -165,7 +165,7 @@ Resources:
       DefaultRouteSettings: {ThrottlingRateLimit: 5, ThrottlingBurstLimit: 10}
       AccessLogSettings:
         DestinationArn: !GetAtt AccessLogs.Arn
-        Format: '{"at":"$context.requestTime","route":"$context.routeKey","status":"$context.status","ms":"$context.responseLatency","refused":"$context.authorizer.error"}'
+        Format: '{"id":"$context.requestId","at":"$context.requestTime","route":"$context.routeKey","status":"$context.status","ms":"$context.responseLatency","refused":"$context.authorizer.error"}'
 
   AccessLogs:
     Type: AWS::Logs::LogGroup
