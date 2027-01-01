@@ -17,7 +17,8 @@ def table():
 def profile(sub: str) -> dict | None:
     """Who a signed-in account is at LaneSure. Written by an operator only, so nobody can choose their own id or role."""
     item = table().get_item(Key={"pk": f"USER#{sub}", "sk": "PROFILE"}).get("Item")
-    return {"id": item["lanesure_id"], "role": item["role"], "name": item.get("name", "")} if item else None
+    return {"id": item["lanesure_id"], "role": item["role"], "name": item.get("name", ""),
+            **({"release_test": True} if item.get("release_test") else {})} if item else None
 
 
 def take(what: str, limit: int) -> bool:

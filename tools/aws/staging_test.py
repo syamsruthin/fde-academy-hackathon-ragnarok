@@ -44,7 +44,7 @@ def sign_in_checks(o):
         at = o["Address"]
         q = {"question": "What is the status of claim CL-26-0003648?", "conversation_id": "release-test-1"}
         s, b, _ = http("GET", at + "/api/me", token=token); check("signed in but not linked: 403", s == 403, (s, b))
-        table.put_item(Item={"pk": f"USER#{sub}", "sk": "PROFILE", "lanesure_id": "CU-11738", "role": "customer", "expires": int(time.time()) + 3600})
+        table.put_item(Item={"pk": f"USER#{sub}", "sk": "PROFILE", "lanesure_id": "CU-11738", "role": "customer", "release_test": True, "expires": int(time.time()) + 3600})
         s, b, _ = http("GET", at + "/api/me", token=token); check("a real token is accepted", s == 200 and "CU-11738" in b, (s, b))
         s, b, _ = http("POST", at + "/api/ask", q); check("no token: 401", s == 401, (s, b))
         head, body, sig = token.split(".")

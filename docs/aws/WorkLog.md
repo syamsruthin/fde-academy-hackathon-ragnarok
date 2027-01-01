@@ -25,6 +25,7 @@ This repository is public: no keys, account numbers, email addresses or credit b
 | 1 Jan 2027, 5:12 PM | syamsruthin | Created an own OpenRouter key with a $5 monthly limit and put it in Parameter Store | | |
 | 1 Jan 2027, 5:20 PM | Claude | **Staging is live** at https://d35hz42hp2abd9.cloudfront.net | All release tests pass: sign-in checks, memory through the real address, 110 of 110 scenario points, 44 of 44 access cases, checker thresholds. Middle answer time 0.9 s | Create the three accounts; production |
 | 1 Jan 2027, 5:25 PM | Claude | Asked 21 rule questions on staging to measure the whole loop | 20 right, 1 correct answer withheld, fixed in A-025. Written answers took 4 to 9 seconds | |
+| 1 Jan 2027, 5:30 PM | Claude | The next staging release failed three memory tests | The tests had used up the daily allowance of 10 questions. The test account is now exempt, on staging only | Load test |
 
 ## Blockers
 

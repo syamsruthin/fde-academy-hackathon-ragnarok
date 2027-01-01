@@ -131,7 +131,7 @@ def health():
 
 @api.get("/api/me")
 def me(request: Request):
-    return {k: v for k, v in signed_in(request).items() if k != "sub"}
+    return {k: v for k, v in signed_in(request).items() if k not in ("sub", "release_test")}
 
 
 @api.get("/api/conversations")
@@ -166,9 +166,10 @@ def forget_all(request: Request):
 @api.post("/api/ask")
 def ask(body: Question, request: Request):
     who = signed_in(request)
-    if not store.take("QUESTIONS", QUESTIONS_A_DAY):
+    limited = not (STAGE == "staging" and who.get("release_test"))      # the release tests must not use up the allowance of people
+    if limited and not store.take("QUESTIONS", QUESTIONS_A_DAY):
         raise HTTPException(429, f"Today's limit of {QUESTIONS_A_DAY} questions is used up. Please come back tomorrow.")
-    return answer(body.question, {"id": who["id"], "role": who["role"]}, body.conversation_id, who["sub"])
+    return answer(body.question, {"id": who["id"], "role": who["role"]}, body.conversation_id, who["sub"], limited)
 
 
 _http = Mangum(api, lifespan="off")

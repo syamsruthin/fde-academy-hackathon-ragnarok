@@ -57,6 +57,9 @@ s, b = call("POST", "/api/ask", {**Q, "question": "x" * 1001}, "sub-exec"); chec
 s, b = call("POST", "/api/ask", {**Q, "conversation_id": "a|b"}, "sub-exec"); check("odd conversation id: 422", s == 422, s)
 used["QUESTIONS"] = h.QUESTIONS_A_DAY
 s, b = call("POST", "/api/ask", Q, "sub-exec"); check("over the daily limit: 429", s == 429 and "tomorrow" in b["detail"], (s, b))
+PEOPLE["sub-test"] = {**PEOPLE["sub-exec"], "release_test": True}
+s, b = call("POST", "/api/ask", Q, "sub-test"); check("the release test's account has no daily limit on staging", s == 200, (s, b))
+h.STAGE = "production"; s, b = call("POST", "/api/ask", Q, "sub-test"); h.STAGE = "staging"; check("and has one in production", s == 429, (s, b))
 
 # Deadline and the limit on written answers
 t = llm.DEADLINE.set(time.time() + 2); check("a call gets only the time that is left", 1 < llm.left(12) <= 2); llm.DEADLINE.reset(t)
